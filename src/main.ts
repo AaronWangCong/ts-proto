@@ -286,9 +286,11 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
           }
           if (options.outputJsonMethods === true || options.outputJsonMethods === "to-only") {
             staticMembers.push(generateToJson(ctx, fullName, fullTypeName, message));
-            staticMembers.push(generateToRawObject(ctx, fullName, message));
           }
         }
+
+        // 让 toRawObject 不受 outputJsonMethods 配置的限制，独立生成
+        staticMembers.push(generateToRawObject(ctx, fullName, message));
         if (options.outputPartialMethods) {
           staticMembers.push(generateFromPartial(ctx, fullName, message));
         }
@@ -826,9 +828,10 @@ function makeMessageFns(
     }
     if (options.outputJsonMethods === true || options.outputJsonMethods === "to-only") {
       commonStaticMembers.push(code`toJSON(message: T): unknown;`);
-      commonStaticMembers.push(code`toRawObject(message: T): any;`);
     }
   }
+  // 添加
+  commonStaticMembers.push(code`toRawObject(message: T): any;`);
 
   if (options.outputPartialMethods) {
     if (options.useExactTypes) {
