@@ -6,6 +6,8 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 export const protobufPackage = "";
 
+export const protobufFileName = "file.proto";
+
 export interface Baz {
   foo?: FooBar | undefined;
 }
@@ -27,52 +29,55 @@ export const Baz: MessageFns<Baz> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Baz {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseBaz();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.foo = FooBar.decode(reader, reader.uint32());
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseBaz();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.foo = FooBar.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Baz {
     return { foo: isSet(object.foo) ? FooBar.fromJSON(object.foo) : undefined };
   },
 
-  toJSON(message: Baz, isProto?: boolean): unknown {
+  toJSON(message: Baz): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.foo !== undefined) {
       obj.foo = FooBar.toJSON(message.foo);
     }
-    if (Object.hasOwn(message, "foo")) {
-      obj2.foo = message.foo !== undefined ? FooBar.toJSON(message.foo, true) : message.foo;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Baz>, I>>(base?: I): Baz {
     return Baz.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Baz>, I>>(object: I, options?: { defaultZeroFields?: string[] }): Baz {
+  fromPartial<I extends Exact<DeepPartial<Baz>, I>>(object: I): Baz {
     const message = createBaseBaz();
-    message.foo = (object.foo !== undefined && object.foo !== null)
-      ? FooBar.fromPartial(object.foo, options)
-      : undefined;
+    message.foo = (object.foo !== undefined && object.foo !== null) ? FooBar.fromPartial(object.foo) : undefined;
     return message;
   },
 };
@@ -88,34 +93,42 @@ export const FooBar: MessageFns<FooBar> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): FooBar {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseFooBar();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFooBar();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(_: any): FooBar {
     return {};
   },
 
-  toJSON(_: FooBar, isProto?: boolean): unknown {
+  toJSON(_: FooBar): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<FooBar>, I>>(base?: I): FooBar {
     return FooBar.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<FooBar>, I>>(_: I, options?: { defaultZeroFields?: string[] }): FooBar {
+  fromPartial<I extends Exact<DeepPartial<FooBar>, I>>(_: I): FooBar {
     const message = createBaseFooBar();
     return message;
   },
@@ -126,12 +139,15 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
@@ -141,7 +157,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

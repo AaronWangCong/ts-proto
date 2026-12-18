@@ -1,0 +1,1 @@
+outputClientImpl=grpc-web,useAbortSignal=true,useOptionals=all,forceLong=string,outputJsonMethods=false

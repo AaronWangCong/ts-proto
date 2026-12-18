@@ -1,5 +1,5 @@
 import { MethodDescriptorProto, FileDescriptorProto, ServiceDescriptorProto } from "ts-proto-descriptors";
-import { rawRequestType, requestType, responsePromiseOrObservable, responseType, observableType } from "./types";
+import { getMessageMethod, rawRequestType, requestType, responsePromiseOrObservable, observableType } from "./types";
 import { Code, code, imp, joinCode } from "ts-poet";
 import { Context } from "./context";
 import { assertInstanceOf, FormattedMethodDescriptor, maybePrefixPackage } from "./utils";
@@ -49,17 +49,19 @@ export function generateGrpcClientImpl(
 function generateRpcMethod(ctx: Context, serviceDesc: ServiceDescriptorProto, methodDesc: MethodDescriptorProto) {
   assertInstanceOf(methodDesc, FormattedMethodDescriptor);
   const { options } = ctx;
-  const { useAbortSignal } = options;
-  const requestMessage = requestType(ctx, methodDesc, false);
+  const { useAbortSignal, sjzyMode } = options;
   const inputType = requestType(ctx, methodDesc, true);
   const returns = responsePromiseOrObservable(ctx, methodDesc);
+  const partialOptions = sjzyMode
+    ? `options?: { defaultZeroFields?: string[] }${useAbortSignal ? " | AbortSignal" : ""},`
+    : "";
 
   if (methodDesc.clientStreaming) {
     return code`
     ${methodDesc.formattedName}(
       request: ${inputType},
       metadata?: grpc.Metadata,
-      options?: { defaultZeroFields?: string[] },
+      ${partialOptions}
       ${useAbortSignal ? "abortSignal?: AbortSignal," : ""}
     ): ${returns} {
       throw new Error('ts-proto does not yet support client streaming!');
@@ -68,18 +70,31 @@ function generateRpcMethod(ctx: Context, serviceDesc: ServiceDescriptorProto, me
   }
 
   const method = methodDesc.serverStreaming ? "invoke" : "unary";
+  const fromPartial = getMessageMethod(ctx, methodDesc.inputType, "fromPartial");
+  const normalizeOptions =
+    sjzyMode && useAbortSignal
+      ? code`if (options && "aborted" in options) {
+        abortSignal = options;
+        options = undefined;
+      }`
+      : code``;
+  const requestArgs = sjzyMode
+    ? code`${fromPartial}(request, options),
+        ${getMessageMethod(ctx, methodDesc.inputType, "toRawObject")}(request as ${rawRequestType(ctx, methodDesc, {
+          keepValueType: true,
+        })}),`
+    : code`${fromPartial}(request),`;
   return code`
     ${methodDesc.formattedName}(
       request: ${inputType},
       metadata?: grpc.Metadata,
-      options?: { defaultZeroFields?: string[] },
+      ${partialOptions}
       ${useAbortSignal ? "abortSignal?: AbortSignal," : ""}
     ): ${returns} {
-      const _request = ${requestMessage}.fromPartial(request, options)
+      ${normalizeOptions}
       return this.rpc.${method}(
         ${methodDescName(serviceDesc, methodDesc)},
-        _request,
-        ${requestMessage}.toRawObject(request as ${requestMessage}),
+        ${requestArgs}
         metadata,
         ${useAbortSignal ? "abortSignal," : ""}
       );
@@ -88,11 +103,15 @@ function generateRpcMethod(ctx: Context, serviceDesc: ServiceDescriptorProto, me
 }
 
 /** Creates the service descriptor that grpc-web needs at runtime. */
-export function generateGrpcServiceDesc(fileDesc: FileDescriptorProto, serviceDesc: ServiceDescriptorProto): Code {
+export function generateGrpcServiceDesc(
+  fileDesc: FileDescriptorProto,
+  serviceDesc: ServiceDescriptorProto,
+  sjzyMode: boolean,
+): Code {
   return code`
     export const ${serviceDesc.name}Desc = {
       serviceName: "${maybePrefixPackage(fileDesc, serviceDesc.name)}",
-      servicePackage: "${fileDesc.package}"
+      ${sjzyMode ? `servicePackage: ${JSON.stringify(fileDesc.package)},` : ""}
     };
   `;
 }
@@ -109,9 +128,6 @@ export function generateGrpcMethodDesc(
   serviceDesc: ServiceDescriptorProto,
   methodDesc: MethodDescriptorProto,
 ): Code {
-  const inputType = requestType(ctx, methodDesc);
-  const outputType = responseType(ctx, methodDesc);
-
   // grpc-web expects this to be a class, but the ts-proto messages are just interfaces.
   //
   // That said, grpc-web's runtime doesn't really use this (at least so far for what ts-proto
@@ -125,7 +141,7 @@ export function generateGrpcMethodDesc(
   // This makes our data look enough like an object/class that grpc-web works just fine.
   const requestFn = code`{
     serializeBinary() {
-      return ${inputType}.encode(this).finish();
+      return ${getMessageMethod(ctx, methodDesc.inputType, "encode")}(this).finish();
     },
   }`;
 
@@ -135,7 +151,7 @@ export function generateGrpcMethodDesc(
   // we want/what grpc-web's runtime needs.
   const responseFn = code`{
     deserializeBinary(data: Uint8Array) {
-      const value = ${outputType}.decode(data);
+      const value = ${getMessageMethod(ctx, methodDesc.outputType, "decode")}(data);
       return {
         ...value,
         toObject() { return value; },
@@ -164,7 +180,11 @@ export function addGrpcWebMisc(ctx: Context, hasStreamingMethods: boolean): Code
   const { options } = ctx;
   const chunks: Code[] = [];
   chunks.push(code`
-    interface UnaryMethodDefinitionishR extends ${grpc}.UnaryMethodDefinition<any, any> { requestStream: any; responseStream: any; }
+    interface UnaryMethodDefinitionishR extends ${grpc}.UnaryMethodDefinition<any, any> {
+      requestStream: any;
+      responseStream: any;
+      ${options.sjzyMode ? "service: { serviceName: string; servicePackage: string };" : ""}
+    }
   `);
   chunks.push(code`type UnaryMethodDefinitionish = UnaryMethodDefinitionishR;`);
   chunks.push(generateGrpcWebRpcType(ctx, options.returnObservable, hasStreamingMethods));
@@ -185,7 +205,7 @@ function generateGrpcWebRpcType(ctx: Context, returnObservable: boolean, hasStre
     unary<T extends UnaryMethodDefinitionish>(
       methodDesc: T,
       request: any,
-      protoReq: any,
+      ${options.sjzyMode ? "protoReq: any," : ""}
       metadata: grpc.Metadata | undefined,
       ${useAbortSignal ? "abortSignal?: AbortSignal," : ""}
     ): ${wrapper}<any>;
@@ -196,6 +216,7 @@ function generateGrpcWebRpcType(ctx: Context, returnObservable: boolean, hasStre
       invoke<T extends UnaryMethodDefinitionish>(
         methodDesc: T,
         request: any,
+        ${options.sjzyMode ? "protoReq: any," : ""}
         metadata: grpc.Metadata | undefined,
         ${useAbortSignal ? "abortSignal?: AbortSignal," : ""}
       ): ${observableType(ctx)}<any>;
@@ -223,7 +244,7 @@ function generateGrpcWebImpl(ctx: Context, returnObservable: boolean, hasStreami
     export class GrpcWebImpl {
       private host: string;
       private options: ${options};
-
+      
       constructor(host: string, options: ${options}) {
         this.host = host;
         this.options = options;
@@ -260,7 +281,7 @@ function createPromiseUnaryMethod(ctx: Context): Code {
     unary<T extends UnaryMethodDefinitionish>(
       methodDesc: T,
       _request: any,
-      protoReq: any,
+      ${options.sjzyMode ? "protoReq: any," : ""}
       metadata: grpc.Metadata | undefined,
       ${useAbortSignal ? "abortSignal?: AbortSignal," : ""}
     ): Promise<any> {
@@ -295,18 +316,20 @@ function createObservableUnaryMethod(ctx: Context): Code {
   const { options } = ctx;
   const { useAbortSignal } = options;
 
+  // Erroring the observer unsubscribes it, so the teardown below cancels the call.
   const maybeAbortSignal = useAbortSignal
     ? `
-      if (abortSignal) abortSignal.addEventListener("abort", () => {
-        observer.error(abortSignal.reason);
-        client.close();
-      });`
+      if (abortSignal) {
+        const abort = () => observer.error(abortSignal.reason);
+        abortSignal.addEventListener("abort", abort);
+        observer.add(() => abortSignal.removeEventListener("abort", abort));
+      }`
     : "";
   return code`
     unary<T extends UnaryMethodDefinitionish>(
       methodDesc: T,
       _request: any,
-      protoReq: any,
+      ${options.sjzyMode ? "protoReq: any," : ""}
       metadata: grpc.Metadata | undefined,
       ${useAbortSignal ? "abortSignal?: AbortSignal," : ""}
     ): ${observableType(ctx)}<any> {
@@ -315,13 +338,15 @@ function createObservableUnaryMethod(ctx: Context): Code {
         ? new ${BrowserHeaders}({ ...this.options?.metadata.headersMap, ...metadata?.headersMap })
         : metadata ?? this.options.metadata;
       return new Observable(observer => {
-        ${useAbortSignal ? `const client =` : ""} ${grpc}.unary(methodDesc, {
+        let ended = false;
+        const client = ${grpc}.unary(methodDesc, {
           request,
           host: this.host,
           metadata: maybeCombinedMetadata ?? {},
           ...(this.options.transport !== undefined ? {transport: this.options.transport} : {}),
           debug: this.options.debug ?? false,
           onEnd: (next) => {
+            ended = true;
             if (next.status !== 0) {
               const err = new ${ctx.utils.GrpcWebError}(next.statusMessage, next.status, next.trailers);
               observer.error(err);
@@ -331,10 +356,14 @@ function createObservableUnaryMethod(ctx: Context): Code {
             }
           },
         });
+        ${maybeAbortSignal}
 
-
-      ${maybeAbortSignal}
-
+        // Cancel the call if the subscription ends before the response arrives.
+        return () => {
+          if (!ended) {
+            client.close();
+          }
+        };
       }).pipe(${take}(1));
     }
   `;
@@ -344,10 +373,15 @@ function createInvokeMethod(ctx: Context) {
   const { options } = ctx;
   const { useAbortSignal } = options;
 
+  if (options.useAsyncIterable) {
+    return createAsyncIterableInvokeMethod(ctx);
+  }
+
   return code`
     invoke<T extends UnaryMethodDefinitionish>(
       methodDesc: T,
       _request: any,
+      ${options.sjzyMode ? "protoReq: any," : ""}
       metadata: grpc.Metadata | undefined,
       ${useAbortSignal ? "abortSignal?: AbortSignal," : ""}
     ): ${observableType(ctx)}<any> {
@@ -394,7 +428,7 @@ function createInvokeMethod(ctx: Context) {
                 return;
               }
 
-              abortSignal.removeEventListener('abort', abort);
+              abortSignal.removeEventListener('abort', abort); 
               client.close();
             });
           } else {
@@ -406,6 +440,131 @@ function createInvokeMethod(ctx: Context) {
         });
         upStream();
       }).pipe(${share}());
+    }
+  `;
+}
+
+/** Creates the streaming `invoke` method for `useAsyncIterable=true`, which returns an async generator. */
+function createAsyncIterableInvokeMethod(ctx: Context) {
+  const { useAbortSignal, sjzyMode } = ctx.options;
+
+  return code`
+    invoke<T extends UnaryMethodDefinitionish>(
+      methodDesc: T,
+      _request: any,
+      ${sjzyMode ? "protoReq: any," : ""}
+      metadata: grpc.Metadata | undefined,
+      ${useAbortSignal ? "abortSignal?: AbortSignal," : ""}
+    ): AsyncIterable<any> {
+      const upStreamCodes = this.options.upStreamRetryCodes ?? [];
+      const DEFAULT_TIMEOUT_TIME: number = 3_000;
+      const request = { ..._request, ...methodDesc.requestType };
+      const transport = this.options.streamingTransport ?? this.options.transport;
+      const maybeCombinedMetadata = metadata && this.options.metadata
+        ? new ${BrowserHeaders}({ ...this.options?.metadata.headersMap, ...metadata?.headersMap })
+        : metadata ?? this.options.metadata;
+      const host = this.host;
+      const debug = this.options.debug ?? false;
+      return (async function* () {
+        ${
+          useAbortSignal
+            ? `
+        // A listener added after the abort would never run.
+        if (abortSignal?.aborted) {
+          throw abortSignal.reason;
+        }
+        `
+            : ""
+        }
+        const queue: any[] = [];
+        let done = false;
+        let error: unknown = undefined;
+        ${useAbortSignal ? "let aborted = false;" : ""}
+        let wake: (() => void) | undefined;
+        const notify = () => {
+          const resolve = wake;
+          wake = undefined;
+          resolve?.();
+        };
+        let client: { close(): void } | undefined;
+        let retryTimer: ReturnType<typeof setTimeout> | undefined;
+        let closed = false;
+        // Stops the retry timer and closes the active call, at most once.
+        const close = () => {
+          closed = true;
+          clearTimeout(retryTimer);
+          retryTimer = undefined;
+          const active = client;
+          client = undefined;
+          active?.close();
+        };
+        const upStream = () => {
+          retryTimer = undefined;
+          if (closed) {
+            return;
+          }
+          client = ${grpc}.invoke(methodDesc, {
+            host,
+            request,
+            ...(transport !== undefined ? {transport} : {}),
+            metadata: maybeCombinedMetadata ?? {},
+            debug,
+            onMessage: (next) => {
+              queue.push(next);
+              notify();
+            },
+            onEnd: (code: ${grpc}.Code, message: string, trailers: ${grpc}.Metadata) => {
+              if (code === 0) {
+                done = true;
+              } else if (upStreamCodes.includes(code)) {
+                retryTimer = setTimeout(upStream, DEFAULT_TIMEOUT_TIME);
+                return;
+              } else {
+                const err = new Error(message) as any;
+                err.code = code;
+                err.metadata = trailers;
+                error = err;
+                done = true;
+              }
+              notify();
+            },
+          });
+        };
+        ${
+          useAbortSignal
+            ? `
+        const abort = () => {
+          aborted = true;
+          error = abortSignal!.reason;
+          done = true;
+          close();
+          notify();
+        };
+        abortSignal?.addEventListener("abort", abort);
+        `
+            : ""
+        }
+        upStream();
+        try {
+          while (true) {
+            if (${useAbortSignal ? "!aborted && " : ""}queue.length > 0) {
+              yield queue.shift();
+            } else if (done) {
+              break;
+            } else {
+              await new Promise<void>((resolve) => {
+                wake = resolve;
+              });
+            }
+          }
+          if (error !== undefined) {
+            throw error;
+          }
+        } finally {
+          ${useAbortSignal ? `abortSignal?.removeEventListener("abort", abort);` : ""}
+          close();
+        }
+      })();
     }
   `;
 }

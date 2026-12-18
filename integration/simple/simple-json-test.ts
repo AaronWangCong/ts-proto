@@ -75,7 +75,7 @@ describe("simple json", () => {
       enabled: true,
       coins: [1, 2],
       snacks: ["a", "b"],
-      id: new Uint8Array([1, 2, 3, 4]),
+      id: "AQIDBA==",
     };
     const s2 = SimpleWithWrappers.fromJSON(s1);
     expect(s2).toMatchInlineSnapshot(`
@@ -207,6 +207,16 @@ describe("simple json", () => {
     `);
     // Ensure lookups by the id as a number work
     expect(SimpleWithMap.fromJSON(s1).entitiesById[1].id).toEqual(1);
+  });
+
+  it("decodes false bool map keys", () => {
+    const s1 = SimpleWithMap.fromJSON({ boolLookup: { true: 1, false: 2 } });
+    expect(s1.boolLookup).toEqual(
+      new Map([
+        [true, 1],
+        [false, 2],
+      ]),
+    );
   });
 
   it("decodes maps of timestamps", () => {
@@ -382,12 +392,7 @@ describe("simple json", () => {
           2,
         ],
         "enabled": true,
-        "id": Uint8Array [
-          1,
-          2,
-          3,
-          4,
-        ],
+        "id": "AQIDBA==",
         "name": "first",
         "snacks": [
           "a",

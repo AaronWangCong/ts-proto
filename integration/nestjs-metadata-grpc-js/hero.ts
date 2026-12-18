@@ -3,40 +3,48 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
-import { Metadata } from "@grpc/grpc-js";
-import type { handleBidiStreamingCall, handleUnaryCall, UntypedServiceImplementation } from "@grpc/grpc-js";
+import type {
+  handleBidiStreamingCall,
+  handleUnaryCall,
+  Metadata,
+  ServerDuplexStream,
+  ServerUnaryCall,
+  UntypedServiceImplementation,
+} from "@grpc/grpc-js";
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
 
 export const protobufPackage = "hero";
 
+export const protobufFileName = "hero.proto";
+
 export interface HeroById {
-  id?: number | undefined;
+  id: number;
 }
 
 export interface VillainById {
-  id?: number | undefined;
+  id: number;
 }
 
 export interface Hero {
-  id?: number | undefined;
+  id: number;
   name: string;
 }
 
 export interface Villain {
-  id?: number | undefined;
+  id: number;
   name: string;
 }
 
 export const HERO_PACKAGE_NAME = "hero";
 
 function createBaseHeroById(): HeroById {
-  return {};
+  return { id: 0 };
 }
 
 export const HeroById: MessageFns<HeroById> = {
   encode(message: HeroById, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     return writer;
@@ -44,36 +52,45 @@ export const HeroById: MessageFns<HeroById> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): HeroById {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseHeroById();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseHeroById();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 };
 
 function createBaseVillainById(): VillainById {
-  return {};
+  return { id: 0 };
 }
 
 export const VillainById: MessageFns<VillainById> = {
   encode(message: VillainById, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     return writer;
@@ -81,36 +98,45 @@ export const VillainById: MessageFns<VillainById> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): VillainById {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseVillainById();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseVillainById();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 };
 
 function createBaseHero(): Hero {
-  return { name: "" };
+  return { id: 0, name: "" };
 }
 
 export const Hero: MessageFns<Hero> = {
   encode(message: Hero, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     if (message.name !== "") {
@@ -121,44 +147,53 @@ export const Hero: MessageFns<Hero> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Hero {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseHero();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseHero();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 };
 
 function createBaseVillain(): Villain {
-  return { name: "" };
+  return { id: 0, name: "" };
 }
 
 export const Villain: MessageFns<Villain> = {
   encode(message: Villain, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     if (message.name !== "") {
@@ -169,34 +204,43 @@ export const Villain: MessageFns<Villain> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Villain {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseVillain();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseVillain();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 };
 
@@ -209,11 +253,23 @@ export interface HeroServiceClient {
 }
 
 export interface HeroServiceController {
-  findOneHero(request: HeroById, metadata?: Metadata): Promise<Hero> | Observable<Hero> | Hero;
+  findOneHero(
+    request: HeroById,
+    metadata?: Metadata,
+    call?: ServerUnaryCall<HeroById, Hero>,
+  ): Promise<Hero> | Observable<Hero> | Hero;
 
-  findOneVillain(request: VillainById, metadata?: Metadata): Promise<Villain> | Observable<Villain> | Villain;
+  findOneVillain(
+    request: VillainById,
+    metadata?: Metadata,
+    call?: ServerUnaryCall<VillainById, Villain>,
+  ): Promise<Villain> | Observable<Villain> | Villain;
 
-  findManyVillain(request: Observable<VillainById>, metadata?: Metadata): Observable<Villain>;
+  findManyVillain(
+    request: Observable<VillainById>,
+    metadata?: Metadata,
+    call?: ServerDuplexStream<VillainById, Villain>,
+  ): Observable<Villain>;
 }
 
 export function HeroServiceControllerMethods() {
@@ -222,11 +278,13 @@ export function HeroServiceControllerMethods() {
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("HeroService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
     }
     const grpcStreamMethods: string[] = ["findManyVillain"];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcStreamMethod("HeroService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
     }
   };
 }
@@ -236,31 +294,31 @@ export const HERO_SERVICE_NAME = "HeroService";
 export type HeroServiceService = typeof HeroServiceService;
 export const HeroServiceService = {
   findOneHero: {
-    path: "/hero.HeroService/FindOneHero",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: HeroById) => Buffer.from(HeroById.encode(value).finish()),
-    requestDeserialize: (value: Buffer) => HeroById.decode(value),
-    responseSerialize: (value: Hero) => Buffer.from(Hero.encode(value).finish()),
-    responseDeserialize: (value: Buffer) => Hero.decode(value),
+    path: "/hero.HeroService/FindOneHero" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: HeroById): Buffer => Buffer.from(HeroById.encode(value).finish()),
+    requestDeserialize: (value: Buffer): HeroById => HeroById.decode(value),
+    responseSerialize: (value: Hero): Buffer => Buffer.from(Hero.encode(value).finish()),
+    responseDeserialize: (value: Buffer): Hero => Hero.decode(value),
   },
   findOneVillain: {
-    path: "/hero.HeroService/FindOneVillain",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: VillainById) => Buffer.from(VillainById.encode(value).finish()),
-    requestDeserialize: (value: Buffer) => VillainById.decode(value),
-    responseSerialize: (value: Villain) => Buffer.from(Villain.encode(value).finish()),
-    responseDeserialize: (value: Buffer) => Villain.decode(value),
+    path: "/hero.HeroService/FindOneVillain" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: VillainById): Buffer => Buffer.from(VillainById.encode(value).finish()),
+    requestDeserialize: (value: Buffer): VillainById => VillainById.decode(value),
+    responseSerialize: (value: Villain): Buffer => Buffer.from(Villain.encode(value).finish()),
+    responseDeserialize: (value: Buffer): Villain => Villain.decode(value),
   },
   findManyVillain: {
-    path: "/hero.HeroService/FindManyVillain",
-    requestStream: true,
-    responseStream: true,
-    requestSerialize: (value: VillainById) => Buffer.from(VillainById.encode(value).finish()),
-    requestDeserialize: (value: Buffer) => VillainById.decode(value),
-    responseSerialize: (value: Villain) => Buffer.from(Villain.encode(value).finish()),
-    responseDeserialize: (value: Buffer) => Villain.decode(value),
+    path: "/hero.HeroService/FindManyVillain" as const,
+    requestStream: true as const,
+    responseStream: true as const,
+    requestSerialize: (value: VillainById): Buffer => Buffer.from(VillainById.encode(value).finish()),
+    requestDeserialize: (value: Buffer): VillainById => VillainById.decode(value),
+    responseSerialize: (value: Villain): Buffer => Buffer.from(Villain.encode(value).finish()),
+    responseDeserialize: (value: Buffer): Villain => Villain.decode(value),
   },
 } as const;
 
@@ -269,6 +327,8 @@ export interface HeroServiceServer extends UntypedServiceImplementation {
   findOneVillain: handleUnaryCall<VillainById, Villain>;
   findManyVillain: handleBidiStreamingCall<VillainById, Villain>;
 }
+
+export const HERO_PACKAGE_DEFINITION = { "hero.HeroService": HeroServiceService };
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;

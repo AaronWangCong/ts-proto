@@ -39,8 +39,8 @@ export function visit(
     // I.e. Foo_Bar.Zaz_Inner
     const protoFullName = protoPrefix + enumDesc.name;
     // I.e. FooBar_ZazInner
-    const tsFullName = tsPrefix + maybeSnakeToCamel(enumDesc.name, options);
-    const tsFullNameWithAffixes = messageName(wrapTypeName(options, tsFullName));
+    const tsFullName = tsPrefix + maybeSnakeToCamel(enumDesc.name, { snakeToCamel: options.snakeToCamel });
+    const tsFullNameWithAffixes = messageName(wrapTypeName(options, tsFullName, "enum"), options);
     const nestedSourceInfo = sourceInfo.open(childEnumType, index);
     enumFn(tsFullNameWithAffixes, enumDesc, nestedSourceInfo, protoFullName);
   });
@@ -52,8 +52,8 @@ export function visit(
     // I.e. Foo_Bar.Zaz_Inner
     const protoFullName = protoPrefix + message.name;
     // I.e. FooBar_ZazInner
-    const tsFullName = tsPrefix + maybeSnakeToCamel(message.name, options);
-    const tsFullNameWithAffixes = messageName(wrapTypeName(options, tsFullName));
+    const tsFullName = tsPrefix + maybeSnakeToCamel(message.name, { snakeToCamel: options.snakeToCamel });
+    const tsFullNameWithAffixes = messageName(wrapTypeName(options, tsFullName), options);
     const nestedSourceInfo = sourceInfo.open(childType, index);
     messageFn(tsFullNameWithAffixes, message, nestedSourceInfo, protoFullName);
     const delim = options.useSnakeTypeName ? "_" : "";
@@ -61,11 +61,37 @@ export function visit(
   });
 }
 
-const builtInNames = ["Date", "Function", "Object", "Promise", "Set", "String", "Symbol", "WeakMap", "WeakSet", "Map", "Array", "Boolean", "Number", "BigInt", "Error", "EvalError", "RangeError", "ReferenceError", "SyntaxError", "TypeError", "URIError", "Infinity", "NaN", "undefined", "null", "globalThis"];
+const builtInNames = ["Date", "Function"];
+const sjzyBuiltInNames = [
+  "Object",
+  "Promise",
+  "Set",
+  "String",
+  "Symbol",
+  "WeakMap",
+  "WeakSet",
+  "Map",
+  "Array",
+  "Boolean",
+  "Number",
+  "BigInt",
+  "Error",
+  "EvalError",
+  "RangeError",
+  "ReferenceError",
+  "SyntaxError",
+  "TypeError",
+  "URIError",
+  "Infinity",
+  "NaN",
+  "undefined",
+  "null",
+  "globalThis",
+];
 
 /** Potentially suffixes `Message` to names to avoid conflicts, i.e. with `Date`. */
-function messageName(name: string): string {
-  return builtInNames.includes(name) ? `${name}Message` : name;
+function messageName(name: string, options: Options): string {
+  return builtInNames.includes(name) || (options.sjzyMode && sjzyBuiltInNames.includes(name)) ? `${name}Message` : name;
 }
 
 export function visitServices(

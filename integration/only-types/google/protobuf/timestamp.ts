@@ -5,6 +5,8 @@
 
 export const protobufPackage = "google.protobuf";
 
+export const protobufFileName = "google/protobuf/timestamp.proto";
+
 /**
  * A Timestamp represents a point in time independent of any time zone or local
  * calendar, encoded as a count of seconds and fractions of seconds at
@@ -93,7 +95,7 @@ export const protobufPackage = "google.protobuf";
  * [`strftime`](https://docs.python.org/2/library/time.html#time.strftime) with
  * the time format spec '%Y-%m-%dT%H:%M:%S.%fZ'. Likewise, in Java, one can use
  * the Joda Time's [`ISODateTimeFormat.dateTime()`](
- * http://joda-time.sourceforge.net/apidocs/org/joda/time/format/ISODateTimeFormat.html#dateTime()
+ * http://www.joda.org/joda-time/apidocs/org/joda/time/format/ISODateTimeFormat.html#dateTime%2D%2D
  * ) to obtain a formatter capable of generating timestamps in this format.
  */
 export interface Timestamp {
@@ -109,5 +111,5 @@ export interface Timestamp {
    * that count forward in time. Must be from 0 to 999,999,999
    * inclusive.
    */
-  nanos?: number | undefined;
+  nanos: number;
 }

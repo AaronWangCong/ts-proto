@@ -1,3 +1,4 @@
+import { readFileSync } from "fs";
 import { ToStringOpts } from "ts-poet/build/Code";
 
 export enum LongOption {
@@ -11,6 +12,7 @@ export enum DateOption {
   DATE = "date",
   STRING = "string",
   STRING_NANO = "string-nano",
+  TEMPORAL = "temporal",
   TIMESTAMP = "timestamp",
 }
 
@@ -22,6 +24,12 @@ export enum JsonTimestampOption {
 export enum DurationOption {
   DURATION = "duration",
   STRING = "string",
+}
+
+export enum AnyTypeOption {
+  /** @deprecated Kept for existing users of the `{ typeUrl, value }` JSON form; may be removed in the future. */
+  TYPE_URL = "typeUrl",
+  AT_TYPE = "@type",
 }
 
 export enum EnvOption {
@@ -51,8 +59,11 @@ export enum OutputSchemaOption {
 }
 
 export type Options = {
+  sjzyMode: boolean;
   context: boolean;
+  useContextDataloaders: boolean;
   snakeToCamel: Array<"json" | "keys">;
+  protoJsonFormat: boolean;
   forceLong: LongOption;
   useJsTypeOverride: boolean;
   globalThisPolyfill: boolean;
@@ -70,6 +81,7 @@ export type Options = {
   outputDecodeIncludeTypes: string;
   outputJsonMethods: true | false | "to-only" | "from-only";
   outputPartialMethods: boolean;
+  outputStandaloneFunctions: boolean;
   outputTypeAnnotations: boolean | "static-only" | "optional";
   outputTypeRegistry: boolean;
   stringEnums: boolean;
@@ -81,9 +93,11 @@ export type Options = {
   addGrpcMetadata: boolean;
   metadataType: string | undefined;
   addNestjsRestParameter: boolean;
+  useNestjsFqnServiceName: boolean;
   returnObservable: boolean;
   lowerCaseServiceMethods: boolean;
-  nestJs: boolean;
+  nestJs: Array<"client" | "server">;
+  nestJsStructEncodeWrappers: boolean;
   env: EnvOption;
   unrecognizedEnum: boolean;
   unrecognizedEnumName: string;
@@ -103,6 +117,7 @@ export type Options = {
   initializeFieldsAsUndefined: boolean;
   useMapType: boolean;
   useReadonlyTypes: boolean;
+  useUnknownForValue: boolean;
   useSnakeTypeName: boolean;
   outputExtensions: boolean;
   outputIndex: boolean;
@@ -120,13 +135,21 @@ export type Options = {
   bigIntLiteral: boolean;
   typePrefix: string;
   typeSuffix: string;
+  messagePrefix: string;
+  messageSuffix: string;
+  enumPrefix: string;
+  enumSuffix: string;
   useDuration: DurationOption;
+  anyType: AnyTypeOption;
 };
 
 export function defaultOptions(): Options {
   return {
+    sjzyMode: true,
     context: false,
+    useContextDataloaders: true,
     snakeToCamel: ["json", "keys"],
+    protoJsonFormat: true,
     emitDefaultValues: [],
     globalThisPolyfill: false,
     forceLong: LongOption.NUMBER,
@@ -145,6 +168,7 @@ export function defaultOptions(): Options {
     outputDecodeIncludeTypes: "",
     outputJsonMethods: true,
     outputPartialMethods: true,
+    outputStandaloneFunctions: false,
     outputTypeAnnotations: false,
     outputTypeRegistry: false,
     stringEnums: false,
@@ -157,7 +181,9 @@ export function defaultOptions(): Options {
     addGrpcMetadata: false,
     metadataType: undefined,
     addNestjsRestParameter: false,
-    nestJs: false,
+    useNestjsFqnServiceName: false,
+    nestJs: [],
+    nestJsStructEncodeWrappers: false,
     env: EnvOption.BOTH,
     unrecognizedEnum: true,
     unrecognizedEnumName: "UNRECOGNIZED",
@@ -177,6 +203,7 @@ export function defaultOptions(): Options {
     initializeFieldsAsUndefined: true,
     useMapType: false,
     useReadonlyTypes: false,
+    useUnknownForValue: false,
     useSnakeTypeName: true,
     outputExtensions: false,
     outputIndex: false,
@@ -194,7 +221,12 @@ export function defaultOptions(): Options {
     bigIntLiteral: true,
     typePrefix: "",
     typeSuffix: "",
+    messagePrefix: "",
+    messageSuffix: "",
+    enumPrefix: "",
+    enumSuffix: "",
     useDuration: DurationOption.DURATION,
+    anyType: AnyTypeOption.AT_TYPE,
   };
 }
 
@@ -205,16 +237,32 @@ const nestJsOptions: Partial<Options> = {
   outputPartialMethods: false,
   outputClientImpl: false,
   useDate: DateOption.TIMESTAMP,
+  initializeFieldsAsUndefined: false,
 };
 
 export function optionsFromParameter(parameter: string | undefined): Options {
   const options = defaultOptions();
+  let parsed: Partial<Options> = {};
   if (parameter) {
-    const parsed = parseParameter(parameter);
+    parsed = withOptionsFile(parseParameter(parameter));
     if (parsed.nestJs) {
       Object.assign(options, nestJsOptions);
     }
     Object.assign(options, parsed);
+  }
+
+  // Treat nestJs=true as both the client & server interfaces, and nestJs=false as neither
+  if ((options.nestJs as any) === true) {
+    options.nestJs = ["client", "server"];
+  } else if ((options.nestJs as any) === false) {
+    options.nestJs = [];
+  } else if (typeof options.nestJs === "string") {
+    options.nestJs = [options.nestJs];
+  }
+  for (const value of options.nestJs) {
+    if (value !== "client" && value !== "server") {
+      throw new Error(`nestJs must be true, false, client, or server, but got '${value}'`);
+    }
   }
 
   // onlyTypes=true implies outputJsonMethods=false,outputEncodeMethods=false,outputClientImpl=false,nestJs=false
@@ -222,12 +270,12 @@ export function optionsFromParameter(parameter: string | undefined): Options {
     options.outputJsonMethods = false;
     options.outputEncodeMethods = false;
     options.outputClientImpl = false;
-    options.nestJs = false;
+    options.nestJs = [];
   } else if (
     !options.outputJsonMethods &&
     !options.outputEncodeMethods &&
     !options.outputClientImpl &&
-    !options.nestJs
+    options.nestJs.length === 0
   ) {
     options.onlyTypes = true;
   }
@@ -247,12 +295,21 @@ export function optionsFromParameter(parameter: string | undefined): Options {
   }
   // Assume the user wants the default service output, unless they're using nestJs, which has
   // its own controllers output (although nestjs users can ask for other services too).
-  if (options.outputServices.length == 0 && !options.nestJs) {
+  if (options.outputServices.length == 0 && options.nestJs.length === 0) {
     options.outputServices = [ServiceOption.DEFAULT];
   }
   // If using nestJs + other services, add the encode methods back
-  if (options.nestJs && options.outputServices.length > 0) {
+  if (options.nestJs.length > 0 && options.outputServices.length > 0) {
     options.outputEncodeMethods = true;
+  }
+  // The grpc-js service definitions encode with ts-proto's own `encode`, which needs the shallow
+  // `Struct.wrap`/`unwrap`, so default nestJsStructEncodeWrappers=true unless the user set it
+  if (
+    options.nestJs.length > 0 &&
+    options.outputServices.includes(ServiceOption.GRPC) &&
+    parsed.nestJsStructEncodeWrappers === undefined
+  ) {
+    options.nestJsStructEncodeWrappers = true;
   }
 
   // Handle outputSchema=true
@@ -279,6 +336,12 @@ export function optionsFromParameter(parameter: string | undefined): Options {
     options.snakeToCamel = (options.snakeToCamel as string).split("_") as any;
   }
 
+  if (options.protoJsonFormat && !options.snakeToCamel.includes("json")) {
+    // protoJSONFormat implies snakeToCamel=json, Message field names must be mapped to lowerCamelCase and become JSON object keys.
+    // If the json_name field option is specified, the specified value will be used as the key instead.
+    options.snakeToCamel.push("json");
+  }
+
   if ((options.emitDefaultValues as any) === "json-methods") {
     options.emitDefaultValues = ["json-methods"];
   } else {
@@ -296,8 +359,9 @@ export function optionsFromParameter(parameter: string | undefined): Options {
     }
   }
 
-  if (options.nestJs) {
-    options.initializeFieldsAsUndefined = false;
+  if (options.nestJs.length === 0) {
+    // useNestjsFqnServiceName requires nestJs=true
+    options.useNestjsFqnServiceName = false;
   }
 
   if (options.outputIndex) {
@@ -315,6 +379,19 @@ export function optionsFromParameter(parameter: string | undefined): Options {
   if (options.unrecognizedEnumValue) {
     // Make sure to cast number options to an actual number
     options.unrecognizedEnumValue = Number(options.unrecognizedEnumValue);
+  }
+
+  if (
+    options.outputStandaloneFunctions &&
+    (options.outputTypeRegistry ||
+      options.outputTypeAnnotations === "static-only" ||
+      options.outputServices.includes(ServiceOption.GENERIC) ||
+      options.nestJs.length > 0 ||
+      options.useMongoObjectId)
+  ) {
+    throw new Error(
+      "outputStandaloneFunctions=true can't be used with outputTypeRegistry=true, outputTypeAnnotations=static-only, outputServices=generic-definitions, nestJs=true, or useMongoObjectId=true",
+    );
   }
 
   return options;
@@ -342,7 +419,7 @@ function parseParameter(parameter: string): Options {
         options.M[mKey] = value;
       }
     } else if (options[key]) {
-      options[key] = [options[key], value];
+      options[key] = Array.isArray(options[key]) ? [...options[key], value] : [options[key], value];
     } else {
       options[key] = value;
     }
@@ -352,6 +429,63 @@ function parseParameter(parameter: string): Options {
 
 function parseParamValue(value: string): string | boolean {
   return value === "true" ? true : value === "false" ? false : value;
+}
+
+// Merges the options from an `optionsFile=<path>` JSON file, if one was given, into the
+// options parsed from the protoc parameter, which take precedence over the file's values.
+function withOptionsFile(parsed: Options): Options {
+  const { optionsFile, ...params } = parsed as Options & { optionsFile?: unknown };
+  if (optionsFile === undefined) {
+    return parsed;
+  }
+  if (typeof optionsFile !== "string" || optionsFile === "") {
+    throw new Error(`optionsFile must be set to a single file path, but got '${optionsFile}'`);
+  }
+  const fromFile = readOptionsFile(optionsFile);
+  return { ...fromFile, ...params, M: { ...fromFile.M, ...params.M } };
+}
+
+// Reads a JSON object of options, e.g. `{ "useDate": "string", "outputServices": ["grpc-js", "generic-definitions"] }`,
+// and returns the same values that `parseParameter` would for the equivalent protoc parameters.
+function readOptionsFile(path: string): Options {
+  let json: unknown;
+  try {
+    json = JSON.parse(readFileSync(path, "utf-8"));
+  } catch (e) {
+    throw new Error(`Could not read optionsFile '${path}': ${(e as Error).message}`);
+  }
+  if (typeof json !== "object" || json === null || Array.isArray(json)) {
+    throw new Error(`optionsFile '${path}' must contain a JSON object of options`);
+  }
+  const options = { M: {} } as any;
+  for (const [key, value] of Object.entries(json)) {
+    if (key === "optionsFile") {
+      throw new Error(`optionsFile '${path}' can't set optionsFile`);
+    } else if (key.charAt(0) === "M") {
+      if (typeof value !== "string") {
+        throw new Error(`optionsFile '${path}' must set ${key} to a string, but got ${JSON.stringify(value)}`);
+      }
+      options.M[key.substring(1)] = value;
+    } else if (isOptionValue(value)) {
+      options[key] = normalizeOptionValue(value);
+    } else if (Array.isArray(value) && value.length > 0 && value.every(isOptionValue)) {
+      // A single-element array is the same as passing the option once
+      options[key] = value.length === 1 ? normalizeOptionValue(value[0]) : value.map(normalizeOptionValue);
+    } else {
+      throw new Error(
+        `optionsFile '${path}' must set ${key} to a string, number, boolean, or non-empty array of them, but got ${JSON.stringify(value)}`,
+      );
+    }
+  }
+  return options;
+}
+
+function isOptionValue(value: unknown): value is string | number | boolean {
+  return typeof value === "string" || typeof value === "number" || typeof value === "boolean";
+}
+
+function normalizeOptionValue(value: string | number | boolean): string | boolean {
+  return parseParamValue(String(value));
 }
 
 export function getTsPoetOpts(
@@ -371,8 +505,7 @@ export function getTsPoetOpts(
       options.annotateFilesWithVersion
         ? `
 // versions:
-//   protoc-gen-ts_proto  ${tsProtoVersion}
-${options.annotateFilesWithProtocVersion ? `//   protoc               ${protocVersion}` : ""}`
+//   protoc-gen-ts_proto  ${tsProtoVersion}${options.annotateFilesWithProtocVersion ? `\n//   protoc               ${protocVersion}` : ""}`
         : ""
     }
 ${fileName ? `// source: ${fileName}` : ""}

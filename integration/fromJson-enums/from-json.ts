@@ -5,6 +5,8 @@
 
 export const protobufPackage = "";
 
+export const protobufFileName = "from-json.proto";
+
 export interface Test {
 }
 
@@ -33,13 +35,12 @@ export function test_TestTypeToJSON(object: Test_TestType): string {
 }
 
 export const Test: MessageFns<Test> = {
-  toJSON(_: Test, isProto?: boolean): unknown {
+  toJSON(_: Test): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    return isProto ? obj2 : obj;
+    return obj;
   },
 };
 
 export interface MessageFns<T> {
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
 }

@@ -3,20 +3,23 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
-import { ChannelCredentials, Client, makeGenericClientConstructor, Metadata } from "@grpc/grpc-js";
-import type {
-  CallOptions,
-  ClientDuplexStream,
-  ClientOptions,
-  ClientReadableStream,
-  ClientUnaryCall,
-  ClientWritableStream,
-  handleBidiStreamingCall,
-  handleClientStreamingCall,
-  handleServerStreamingCall,
-  handleUnaryCall,
-  ServiceError,
-  UntypedServiceImplementation,
+import {
+  type CallOptions,
+  type ChannelCredentials,
+  Client,
+  type ClientDuplexStream,
+  type ClientOptions,
+  type ClientReadableStream,
+  type ClientUnaryCall,
+  type ClientWritableStream,
+  type handleBidiStreamingCall,
+  type handleClientStreamingCall,
+  type handleServerStreamingCall,
+  type handleUnaryCall,
+  makeGenericClientConstructor,
+  type Metadata,
+  type ServiceError,
+  type UntypedServiceImplementation,
 } from "@grpc/grpc-js";
 import { Empty } from "./google/protobuf/empty";
 import { ListValue, Struct, Value } from "./google/protobuf/struct";
@@ -34,6 +37,8 @@ import {
 } from "./google/protobuf/wrappers";
 
 export const protobufPackage = "simple";
+
+export const protobufFileName = "simple.proto";
 
 export interface TestMessage {
   timestamp: Date | undefined;
@@ -53,51 +58,53 @@ export const TestMessage: MessageFns<TestMessage> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): TestMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseTestMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.timestamp = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseTestMessage();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.timestamp = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): TestMessage {
     return { timestamp: isSet(object.timestamp) ? fromJsonTimestamp(object.timestamp) : undefined };
   },
 
-  toJSON(message: TestMessage, isProto?: boolean): unknown {
+  toJSON(message: TestMessage): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.timestamp !== undefined) {
       obj.timestamp = message.timestamp.toISOString();
     }
-    if (Object.hasOwn(message, "timestamp")) {
-      obj2.timestamp = message.timestamp !== undefined ? message.timestamp.toISOString() : message.timestamp;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<TestMessage>, I>>(base?: I): TestMessage {
     return TestMessage.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<TestMessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): TestMessage {
+  fromPartial<I extends Exact<DeepPartial<TestMessage>, I>>(object: I): TestMessage {
     const message = createBaseTestMessage();
     message.timestamp = object.timestamp ?? undefined;
     return message;
@@ -117,205 +124,226 @@ export const TestService = {
    * @deprecated
    */
   unary: {
-    path: "/simple.Test/Unary",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: Empty) => Buffer.from(Empty.encode(value).finish()),
-    requestDeserialize: (value: Buffer) => Empty.decode(value),
-    responseSerialize: (value: Empty) => Buffer.from(Empty.encode(value).finish()),
-    responseDeserialize: (value: Buffer) => Empty.decode(value),
+    path: "/simple.Test/Unary" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
+    requestDeserialize: (value: Buffer): Empty => Empty.decode(value),
+    responseSerialize: (value: Empty): Buffer => Buffer.from(Empty.encode(value).finish()),
+    responseDeserialize: (value: Buffer): Empty => Empty.decode(value),
   },
   unaryStringValue: {
-    path: "/simple.Test/UnaryStringValue",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: string | undefined) => Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
-    requestDeserialize: (value: Buffer) => StringValue.decode(value).value,
-    responseSerialize: (value: string | undefined) => Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
-    responseDeserialize: (value: Buffer) => StringValue.decode(value).value,
+    path: "/simple.Test/UnaryStringValue" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: string | undefined): Buffer =>
+      Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
+    requestDeserialize: (value: Buffer): string | undefined => StringValue.decode(value).value,
+    responseSerialize: (value: string | undefined): Buffer =>
+      Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
+    responseDeserialize: (value: Buffer): string | undefined => StringValue.decode(value).value,
   },
   unaryInt64Value: {
-    path: "/simple.Test/UnaryInt64Value",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: number | undefined) => Buffer.from(Int64Value.encode({ value: value ?? 0 }).finish()),
-    requestDeserialize: (value: Buffer) => Int64Value.decode(value).value,
-    responseSerialize: (value: number | undefined) => Buffer.from(Int64Value.encode({ value: value ?? 0 }).finish()),
-    responseDeserialize: (value: Buffer) => Int64Value.decode(value).value,
+    path: "/simple.Test/UnaryInt64Value" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(Int64Value.encode({ value: value ?? 0 }).finish()),
+    requestDeserialize: (value: Buffer): number | undefined => Int64Value.decode(value).value,
+    responseSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(Int64Value.encode({ value: value ?? 0 }).finish()),
+    responseDeserialize: (value: Buffer): number | undefined => Int64Value.decode(value).value,
   },
   unaryUint64Value: {
-    path: "/simple.Test/UnaryUint64Value",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: number | undefined) => Buffer.from(UInt64Value.encode({ value: value ?? 0 }).finish()),
-    requestDeserialize: (value: Buffer) => UInt64Value.decode(value).value,
-    responseSerialize: (value: number | undefined) => Buffer.from(UInt64Value.encode({ value: value ?? 0 }).finish()),
-    responseDeserialize: (value: Buffer) => UInt64Value.decode(value).value,
+    path: "/simple.Test/UnaryUint64Value" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(UInt64Value.encode({ value: value ?? 0 }).finish()),
+    requestDeserialize: (value: Buffer): number | undefined => UInt64Value.decode(value).value,
+    responseSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(UInt64Value.encode({ value: value ?? 0 }).finish()),
+    responseDeserialize: (value: Buffer): number | undefined => UInt64Value.decode(value).value,
   },
   unaryInt32Value: {
-    path: "/simple.Test/UnaryInt32Value",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: number | undefined) => Buffer.from(Int32Value.encode({ value: value ?? 0 }).finish()),
-    requestDeserialize: (value: Buffer) => Int32Value.decode(value).value,
-    responseSerialize: (value: number | undefined) => Buffer.from(Int32Value.encode({ value: value ?? 0 }).finish()),
-    responseDeserialize: (value: Buffer) => Int32Value.decode(value).value,
+    path: "/simple.Test/UnaryInt32Value" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(Int32Value.encode({ value: value ?? 0 }).finish()),
+    requestDeserialize: (value: Buffer): number | undefined => Int32Value.decode(value).value,
+    responseSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(Int32Value.encode({ value: value ?? 0 }).finish()),
+    responseDeserialize: (value: Buffer): number | undefined => Int32Value.decode(value).value,
   },
   unaryUInt32Value: {
-    path: "/simple.Test/UnaryUInt32Value",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: number | undefined) => Buffer.from(UInt32Value.encode({ value: value ?? 0 }).finish()),
-    requestDeserialize: (value: Buffer) => UInt32Value.decode(value).value,
-    responseSerialize: (value: number | undefined) => Buffer.from(UInt32Value.encode({ value: value ?? 0 }).finish()),
-    responseDeserialize: (value: Buffer) => UInt32Value.decode(value).value,
+    path: "/simple.Test/UnaryUInt32Value" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(UInt32Value.encode({ value: value ?? 0 }).finish()),
+    requestDeserialize: (value: Buffer): number | undefined => UInt32Value.decode(value).value,
+    responseSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(UInt32Value.encode({ value: value ?? 0 }).finish()),
+    responseDeserialize: (value: Buffer): number | undefined => UInt32Value.decode(value).value,
   },
   unaryBytesValue: {
-    path: "/simple.Test/UnaryBytesValue",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: Uint8Array | undefined) =>
+    path: "/simple.Test/UnaryBytesValue" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: Uint8Array | undefined): Buffer =>
       Buffer.from(BytesValue.encode({ value: value ?? new Uint8Array(0) }).finish()),
-    requestDeserialize: (value: Buffer) => BytesValue.decode(value).value,
-    responseSerialize: (value: Uint8Array | undefined) =>
+    requestDeserialize: (value: Buffer): Uint8Array | undefined => BytesValue.decode(value).value,
+    responseSerialize: (value: Uint8Array | undefined): Buffer =>
       Buffer.from(BytesValue.encode({ value: value ?? new Uint8Array(0) }).finish()),
-    responseDeserialize: (value: Buffer) => BytesValue.decode(value).value,
+    responseDeserialize: (value: Buffer): Uint8Array | undefined => BytesValue.decode(value).value,
   },
   unaryFloatValue: {
-    path: "/simple.Test/UnaryFloatValue",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: number | undefined) => Buffer.from(FloatValue.encode({ value: value ?? 0 }).finish()),
-    requestDeserialize: (value: Buffer) => FloatValue.decode(value).value,
-    responseSerialize: (value: number | undefined) => Buffer.from(FloatValue.encode({ value: value ?? 0 }).finish()),
-    responseDeserialize: (value: Buffer) => FloatValue.decode(value).value,
+    path: "/simple.Test/UnaryFloatValue" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(FloatValue.encode({ value: value ?? 0 }).finish()),
+    requestDeserialize: (value: Buffer): number | undefined => FloatValue.decode(value).value,
+    responseSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(FloatValue.encode({ value: value ?? 0 }).finish()),
+    responseDeserialize: (value: Buffer): number | undefined => FloatValue.decode(value).value,
   },
   unaryDoubleValue: {
-    path: "/simple.Test/UnaryDoubleValue",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: number | undefined) => Buffer.from(DoubleValue.encode({ value: value ?? 0 }).finish()),
-    requestDeserialize: (value: Buffer) => DoubleValue.decode(value).value,
-    responseSerialize: (value: number | undefined) => Buffer.from(DoubleValue.encode({ value: value ?? 0 }).finish()),
-    responseDeserialize: (value: Buffer) => DoubleValue.decode(value).value,
+    path: "/simple.Test/UnaryDoubleValue" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(DoubleValue.encode({ value: value ?? 0 }).finish()),
+    requestDeserialize: (value: Buffer): number | undefined => DoubleValue.decode(value).value,
+    responseSerialize: (value: number | undefined): Buffer =>
+      Buffer.from(DoubleValue.encode({ value: value ?? 0 }).finish()),
+    responseDeserialize: (value: Buffer): number | undefined => DoubleValue.decode(value).value,
   },
   unaryBoolValue: {
-    path: "/simple.Test/UnaryBoolValue",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: boolean | undefined) => Buffer.from(BoolValue.encode({ value: value ?? false }).finish()),
-    requestDeserialize: (value: Buffer) => BoolValue.decode(value).value,
-    responseSerialize: (value: boolean | undefined) =>
+    path: "/simple.Test/UnaryBoolValue" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: boolean | undefined): Buffer =>
       Buffer.from(BoolValue.encode({ value: value ?? false }).finish()),
-    responseDeserialize: (value: Buffer) => BoolValue.decode(value).value,
+    requestDeserialize: (value: Buffer): boolean | undefined => BoolValue.decode(value).value,
+    responseSerialize: (value: boolean | undefined): Buffer =>
+      Buffer.from(BoolValue.encode({ value: value ?? false }).finish()),
+    responseDeserialize: (value: Buffer): boolean | undefined => BoolValue.decode(value).value,
   },
   unaryTimestamp: {
-    path: "/simple.Test/UnaryTimestamp",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: Date) => Buffer.from(Timestamp.encode(toTimestamp(value)).finish()),
-    requestDeserialize: (value: Buffer) => fromTimestamp(Timestamp.decode(value)),
-    responseSerialize: (value: Date) => Buffer.from(Timestamp.encode(toTimestamp(value)).finish()),
-    responseDeserialize: (value: Buffer) => fromTimestamp(Timestamp.decode(value)),
+    path: "/simple.Test/UnaryTimestamp" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: Date): Buffer => Buffer.from(Timestamp.encode(toTimestamp(value)).finish()),
+    requestDeserialize: (value: Buffer): Date => fromTimestamp(Timestamp.decode(value)),
+    responseSerialize: (value: Date): Buffer => Buffer.from(Timestamp.encode(toTimestamp(value)).finish()),
+    responseDeserialize: (value: Buffer): Date => fromTimestamp(Timestamp.decode(value)),
   },
   struct: {
-    path: "/simple.Test/Struct",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: { [key: string]: any } | undefined) =>
+    path: "/simple.Test/Struct" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: { [key: string]: any } | undefined): Buffer =>
       Buffer.from(Struct.encode(Struct.wrap(value)).finish()),
-    requestDeserialize: (value: Buffer) => Struct.unwrap(Struct.decode(value)),
-    responseSerialize: (value: { [key: string]: any } | undefined) =>
+    requestDeserialize: (value: Buffer): { [key: string]: any } | undefined => Struct.unwrap(Struct.decode(value)),
+    responseSerialize: (value: { [key: string]: any } | undefined): Buffer =>
       Buffer.from(Struct.encode(Struct.wrap(value)).finish()),
-    responseDeserialize: (value: Buffer) => Struct.unwrap(Struct.decode(value)),
+    responseDeserialize: (value: Buffer): { [key: string]: any } | undefined => Struct.unwrap(Struct.decode(value)),
   },
   value: {
-    path: "/simple.Test/Value",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: any | undefined) => Buffer.from(Value.encode(Value.wrap(value)).finish()),
-    requestDeserialize: (value: Buffer) => Value.unwrap(Value.decode(value)),
-    responseSerialize: (value: any | undefined) => Buffer.from(Value.encode(Value.wrap(value)).finish()),
-    responseDeserialize: (value: Buffer) => Value.unwrap(Value.decode(value)),
+    path: "/simple.Test/Value" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: any | undefined): Buffer => Buffer.from(Value.encode(Value.wrap(value)).finish()),
+    requestDeserialize: (value: Buffer): any | undefined => Value.unwrap(Value.decode(value)),
+    responseSerialize: (value: any | undefined): Buffer => Buffer.from(Value.encode(Value.wrap(value)).finish()),
+    responseDeserialize: (value: Buffer): any | undefined => Value.unwrap(Value.decode(value)),
   },
   listValue: {
-    path: "/simple.Test/ListValue",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: Array<any> | undefined) =>
+    path: "/simple.Test/ListValue" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: Array<any> | undefined): Buffer =>
       Buffer.from(ListValue.encode({ values: value ?? [] }).finish()),
-    requestDeserialize: (value: Buffer) => ListValue.unwrap(ListValue.decode(value)),
-    responseSerialize: (value: Array<any> | undefined) =>
+    requestDeserialize: (value: Buffer): Array<any> | undefined => ListValue.unwrap(ListValue.decode(value)),
+    responseSerialize: (value: Array<any> | undefined): Buffer =>
       Buffer.from(ListValue.encode({ values: value ?? [] }).finish()),
-    responseDeserialize: (value: Buffer) => ListValue.unwrap(ListValue.decode(value)),
+    responseDeserialize: (value: Buffer): Array<any> | undefined => ListValue.unwrap(ListValue.decode(value)),
   },
   /** Server Streaming */
   serverStreaming: {
-    path: "/simple.Test/ServerStreaming",
-    requestStream: false,
-    responseStream: true,
-    requestSerialize: (value: TestMessage) => Buffer.from(TestMessage.encode(value).finish()),
-    requestDeserialize: (value: Buffer) => TestMessage.decode(value),
-    responseSerialize: (value: TestMessage) => Buffer.from(TestMessage.encode(value).finish()),
-    responseDeserialize: (value: Buffer) => TestMessage.decode(value),
+    path: "/simple.Test/ServerStreaming" as const,
+    requestStream: false as const,
+    responseStream: true as const,
+    requestSerialize: (value: TestMessage): Buffer => Buffer.from(TestMessage.encode(value).finish()),
+    requestDeserialize: (value: Buffer): TestMessage => TestMessage.decode(value),
+    responseSerialize: (value: TestMessage): Buffer => Buffer.from(TestMessage.encode(value).finish()),
+    responseDeserialize: (value: Buffer): TestMessage => TestMessage.decode(value),
   },
   serverStreamingStringValue: {
-    path: "/simple.Test/ServerStreamingStringValue",
-    requestStream: false,
-    responseStream: true,
-    requestSerialize: (value: string | undefined) => Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
-    requestDeserialize: (value: Buffer) => StringValue.decode(value).value,
-    responseSerialize: (value: string | undefined) => Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
-    responseDeserialize: (value: Buffer) => StringValue.decode(value).value,
+    path: "/simple.Test/ServerStreamingStringValue" as const,
+    requestStream: false as const,
+    responseStream: true as const,
+    requestSerialize: (value: string | undefined): Buffer =>
+      Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
+    requestDeserialize: (value: Buffer): string | undefined => StringValue.decode(value).value,
+    responseSerialize: (value: string | undefined): Buffer =>
+      Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
+    responseDeserialize: (value: Buffer): string | undefined => StringValue.decode(value).value,
   },
   serverStreamingStruct: {
-    path: "/simple.Test/ServerStreamingStruct",
-    requestStream: false,
-    responseStream: true,
-    requestSerialize: (value: { [key: string]: any } | undefined) =>
+    path: "/simple.Test/ServerStreamingStruct" as const,
+    requestStream: false as const,
+    responseStream: true as const,
+    requestSerialize: (value: { [key: string]: any } | undefined): Buffer =>
       Buffer.from(Struct.encode(Struct.wrap(value)).finish()),
-    requestDeserialize: (value: Buffer) => Struct.unwrap(Struct.decode(value)),
-    responseSerialize: (value: { [key: string]: any } | undefined) =>
+    requestDeserialize: (value: Buffer): { [key: string]: any } | undefined => Struct.unwrap(Struct.decode(value)),
+    responseSerialize: (value: { [key: string]: any } | undefined): Buffer =>
       Buffer.from(Struct.encode(Struct.wrap(value)).finish()),
-    responseDeserialize: (value: Buffer) => Struct.unwrap(Struct.decode(value)),
+    responseDeserialize: (value: Buffer): { [key: string]: any } | undefined => Struct.unwrap(Struct.decode(value)),
   },
   /** Client Streaming */
   clientStreaming: {
-    path: "/simple.Test/ClientStreaming",
-    requestStream: true,
-    responseStream: false,
-    requestSerialize: (value: TestMessage) => Buffer.from(TestMessage.encode(value).finish()),
-    requestDeserialize: (value: Buffer) => TestMessage.decode(value),
-    responseSerialize: (value: TestMessage) => Buffer.from(TestMessage.encode(value).finish()),
-    responseDeserialize: (value: Buffer) => TestMessage.decode(value),
+    path: "/simple.Test/ClientStreaming" as const,
+    requestStream: true as const,
+    responseStream: false as const,
+    requestSerialize: (value: TestMessage): Buffer => Buffer.from(TestMessage.encode(value).finish()),
+    requestDeserialize: (value: Buffer): TestMessage => TestMessage.decode(value),
+    responseSerialize: (value: TestMessage): Buffer => Buffer.from(TestMessage.encode(value).finish()),
+    responseDeserialize: (value: Buffer): TestMessage => TestMessage.decode(value),
   },
   clientStreamingStringValue: {
-    path: "/simple.Test/ClientStreamingStringValue",
-    requestStream: true,
-    responseStream: false,
-    requestSerialize: (value: string | undefined) => Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
-    requestDeserialize: (value: Buffer) => StringValue.decode(value).value,
-    responseSerialize: (value: string | undefined) => Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
-    responseDeserialize: (value: Buffer) => StringValue.decode(value).value,
+    path: "/simple.Test/ClientStreamingStringValue" as const,
+    requestStream: true as const,
+    responseStream: false as const,
+    requestSerialize: (value: string | undefined): Buffer =>
+      Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
+    requestDeserialize: (value: Buffer): string | undefined => StringValue.decode(value).value,
+    responseSerialize: (value: string | undefined): Buffer =>
+      Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
+    responseDeserialize: (value: Buffer): string | undefined => StringValue.decode(value).value,
   },
   /** Bidi Streaming */
   bidiStreaming: {
-    path: "/simple.Test/BidiStreaming",
-    requestStream: true,
-    responseStream: true,
-    requestSerialize: (value: TestMessage) => Buffer.from(TestMessage.encode(value).finish()),
-    requestDeserialize: (value: Buffer) => TestMessage.decode(value),
-    responseSerialize: (value: TestMessage) => Buffer.from(TestMessage.encode(value).finish()),
-    responseDeserialize: (value: Buffer) => TestMessage.decode(value),
+    path: "/simple.Test/BidiStreaming" as const,
+    requestStream: true as const,
+    responseStream: true as const,
+    requestSerialize: (value: TestMessage): Buffer => Buffer.from(TestMessage.encode(value).finish()),
+    requestDeserialize: (value: Buffer): TestMessage => TestMessage.decode(value),
+    responseSerialize: (value: TestMessage): Buffer => Buffer.from(TestMessage.encode(value).finish()),
+    responseDeserialize: (value: Buffer): TestMessage => TestMessage.decode(value),
   },
   bidiStreamingStringValue: {
-    path: "/simple.Test/BidiStreamingStringValue",
-    requestStream: true,
-    responseStream: true,
-    requestSerialize: (value: string | undefined) => Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
-    requestDeserialize: (value: Buffer) => StringValue.decode(value).value,
-    responseSerialize: (value: string | undefined) => Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
-    responseDeserialize: (value: Buffer) => StringValue.decode(value).value,
+    path: "/simple.Test/BidiStreamingStringValue" as const,
+    requestStream: true as const,
+    responseStream: true as const,
+    requestSerialize: (value: string | undefined): Buffer =>
+      Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
+    requestDeserialize: (value: Buffer): string | undefined => StringValue.decode(value).value,
+    responseSerialize: (value: string | undefined): Buffer =>
+      Buffer.from(StringValue.encode({ value: value ?? "" }).finish()),
+    responseDeserialize: (value: Buffer): string | undefined => StringValue.decode(value).value,
   },
 } as const;
 
@@ -645,16 +673,19 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function toTimestamp(date: Date): Timestamp {
-  const seconds = Math.trunc(date.getTime() / 1_000);
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  const seconds = Math.floor(date.getTime() / 1_000);
+  const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
   return { seconds, nanos };
 }
 
@@ -682,7 +713,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

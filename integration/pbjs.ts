@@ -1,5 +1,4 @@
-import path from "path";
-import { fileURLToPath } from "url";
+import * as path from "path";
 import { isWithinDir, resolveIntegrationTargets, runYarn } from "./script-helpers";
 
 type PbjsTask = {
@@ -8,7 +7,7 @@ type PbjsTask = {
   pbts: string[];
 };
 
-const integrationDir = path.dirname(fileURLToPath(import.meta.url));
+const integrationDir = __dirname;
 const repoDir = path.resolve(integrationDir, "..");
 
 const tasks: PbjsTask[] = [

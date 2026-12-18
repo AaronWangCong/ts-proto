@@ -3,14 +3,16 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
-import { FileDescriptorProto as FileDescriptorProto1 } from "ts-proto-descriptors";
+import type { FileDescriptorProto as FileDescriptorProto1 } from "ts-proto-descriptors";
 import { protoMetadata as protoMetadata1 } from "../google/protobuf/descriptor";
 
 export const protobufPackage = "something";
 
+export const protobufFileName = "something/something.proto";
+
 export interface Something {
   hello: string;
-  foo?: number[] | undefined;
+  foo: number[];
 }
 
 function createBaseSomething(): Something {
@@ -22,7 +24,7 @@ export const Something: MessageFns<Something> = {
     if (message.hello !== "") {
       writer.uint32(10).string(message.hello);
     }
-    if (message.foo !== undefined && message.foo.length !== 0) {
+    if (message.foo.length !== 0) {
       writer.uint32(18).fork();
       for (const v of message.foo) {
         writer.int32(v);
@@ -34,52 +36,64 @@ export const Something: MessageFns<Something> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Something {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseSomething();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.hello = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag === 16) {
-            message.foo?.push(reader.int32());
-
-            continue;
-          }
-
-          if (tag === 18) {
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.foo?.push(reader.int32());
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSomething();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
             }
 
+            message.hello = reader.string();
             continue;
           }
+          case 2: {
+            if (tag === 16) {
+              message.foo.push(reader.int32());
 
+              continue;
+            }
+
+            if (tag === 18) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.foo.push(reader.int32());
+              }
+
+              continue;
+            }
+
+            break;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
           break;
         }
+        reader.skip(tag & 7);
       }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 };
+
+type ProtoMetaEnumOptions = { options?: { [key: string]: any }; values?: { [key: string]: { [key: string]: any } } };
 
 type ProtoMetaMessageOptions = {
   options?: { [key: string]: any };
   fields?: { [key: string]: { [key: string]: any } };
   oneof?: { [key: string]: { [key: string]: any } };
   nested?: { [key: string]: ProtoMetaMessageOptions };
+  enums?: { [key: string]: ProtoMetaEnumOptions };
 };
 
 export interface ProtoMetadata {
@@ -92,7 +106,7 @@ export interface ProtoMetadata {
       [key: string]: { options?: { [key: string]: any }; methods?: { [key: string]: { [key: string]: any } } };
     };
     messages?: { [key: string]: ProtoMetaMessageOptions };
-    enums?: { [key: string]: { options?: { [key: string]: any }; values?: { [key: string]: { [key: string]: any } } } };
+    enums?: { [key: string]: ProtoMetaEnumOptions };
   };
 }
 
@@ -103,6 +117,7 @@ export const protoMetadata: ProtoMetadata = {
     "dependency": ["google/protobuf/descriptor.proto"],
     "publicDependency": [],
     "weakDependency": [],
+    "optionDependency": [],
     "messageType": [{
       "name": "Something",
       "field": [{
@@ -138,6 +153,7 @@ export const protoMetadata: ProtoMetadata = {
       "options": undefined,
       "reservedRange": [],
       "reservedName": [],
+      "visibility": 0,
     }],
     "enumType": [],
     "service": [],
@@ -157,6 +173,7 @@ export const protoMetadata: ProtoMetadata = {
     "options": undefined,
     "sourceCodeInfo": { "location": [] },
     "syntax": "proto3",
+    "edition": 0,
   },
   references: { ".something.Something": Something },
   dependencies: [protoMetadata1],

@@ -8,8 +8,10 @@ import { Timestamp } from "./google/protobuf/timestamp";
 
 export const protobufPackage = "simple";
 
+export const protobufFileName = "use-map-type.proto";
+
 export interface Entity {
-  id?: number | undefined;
+  id: number;
 }
 
 export interface Maps {
@@ -52,7 +54,7 @@ function createBaseEntity(): Entity {
 
 export const Entity: MessageFns<Entity> = {
   encode(message: Entity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     return writer;
@@ -60,50 +62,55 @@ export const Entity: MessageFns<Entity> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Entity {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseEntity();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseEntity();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Entity {
-    return { id: isSet(object.id) ? globalThis.Number(object.id) : undefined };
+    return { id: isSet(object.id) ? globalThis.Number(object.id) : 0 };
   },
 
-  toJSON(message: Entity, isProto?: boolean): unknown {
+  toJSON(message: Entity): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       obj.id = Math.round(message.id);
     }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? Math.round(message.id) : message.id;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Entity>, I>>(base?: I): Entity {
     return Entity.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Entity>, I>>(object: I, options?: { defaultZeroFields?: string[] }): Entity {
+  fromPartial<I extends Exact<DeepPartial<Entity>, I>>(object: I): Entity {
     const message = createBaseEntity();
-    message.id = object.id ?? (options?.defaultZeroFields?.includes("id") ? 0 : undefined);
+    message.id = object.id ?? 0;
     return message;
   },
 };
@@ -144,132 +151,189 @@ export const Maps: MessageFns<Maps> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Maps {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseMaps();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          const entry1 = Maps_StrToEntityEntry.decode(reader, reader.uint32());
-          if (entry1.value !== undefined) {
-            message.strToEntity.set(entry1.key, entry1.value);
-          }
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          const entry2 = Maps_Int32ToInt32Entry.decode(reader, reader.uint32());
-          if (entry2.value !== undefined) {
-            message.int32ToInt32.set(entry2.key, entry2.value);
-          }
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          const entry3 = Maps_StringToBytesEntry.decode(reader, reader.uint32());
-          if (entry3.value !== undefined) {
-            message.stringToBytes.set(entry3.key, entry3.value);
-          }
-          continue;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          const entry4 = Maps_Int64ToInt64Entry.decode(reader, reader.uint32());
-          if (entry4.value !== undefined) {
-            message.int64ToInt64.set(entry4.key, entry4.value);
-          }
-          continue;
-        }
-        case 5: {
-          if (tag !== 42) {
-            break;
-          }
-
-          const entry5 = Maps_MapOfTimestampsEntry.decode(reader, reader.uint32());
-          if (entry5.value !== undefined) {
-            message.mapOfTimestamps.set(entry5.key, entry5.value);
-          }
-          continue;
-        }
-        case 6: {
-          if (tag !== 50) {
-            break;
-          }
-
-          message.struct = Struct.unwrap(Struct.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseMaps();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            const entry1 = Maps_StrToEntityEntry.decode(reader, reader.uint32());
+            if (entry1.value !== undefined) {
+              message.strToEntity.set(entry1.key, entry1.value);
+            }
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            const entry2 = Maps_Int32ToInt32Entry.decode(reader, reader.uint32());
+            if (entry2.value !== undefined) {
+              message.int32ToInt32.set(entry2.key, entry2.value);
+            }
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            const entry3 = Maps_StringToBytesEntry.decode(reader, reader.uint32());
+            if (entry3.value !== undefined) {
+              message.stringToBytes.set(entry3.key, entry3.value);
+            }
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            const entry4 = Maps_Int64ToInt64Entry.decode(reader, reader.uint32());
+            if (entry4.value !== undefined) {
+              message.int64ToInt64.set(entry4.key, entry4.value);
+            }
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            const entry5 = Maps_MapOfTimestampsEntry.decode(reader, reader.uint32());
+            if (entry5.value !== undefined) {
+              message.mapOfTimestamps.set(entry5.key, entry5.value);
+            }
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.struct = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Maps {
     return {
       strToEntity: isObject(object.strToEntity)
-        ? Object.entries(object.strToEntity).reduce<Map<string, Entity>>((acc, [key, value]) => {
-          acc.set(key, Entity.fromJSON(value));
-          return acc;
-        }, new Map())
+        ? (globalThis.Object.entries(object.strToEntity) as [string, any][]).reduce(
+          (acc: Map<string, Entity>, [key, value]: [string, any]) => {
+            acc.set(key, Entity.fromJSON(value));
+            return acc;
+          },
+          new Map(),
+        )
+        : isObject(object.str_to_entity)
+        ? (globalThis.Object.entries(object.str_to_entity) as [string, any][]).reduce(
+          (acc: Map<string, Entity>, [key, value]: [string, any]) => {
+            acc.set(key, Entity.fromJSON(value));
+            return acc;
+          },
+          new Map(),
+        )
         : new Map(),
       int32ToInt32: isObject(object.int32ToInt32)
-        ? Object.entries(object.int32ToInt32).reduce<Map<number, number>>((acc, [key, value]) => {
-          acc.set(globalThis.Number(key), globalThis.Number(value));
-          return acc;
-        }, new Map())
+        ? (globalThis.Object.entries(object.int32ToInt32) as [string, any][]).reduce(
+          (acc: Map<number, number>, [key, value]: [string, any]) => {
+            acc.set(globalThis.Number(key), globalThis.Number(value));
+            return acc;
+          },
+          new Map(),
+        )
+        : isObject(object.int32_to_int32)
+        ? (globalThis.Object.entries(object.int32_to_int32) as [string, any][]).reduce(
+          (acc: Map<number, number>, [key, value]: [string, any]) => {
+            acc.set(globalThis.Number(key), globalThis.Number(value));
+            return acc;
+          },
+          new Map(),
+        )
         : new Map(),
       stringToBytes: isObject(object.stringToBytes)
-        ? Object.entries(object.stringToBytes).reduce<Map<string, Uint8Array>>((acc, [key, value]) => {
-          acc.set(key, bytesFromBase64(value as string));
-          return acc;
-        }, new Map())
+        ? (globalThis.Object.entries(object.stringToBytes) as [string, any][]).reduce(
+          (acc: Map<string, Uint8Array>, [key, value]: [string, any]) => {
+            acc.set(key, bytesFromBase64(value as string));
+            return acc;
+          },
+          new Map(),
+        )
+        : isObject(object.string_to_bytes)
+        ? (globalThis.Object.entries(object.string_to_bytes) as [string, any][]).reduce(
+          (acc: Map<string, Uint8Array>, [key, value]: [string, any]) => {
+            acc.set(key, bytesFromBase64(value as string));
+            return acc;
+          },
+          new Map(),
+        )
         : new Map(),
       int64ToInt64: isObject(object.int64ToInt64)
-        ? Object.entries(object.int64ToInt64).reduce<Map<number, number>>((acc, [key, value]) => {
-          acc.set(globalThis.Number(key), globalThis.Number(value));
-          return acc;
-        }, new Map())
+        ? (globalThis.Object.entries(object.int64ToInt64) as [string, any][]).reduce(
+          (acc: Map<number, number>, [key, value]: [string, any]) => {
+            acc.set(globalThis.Number(key), globalThis.Number(value));
+            return acc;
+          },
+          new Map(),
+        )
+        : isObject(object.int64_to_int64)
+        ? (globalThis.Object.entries(object.int64_to_int64) as [string, any][]).reduce(
+          (acc: Map<number, number>, [key, value]: [string, any]) => {
+            acc.set(globalThis.Number(key), globalThis.Number(value));
+            return acc;
+          },
+          new Map(),
+        )
         : new Map(),
       mapOfTimestamps: isObject(object.mapOfTimestamps)
-        ? Object.entries(object.mapOfTimestamps).reduce<Map<string, Date>>((acc, [key, value]) => {
-          acc.set(key, fromJsonTimestamp(value));
-          return acc;
-        }, new Map())
+        ? (globalThis.Object.entries(object.mapOfTimestamps) as [string, any][]).reduce(
+          (acc: Map<string, Date>, [key, value]: [string, any]) => {
+            acc.set(key, fromJsonTimestamp(value));
+            return acc;
+          },
+          new Map(),
+        )
+        : isObject(object.map_of_timestamps)
+        ? (globalThis.Object.entries(object.map_of_timestamps) as [string, any][]).reduce(
+          (acc: Map<string, Date>, [key, value]: [string, any]) => {
+            acc.set(key, fromJsonTimestamp(value));
+            return acc;
+          },
+          new Map(),
+        )
         : new Map(),
       struct: isObject(object.struct) ? object.struct : undefined,
     };
   },
 
-  toJSON(message: Maps, isProto?: boolean): unknown {
+  toJSON(message: Maps): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.strToEntity?.size) {
       obj.strToEntity = {};
       message.strToEntity.forEach((v, k) => {
         obj.strToEntity[k] = Entity.toJSON(v);
-      });
-    }
-    if (message.strToEntity) {
-      obj2.str_to_entity = {};
-      message.strToEntity.forEach((v, k) => {
-        obj2.str_to_entity[k] = Entity.toJSON(v);
       });
     }
     if (message.int32ToInt32?.size) {
@@ -278,22 +342,10 @@ export const Maps: MessageFns<Maps> = {
         obj.int32ToInt32[k] = Math.round(v);
       });
     }
-    if (message.int32ToInt32) {
-      obj2.int32_to_int32 = {};
-      message.int32ToInt32.forEach((v, k) => {
-        obj2.int32_to_int32[k] = Math.round(v);
-      });
-    }
     if (message.stringToBytes?.size) {
       obj.stringToBytes = {};
       message.stringToBytes.forEach((v, k) => {
         obj.stringToBytes[k] = base64FromBytes(v);
-      });
-    }
-    if (message.stringToBytes) {
-      obj2.string_to_bytes = {};
-      message.stringToBytes.forEach((v, k) => {
-        obj2.string_to_bytes[k] = base64FromBytes(v);
       });
     }
     if (message.int64ToInt64?.size) {
@@ -302,43 +354,28 @@ export const Maps: MessageFns<Maps> = {
         obj.int64ToInt64[k] = Math.round(v);
       });
     }
-    if (message.int64ToInt64) {
-      obj2.int64_to_int64 = {};
-      message.int64ToInt64.forEach((v, k) => {
-        obj2.int64_to_int64[k] = Math.round(v);
-      });
-    }
     if (message.mapOfTimestamps?.size) {
       obj.mapOfTimestamps = {};
       message.mapOfTimestamps.forEach((v, k) => {
         obj.mapOfTimestamps[k] = v.toISOString();
       });
     }
-    if (message.mapOfTimestamps) {
-      obj2.map_of_timestamps = {};
-      message.mapOfTimestamps.forEach((v, k) => {
-        obj2.map_of_timestamps[k] = v.toISOString();
-      });
-    }
     if (message.struct !== undefined) {
       obj.struct = message.struct;
     }
-    if (Object.hasOwn(message, "struct")) {
-      obj2.struct = message.struct !== undefined ? message.struct : message.struct;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Maps>, I>>(base?: I): Maps {
     return Maps.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Maps>, I>>(object: I, options?: { defaultZeroFields?: string[] }): Maps {
+  fromPartial<I extends Exact<DeepPartial<Maps>, I>>(object: I): Maps {
     const message = createBaseMaps();
     message.strToEntity = (() => {
       const m = new Map();
       (object.strToEntity as Map<string, Entity> ?? new Map()).forEach((value, key) => {
         if (value !== undefined) {
-          m.set(key, Entity.fromPartial(value, options));
+          m.set(key, Entity.fromPartial(value));
         }
       });
       return m;
@@ -401,34 +438,43 @@ export const Maps_StrToEntityEntry: MessageFns<Maps_StrToEntityEntry> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Maps_StrToEntityEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseMaps_StrToEntityEntry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.value = Entity.decode(reader, reader.uint32());
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseMaps_StrToEntityEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = Entity.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Maps_StrToEntityEntry {
@@ -438,35 +484,25 @@ export const Maps_StrToEntityEntry: MessageFns<Maps_StrToEntityEntry> = {
     };
   },
 
-  toJSON(message: Maps_StrToEntityEntry, isProto?: boolean): unknown {
+  toJSON(message: Maps_StrToEntityEntry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== "") {
       obj.key = message.key;
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? message.key : message.key;
     }
     if (message.value !== undefined) {
       obj.value = Entity.toJSON(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Entity.toJSON(message.value, true) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Maps_StrToEntityEntry>, I>>(base?: I): Maps_StrToEntityEntry {
     return Maps_StrToEntityEntry.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Maps_StrToEntityEntry>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): Maps_StrToEntityEntry {
+  fromPartial<I extends Exact<DeepPartial<Maps_StrToEntityEntry>, I>>(object: I): Maps_StrToEntityEntry {
     const message = createBaseMaps_StrToEntityEntry();
     message.key = object.key ?? "";
     message.value = (object.value !== undefined && object.value !== null)
-      ? Entity.fromPartial(object.value, options)
+      ? Entity.fromPartial(object.value)
       : undefined;
     return message;
   },
@@ -489,34 +525,43 @@ export const Maps_Int32ToInt32Entry: MessageFns<Maps_Int32ToInt32Entry> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Maps_Int32ToInt32Entry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseMaps_Int32ToInt32Entry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.key = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.value = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseMaps_Int32ToInt32Entry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.key = reader.int32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.value = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Maps_Int32ToInt32Entry {
@@ -526,31 +571,21 @@ export const Maps_Int32ToInt32Entry: MessageFns<Maps_Int32ToInt32Entry> = {
     };
   },
 
-  toJSON(message: Maps_Int32ToInt32Entry, isProto?: boolean): unknown {
+  toJSON(message: Maps_Int32ToInt32Entry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== 0) {
       obj.key = Math.round(message.key);
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? Math.round(message.key) : message.key;
     }
     if (message.value !== 0) {
       obj.value = Math.round(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Math.round(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Maps_Int32ToInt32Entry>, I>>(base?: I): Maps_Int32ToInt32Entry {
     return Maps_Int32ToInt32Entry.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Maps_Int32ToInt32Entry>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): Maps_Int32ToInt32Entry {
+  fromPartial<I extends Exact<DeepPartial<Maps_Int32ToInt32Entry>, I>>(object: I): Maps_Int32ToInt32Entry {
     const message = createBaseMaps_Int32ToInt32Entry();
     message.key = object.key ?? 0;
     message.value = object.value ?? 0;
@@ -575,34 +610,43 @@ export const Maps_StringToBytesEntry: MessageFns<Maps_StringToBytesEntry> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Maps_StringToBytesEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseMaps_StringToBytesEntry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.value = reader.bytes();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseMaps_StringToBytesEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = reader.bytes();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Maps_StringToBytesEntry {
@@ -612,31 +656,21 @@ export const Maps_StringToBytesEntry: MessageFns<Maps_StringToBytesEntry> = {
     };
   },
 
-  toJSON(message: Maps_StringToBytesEntry, isProto?: boolean): unknown {
+  toJSON(message: Maps_StringToBytesEntry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== "") {
       obj.key = message.key;
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? message.key : message.key;
     }
     if (message.value.length !== 0) {
       obj.value = base64FromBytes(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? base64FromBytes(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Maps_StringToBytesEntry>, I>>(base?: I): Maps_StringToBytesEntry {
     return Maps_StringToBytesEntry.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Maps_StringToBytesEntry>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): Maps_StringToBytesEntry {
+  fromPartial<I extends Exact<DeepPartial<Maps_StringToBytesEntry>, I>>(object: I): Maps_StringToBytesEntry {
     const message = createBaseMaps_StringToBytesEntry();
     message.key = object.key ?? "";
     message.value = object.value ?? new Uint8Array(0);
@@ -661,34 +695,43 @@ export const Maps_Int64ToInt64Entry: MessageFns<Maps_Int64ToInt64Entry> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Maps_Int64ToInt64Entry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseMaps_Int64ToInt64Entry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.key = longToNumber(reader.int64());
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.value = longToNumber(reader.int64());
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseMaps_Int64ToInt64Entry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.key = longToNumber(reader.int64());
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.value = longToNumber(reader.int64());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Maps_Int64ToInt64Entry {
@@ -698,34 +741,24 @@ export const Maps_Int64ToInt64Entry: MessageFns<Maps_Int64ToInt64Entry> = {
     };
   },
 
-  toJSON(message: Maps_Int64ToInt64Entry, isProto?: boolean): unknown {
+  toJSON(message: Maps_Int64ToInt64Entry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== 0) {
       obj.key = Math.round(message.key);
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? Math.round(message.key) : message.key;
     }
     if (message.value !== 0) {
       obj.value = Math.round(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Math.round(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Maps_Int64ToInt64Entry>, I>>(base?: I): Maps_Int64ToInt64Entry {
     return Maps_Int64ToInt64Entry.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Maps_Int64ToInt64Entry>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): Maps_Int64ToInt64Entry {
+  fromPartial<I extends Exact<DeepPartial<Maps_Int64ToInt64Entry>, I>>(object: I): Maps_Int64ToInt64Entry {
     const message = createBaseMaps_Int64ToInt64Entry();
-    message.key = object.key ?? "0";
-    message.value = object.value ?? "0";
+    message.key = object.key ?? 0;
+    message.value = object.value ?? 0;
     return message;
   },
 };
@@ -747,34 +780,43 @@ export const Maps_MapOfTimestampsEntry: MessageFns<Maps_MapOfTimestampsEntry> = 
 
   decode(input: BinaryReader | Uint8Array, length?: number): Maps_MapOfTimestampsEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseMaps_MapOfTimestampsEntry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.value = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseMaps_MapOfTimestampsEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Maps_MapOfTimestampsEntry {
@@ -784,31 +826,21 @@ export const Maps_MapOfTimestampsEntry: MessageFns<Maps_MapOfTimestampsEntry> = 
     };
   },
 
-  toJSON(message: Maps_MapOfTimestampsEntry, isProto?: boolean): unknown {
+  toJSON(message: Maps_MapOfTimestampsEntry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== "") {
       obj.key = message.key;
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? message.key : message.key;
     }
     if (message.value !== undefined) {
       obj.value = message.value.toISOString();
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value.toISOString() : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Maps_MapOfTimestampsEntry>, I>>(base?: I): Maps_MapOfTimestampsEntry {
     return Maps_MapOfTimestampsEntry.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Maps_MapOfTimestampsEntry>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): Maps_MapOfTimestampsEntry {
+  fromPartial<I extends Exact<DeepPartial<Maps_MapOfTimestampsEntry>, I>>(object: I): Maps_MapOfTimestampsEntry {
     const message = createBaseMaps_MapOfTimestampsEntry();
     message.key = object.key ?? "";
     message.value = object.value ?? undefined;
@@ -818,7 +850,7 @@ export const Maps_MapOfTimestampsEntry: MessageFns<Maps_MapOfTimestampsEntry> = 
 
 function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
-    return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));
+    return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
   } else {
     const bin = globalThis.atob(b64);
     const arr = new Uint8Array(bin.length);
@@ -831,7 +863,7 @@ function bytesFromBase64(b64: string): Uint8Array {
 
 function base64FromBytes(arr: Uint8Array): string {
   if ((globalThis as any).Buffer) {
-    return globalThis.Buffer.from(arr).toString("base64");
+    return (globalThis as any).Buffer.from(arr).toString("base64");
   } else {
     const bin: string[] = [];
     arr.forEach((byte) => {
@@ -846,16 +878,19 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function toTimestamp(date: Date): Timestamp {
-  const seconds = Math.trunc(date.getTime() / 1_000);
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  const seconds = Math.floor(date.getTime() / 1_000);
+  const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
   return { seconds, nanos };
 }
 
@@ -898,7 +933,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

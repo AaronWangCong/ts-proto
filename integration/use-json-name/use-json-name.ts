@@ -7,6 +7,8 @@ import { Timestamp } from "./google/protobuf/timestamp";
 
 export const protobufPackage = "json_name";
 
+export const protobufFileName = "use-json-name.proto";
+
 export interface JsonName {
   other_name: string;
   other_age?: number | undefined;
@@ -68,10 +70,8 @@ export const JsonName: MessageFns<JsonName> = {
     if (message.dollar$ !== "") {
       writer.uint32(50).string(message.dollar$);
     }
-    if (message["hyphen-list"] !== undefined && message["hyphen-list"].length !== 0) {
-      for (const v of message["hyphen-list"]) {
-        writer.uint32(58).string(v!);
-      }
+    for (const v of message["hyphen-list"]) {
+      writer.uint32(58).string(v!);
     }
     if (message.A !== undefined) {
       writer.uint32(82).string(message.A);
@@ -93,250 +93,244 @@ export const JsonName: MessageFns<JsonName> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): JsonName {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseJsonName();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.other_name = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.other_age = reader.int32();
-          continue;
-        }
-        case 9: {
-          if (tag !== 74) {
-            break;
-          }
-
-          message.createdAt = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message["hyphened-name"] = reader.string();
-          continue;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message["name with spaces"] = reader.string();
-          continue;
-        }
-        case 5: {
-          if (tag !== 42) {
-            break;
-          }
-
-          message.$dollar = reader.string();
-          continue;
-        }
-        case 6: {
-          if (tag !== 50) {
-            break;
-          }
-
-          message.dollar$ = reader.string();
-          continue;
-        }
-        case 7: {
-          if (tag !== 58) {
-            break;
-          }
-
-          message["hyphen-list"]?.push(reader.string());
-          continue;
-        }
-        case 10: {
-          if (tag !== 82) {
-            break;
-          }
-
-          message.A = reader.string();
-          continue;
-        }
-        case 11: {
-          if (tag !== 90) {
-            break;
-          }
-
-          message.b = reader.string();
-          continue;
-        }
-        case 12: {
-          if (tag !== 98) {
-            break;
-          }
-
-          message._C = reader.string();
-          continue;
-        }
-        case 13: {
-          if (tag !== 106) {
-            break;
-          }
-
-          message.d = NestedOneOf.decode(reader, reader.uint32());
-          continue;
-        }
-        case 14: {
-          if (tag !== 114) {
-            break;
-          }
-
-          message.noJsonName = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseJsonName();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.other_name = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.other_age = reader.int32();
+            continue;
+          }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.createdAt = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message["hyphened-name"] = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message["name with spaces"] = reader.string();
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.$dollar = reader.string();
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.dollar$ = reader.string();
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message["hyphen-list"].push(reader.string());
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.A = reader.string();
+            continue;
+          }
+          case 11: {
+            if (tag !== 90) {
+              break;
+            }
+
+            message.b = reader.string();
+            continue;
+          }
+          case 12: {
+            if (tag !== 98) {
+              break;
+            }
+
+            message._C = reader.string();
+            continue;
+          }
+          case 13: {
+            if (tag !== 106) {
+              break;
+            }
+
+            message.d = NestedOneOf.decode(reader, reader.uint32());
+            continue;
+          }
+          case 14: {
+            if (tag !== 114) {
+              break;
+            }
+
+            message.noJsonName = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): JsonName {
     return {
-      other_name: isSet(object.other_name) ? globalThis.String(object.other_name) : "",
-      other_age: isSet(object.other_age) ? globalThis.Number(object.other_age) : undefined,
-      createdAt: isSet(object.createdAt) ? fromJsonTimestamp(object.createdAt) : undefined,
-      "hyphened-name": isSet(object["hyphened-name"]) ? globalThis.String(object["hyphened-name"]) : "",
-      "name with spaces": isSet(object["name with spaces"]) ? globalThis.String(object["name with spaces"]) : "",
-      $dollar: isSet(object.$dollar) ? globalThis.String(object.$dollar) : "",
-      dollar$: isSet(object.dollar$) ? globalThis.String(object.dollar$) : "",
+      other_name: isSet(object.other_name)
+        ? globalThis.String(object.other_name)
+        : isSet(object.name)
+        ? globalThis.String(object.name)
+        : "",
+      other_age: isSet(object.other_age)
+        ? globalThis.Number(object.other_age)
+        : isSet(object.age)
+        ? globalThis.Number(object.age)
+        : undefined,
+      createdAt: isSet(object.createdAt)
+        ? fromJsonTimestamp(object.createdAt)
+        : isSet(object.created_at)
+        ? fromJsonTimestamp(object.created_at)
+        : undefined,
+      "hyphened-name": isSet(object["hyphened-name"])
+        ? globalThis.String(object["hyphened-name"])
+        : isSet(object.hyphen)
+        ? globalThis.String(object.hyphen)
+        : "",
+      "name with spaces": isSet(object["name with spaces"])
+        ? globalThis.String(object["name with spaces"])
+        : isSet(object.spaces)
+        ? globalThis.String(object.spaces)
+        : "",
+      $dollar: isSet(object.$dollar)
+        ? globalThis.String(object.$dollar)
+        : isSet(object.dollarStart)
+        ? globalThis.String(object.dollarStart)
+        : "",
+      dollar$: isSet(object.dollar$)
+        ? globalThis.String(object.dollar$)
+        : isSet(object.dollarEnd)
+        ? globalThis.String(object.dollarEnd)
+        : "",
       "hyphen-list": globalThis.Array.isArray(object?.["hyphen-list"])
         ? object["hyphen-list"].map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.hyphenList)
+        ? object.hyphenList.map((e: any) => globalThis.String(e))
         : [],
-      A: isSet(object.A) ? globalThis.String(object.A) : undefined,
-      b: isSet(object.b) ? globalThis.String(object.b) : undefined,
-      _C: isSet(object._C) ? globalThis.String(object._C) : undefined,
+      A: isSet(object.A) ? globalThis.String(object.A) : isSet(object.a) ? globalThis.String(object.a) : undefined,
+      b: isSet(object.b) ? globalThis.String(object.b) : isSet(object.B) ? globalThis.String(object.B) : undefined,
+      _C: isSet(object._C) ? globalThis.String(object._C) : isSet(object._c) ? globalThis.String(object._c) : undefined,
       d: isSet(object.d) ? NestedOneOf.fromJSON(object.d) : undefined,
       noJsonName: isSet(object.noJsonName) ? globalThis.String(object.noJsonName) : "",
     };
   },
 
-  toJSON(message: JsonName, isProto?: boolean): unknown {
+  toJSON(message: JsonName): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.other_name !== "") {
       obj.other_name = message.other_name;
-    }
-    if (Object.hasOwn(message, "other_name")) {
-      obj2.name = message.other_name !== undefined ? message.other_name : message.other_name;
     }
     if (message.other_age !== undefined) {
       obj.other_age = Math.round(message.other_age);
     }
-    if (Object.hasOwn(message, "other_age")) {
-      obj2.age = message.other_age !== undefined ? Math.round(message.other_age) : message.other_age;
-    }
     if (message.createdAt !== undefined) {
       obj.createdAt = message.createdAt.toISOString();
-    }
-    if (Object.hasOwn(message, "createdAt")) {
-      obj2.created_at = message.createdAt !== undefined ? message.createdAt.toISOString() : message.createdAt;
     }
     if (message["hyphened-name"] !== "") {
       obj["hyphened-name"] = message["hyphened-name"];
     }
-    if (Object.hasOwn(message, "hyphened-name")) {
-      obj2.hyphen = message["hyphened-name"] !== undefined ? message["hyphened-name"] : message["hyphened-name"];
-    }
     if (message["name with spaces"] !== "") {
       obj["name with spaces"] = message["name with spaces"];
-    }
-    if (Object.hasOwn(message, "name with spaces")) {
-      obj2.spaces = message["name with spaces"] !== undefined
-        ? message["name with spaces"]
-        : message["name with spaces"];
     }
     if (message.$dollar !== "") {
       obj.$dollar = message.$dollar;
     }
-    if (Object.hasOwn(message, "$dollar")) {
-      obj2.dollarStart = message.$dollar !== undefined ? message.$dollar : message.$dollar;
-    }
     if (message.dollar$ !== "") {
       obj.dollar$ = message.dollar$;
-    }
-    if (Object.hasOwn(message, "dollar$")) {
-      obj2.dollarEnd = message.dollar$ !== undefined ? message.dollar$ : message.dollar$;
     }
     if (message["hyphen-list"]?.length) {
       obj["hyphen-list"] = message["hyphen-list"];
     }
-    if (message["hyphen-list"]) {
-      obj2.hyphenList = message["hyphen-list"];
-    }
     if (message.A !== undefined) {
       obj.A = message.A;
-    }
-    if (Object.hasOwn(message, "A")) {
-      obj2.a = message.A !== undefined ? message.A : message.A;
     }
     if (message.b !== undefined) {
       obj.b = message.b;
     }
-    if (Object.hasOwn(message, "b")) {
-      obj2.B = message.b !== undefined ? message.b : message.b;
-    }
     if (message._C !== undefined) {
       obj._C = message._C;
-    }
-    if (Object.hasOwn(message, "_C")) {
-      obj2._c = message._C !== undefined ? message._C : message._C;
     }
     if (message.d !== undefined) {
       obj.d = NestedOneOf.toJSON(message.d);
     }
-    if (Object.hasOwn(message, "d")) {
-      obj2.d = message.d !== undefined ? NestedOneOf.toJSON(message.d, true) : message.d;
-    }
     if (message.noJsonName !== "") {
       obj.noJsonName = message.noJsonName;
     }
-    if (Object.hasOwn(message, "noJsonName")) {
-      obj2.noJsonName = message.noJsonName !== undefined ? message.noJsonName : message.noJsonName;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<JsonName>, I>>(base?: I): JsonName {
     return JsonName.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<JsonName>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): JsonName {
+  fromPartial<I extends Exact<DeepPartial<JsonName>, I>>(object: I): JsonName {
     const message = createBaseJsonName();
     message.other_name = object.other_name ?? "";
-    message.other_age = object.other_age ?? (options?.defaultZeroFields?.includes("other_age") ? 0 : undefined);
+    message.other_age = object.other_age ?? undefined;
     message.createdAt = object.createdAt ?? undefined;
     message["hyphened-name"] = object["hyphened-name"] ?? "";
     message["name with spaces"] = object["name with spaces"] ?? "";
     message.$dollar = object.$dollar ?? "";
     message.dollar$ = object.dollar$ ?? "";
-    message["hyphen-list"] = object["hyphen-list"]?.map((e) => e) as any;
+    message["hyphen-list"] = object["hyphen-list"]?.map((e) => e) || [];
     message.A = object.A ?? undefined;
     message.b = object.b ?? undefined;
     message._C = object._C ?? undefined;
-    message.d = (object.d !== undefined && object.d !== null) ? NestedOneOf.fromPartial(object.d, options) : undefined;
+    message.d = (object.d !== undefined && object.d !== null) ? NestedOneOf.fromPartial(object.d) : undefined;
     message.noJsonName = object.noJsonName ?? "";
     return message;
   },
@@ -356,55 +350,59 @@ export const NestedOneOf: MessageFns<NestedOneOf> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): NestedOneOf {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseNestedOneOf();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.nestedOneOfField = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseNestedOneOf();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.nestedOneOfField = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): NestedOneOf {
     return {
-      nestedOneOfField: isSet(object.nestedOneOfField) ? globalThis.String(object.nestedOneOfField) : undefined,
+      nestedOneOfField: isSet(object.nestedOneOfField)
+        ? globalThis.String(object.nestedOneOfField)
+        : isSet(object.nestedOneOf_field)
+        ? globalThis.String(object.nestedOneOf_field)
+        : undefined,
     };
   },
 
-  toJSON(message: NestedOneOf, isProto?: boolean): unknown {
+  toJSON(message: NestedOneOf): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.nestedOneOfField !== undefined) {
       obj.nestedOneOfField = message.nestedOneOfField;
     }
-    if (Object.hasOwn(message, "nestedOneOfField")) {
-      obj2.nestedOneOf_field = message.nestedOneOfField !== undefined
-        ? message.nestedOneOfField
-        : message.nestedOneOfField;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<NestedOneOf>, I>>(base?: I): NestedOneOf {
     return NestedOneOf.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<NestedOneOf>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): NestedOneOf {
+  fromPartial<I extends Exact<DeepPartial<NestedOneOf>, I>>(object: I): NestedOneOf {
     const message = createBaseNestedOneOf();
     message.nestedOneOfField = object.nestedOneOfField ?? undefined;
     return message;
@@ -416,16 +414,19 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function toTimestamp(date: Date): Timestamp {
-  const seconds = Math.trunc(date.getTime() / 1_000);
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  const seconds = Math.floor(date.getTime() / 1_000);
+  const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
   return { seconds, nanos };
 }
 
@@ -453,7 +454,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

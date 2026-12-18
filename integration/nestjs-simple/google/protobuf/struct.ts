@@ -6,11 +6,13 @@ import { wrappers } from "protobufjs";
 
 export const protobufPackage = "google.protobuf";
 
+export const protobufFileName = "google/protobuf/struct.proto";
+
 /**
  * `NullValue` is a singleton enumeration to represent the null value for the
  * `Value` type union.
  *
- * The JSON representation for `NullValue` is JSON `null`.
+ *  The JSON representation for `NullValue` is JSON `null`.
  */
 export enum NullValue {
   /** NULL_VALUE - Null value. */
@@ -87,12 +89,12 @@ function createBaseStruct(): Struct {
   return { fields: {} };
 }
 
-export const Struct: MessageFns<Struct> & StructWrapperFns = {
+export const Struct: StructWrapperFns = {
   wrap(object: { [key: string]: any } | undefined): Struct {
     const struct = createBaseStruct();
 
     if (object !== undefined) {
-      for (const key of Object.keys(object)) {
+      for (const key of gt.Object.keys(object)) {
         struct.fields[key] = Value.wrap(object[key]);
       }
     }
@@ -102,7 +104,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
   unwrap(message: Struct): { [key: string]: any } {
     const object: { [key: string]: any } = {};
     if (message.fields) {
-      for (const key of Object.keys(message.fields)) {
+      for (const key of gt.Object.keys(message.fields)) {
         object[key] = Value.unwrap(message.fields[key]);
       }
     }
@@ -110,11 +112,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
   },
 };
 
-function createBaseValue(): Value {
-  return {};
-}
-
-export const Value: MessageFns<Value> & AnyValueWrapperFns = {
+export const Value: AnyValueWrapperFns = {
   wrap(value: any): Value {
     const result = {} as any;
     if (value === null) {
@@ -157,7 +155,7 @@ function createBaseListValue(): ListValue {
   return { values: [] };
 }
 
-export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
+export const ListValue: ListValueWrapperFns = {
   wrap(array: Array<any> | undefined): ListValue {
     const result = createBaseListValue();
     result.values = (array ?? []).map(Value.wrap);
@@ -193,9 +191,6 @@ const gt: any = (() => {
   }
   throw "Unable to locate global object";
 })();
-
-export interface MessageFns<T> {
-}
 
 export interface StructWrapperFns {
   wrap(object: { [key: string]: any } | undefined): Struct;

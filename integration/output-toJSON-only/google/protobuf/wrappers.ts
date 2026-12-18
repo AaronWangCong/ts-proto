@@ -5,13 +5,12 @@
 
 export const protobufPackage = "google.protobuf";
 
+export const protobufFileName = "google/protobuf/wrappers.proto";
+
 /**
  * Wrapper message for `double`.
  *
  * The JSON representation for `DoubleValue` is JSON number.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface DoubleValue {
   /** The double value. */
@@ -22,9 +21,6 @@ export interface DoubleValue {
  * Wrapper message for `float`.
  *
  * The JSON representation for `FloatValue` is JSON number.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface FloatValue {
   /** The float value. */
@@ -35,9 +31,6 @@ export interface FloatValue {
  * Wrapper message for `int64`.
  *
  * The JSON representation for `Int64Value` is JSON string.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface Int64Value {
   /** The int64 value. */
@@ -48,9 +41,6 @@ export interface Int64Value {
  * Wrapper message for `uint64`.
  *
  * The JSON representation for `UInt64Value` is JSON string.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface UInt64Value {
   /** The uint64 value. */
@@ -61,22 +51,16 @@ export interface UInt64Value {
  * Wrapper message for `int32`.
  *
  * The JSON representation for `Int32Value` is JSON number.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface Int32Value {
   /** The int32 value. */
-  value?: number | undefined;
+  value: number;
 }
 
 /**
  * Wrapper message for `uint32`.
  *
  * The JSON representation for `UInt32Value` is JSON number.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface UInt32Value {
   /** The uint32 value. */
@@ -87,9 +71,6 @@ export interface UInt32Value {
  * Wrapper message for `bool`.
  *
  * The JSON representation for `BoolValue` is JSON `true` and `false`.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface BoolValue {
   /** The bool value. */
@@ -100,9 +81,6 @@ export interface BoolValue {
  * Wrapper message for `string`.
  *
  * The JSON representation for `StringValue` is JSON string.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface StringValue {
   /** The string value. */
@@ -113,9 +91,6 @@ export interface StringValue {
  * Wrapper message for `bytes`.
  *
  * The JSON representation for `BytesValue` is JSON string.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface BytesValue {
   /** The bytes value. */
@@ -123,134 +98,98 @@ export interface BytesValue {
 }
 
 export const DoubleValue: MessageFns<DoubleValue> = {
-  toJSON(message: DoubleValue, isProto?: boolean): unknown {
+  toJSON(message: DoubleValue): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== 0) {
-      obj.value = message.value;
+      obj.value = floatToJson(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 };
 
 export const FloatValue: MessageFns<FloatValue> = {
-  toJSON(message: FloatValue, isProto?: boolean): unknown {
+  toJSON(message: FloatValue): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== 0) {
-      obj.value = message.value;
+      obj.value = floatToJson(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 };
 
 export const Int64Value: MessageFns<Int64Value> = {
-  toJSON(message: Int64Value, isProto?: boolean): unknown {
+  toJSON(message: Int64Value): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== 0) {
       obj.value = Math.round(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Math.round(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 };
 
 export const UInt64Value: MessageFns<UInt64Value> = {
-  toJSON(message: UInt64Value, isProto?: boolean): unknown {
+  toJSON(message: UInt64Value): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== 0) {
       obj.value = Math.round(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Math.round(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 };
 
 export const Int32Value: MessageFns<Int32Value> = {
-  toJSON(message: Int32Value, isProto?: boolean): unknown {
+  toJSON(message: Int32Value): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.value !== undefined && message.value !== 0) {
+    if (message.value !== 0) {
       obj.value = Math.round(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Math.round(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 };
 
 export const UInt32Value: MessageFns<UInt32Value> = {
-  toJSON(message: UInt32Value, isProto?: boolean): unknown {
+  toJSON(message: UInt32Value): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== 0) {
       obj.value = Math.round(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Math.round(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 };
 
 export const BoolValue: MessageFns<BoolValue> = {
-  toJSON(message: BoolValue, isProto?: boolean): unknown {
+  toJSON(message: BoolValue): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== false) {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 };
 
 export const StringValue: MessageFns<StringValue> = {
-  toJSON(message: StringValue, isProto?: boolean): unknown {
+  toJSON(message: StringValue): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== "") {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 };
 
 export const BytesValue: MessageFns<BytesValue> = {
-  toJSON(message: BytesValue, isProto?: boolean): unknown {
+  toJSON(message: BytesValue): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value.length !== 0) {
       obj.value = base64FromBytes(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? base64FromBytes(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 };
 
 function base64FromBytes(arr: Uint8Array): string {
   if ((globalThis as any).Buffer) {
-    return globalThis.Buffer.from(arr).toString("base64");
+    return (globalThis as any).Buffer.from(arr).toString("base64");
   } else {
     const bin: string[] = [];
     arr.forEach((byte) => {
@@ -260,6 +199,10 @@ function base64FromBytes(arr: Uint8Array): string {
   }
 }
 
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
 export interface MessageFns<T> {
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
 }

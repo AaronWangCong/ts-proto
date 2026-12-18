@@ -9,21 +9,25 @@ describe('oneof=unions', () => {
       name: 'Alice',
       age: 42,
       signature: new Uint8Array([0xab, 0xcd]),
-      value: 'Alice'
+      value: 'Alice',
+      choice: undefined,
+      eitherOr: undefined
     };
     const bob: PleaseChoose = {
       name: 'Bob',
       age: 42,
       choice: { $case: 'aNumber', aNumber: 132 },
       signature: new Uint8Array([0xab, 0xcd]),
-      value: 'Bob'
+      value: 'Bob',
+      eitherOr: undefined
     };
     const charlie: PleaseChoose = {
       name: 'Charlie',
       age: 42,
       choice: { $case: 'aMessage', aMessage: { name: 'charlie' } },
       signature: new Uint8Array([0xab, 0xcd]),
-      value: 'Charlie'
+      value: 'Charlie',
+      eitherOr: undefined
     };
   });
 
@@ -91,6 +95,23 @@ describe('oneof=unions', () => {
     });
   });
 
+  it('fromPartial rejects unknown properties inside a oneof', () => {
+    // Not fresh literals, so only the `Exact` type can reject the extra keys.
+    const extraInMessage = { $case: 'aMessage' as const, aMessage: { name: 'a', nope: 1 } };
+    const mixedCases = { $case: 'aBool' as const, aBool: true, aString: 'b' };
+    // @ts-expect-error unknown property inside the oneof message
+    PleaseChoose.fromPartial({ choice: extraInMessage });
+    // @ts-expect-error property that belongs to another case of the oneof
+    PleaseChoose.fromPartial({ choice: mixedCases });
+
+    const ok = PleaseChoose.fromPartial({
+      choice: { $case: 'aMessage', aMessage: { name: 'a' } },
+      eitherOr: { $case: 'thirdOption', thirdOption: 'c' },
+    });
+    expect(ok.choice).toEqual({ $case: 'aMessage', aMessage: { name: 'a' } });
+    expect(ok.eitherOr).toEqual({ $case: 'thirdOption', thirdOption: 'c' });
+  });
+
   it('toJSON', () => {
     let debbie: PleaseChoose = {
       name: 'Debbie',
@@ -132,7 +153,8 @@ describe('oneof=unions', () => {
       age: 37,
       choice: { $case: 'aNumber', aNumber: 42 },
       signature: new Uint8Array([0xab, 0xcd]),
-      value: 'Debbie'
+      value: 'Debbie',
+      eitherOr: undefined
     };
     let encoded = PleaseChoose.encode(obj).finish();
     let decoded = PleaseChoose.decode(encoded);

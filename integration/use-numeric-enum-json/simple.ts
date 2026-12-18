@@ -7,6 +7,8 @@ import { NullValue, nullValueFromJSON, nullValueToJSON } from "./google/protobuf
 
 export const protobufPackage = "simple";
 
+export const protobufFileName = "simple.proto";
+
 export enum StateEnum {
   UNKNOWN = 0,
   ON = 2,
@@ -71,7 +73,7 @@ export const Simple: MessageFns<Simple> = {
     if (message.state !== 0) {
       writer.uint32(32).int32(message.state);
     }
-    if (message.states !== undefined && message.states.length !== 0) {
+    if (message.states.length !== 0) {
       writer.uint32(42).fork();
       for (const v of message.states) {
         writer.int32(v);
@@ -81,7 +83,7 @@ export const Simple: MessageFns<Simple> = {
     if (message.nullValue !== 0) {
       writer.uint32(48).int32(message.nullValue);
     }
-    Object.entries(message.stateMap).forEach(([key, value]) => {
+    globalThis.Object.entries(message.stateMap).forEach(([key, value]: [string, StateEnum]) => {
       Simple_StateMapEntry.encode({ key: key as any, value }, writer.uint32(58).fork()).join();
     });
     return writer;
@@ -89,71 +91,80 @@ export const Simple: MessageFns<Simple> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Simple {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseSimple();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-        case 4: {
-          if (tag !== 32) {
-            break;
-          }
-
-          message.state = reader.int32() as any;
-          continue;
-        }
-        case 5: {
-          if (tag === 40) {
-            message.states?.push(reader.int32() as any);
-
-            continue;
-          }
-
-          if (tag === 42) {
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.states?.push(reader.int32() as any);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSimple();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
             }
 
+            message.name = reader.string();
             continue;
           }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
 
+            message.state = reader.int32() as any;
+            continue;
+          }
+          case 5: {
+            if (tag === 40) {
+              message.states.push(reader.int32() as any);
+
+              continue;
+            }
+
+            if (tag === 42) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.states.push(reader.int32() as any);
+              }
+
+              continue;
+            }
+
+            break;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.nullValue = reader.int32() as any;
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            const entry7 = Simple_StateMapEntry.decode(reader, reader.uint32());
+            if (entry7.value !== undefined) {
+              message.stateMap[entry7.key] = entry7.value;
+            }
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
           break;
         }
-        case 6: {
-          if (tag !== 48) {
-            break;
-          }
-
-          message.nullValue = reader.int32() as any;
-          continue;
-        }
-        case 7: {
-          if (tag !== 58) {
-            break;
-          }
-
-          const entry7 = Simple_StateMapEntry.decode(reader, reader.uint32());
-          if (entry7.value !== undefined) {
-            message.stateMap[entry7.key] = entry7.value;
-          }
-          continue;
-        }
+        reader.skip(tag & 7);
       }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   fromJSON(object: any): Simple {
@@ -161,68 +172,61 @@ export const Simple: MessageFns<Simple> = {
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       state: isSet(object.state) ? stateEnumFromJSON(object.state) : 0,
       states: globalThis.Array.isArray(object?.states) ? object.states.map((e: any) => stateEnumFromJSON(e)) : [],
-      nullValue: isSet(object.nullValue) ? nullValueFromJSON(object.nullValue) : 0,
+      nullValue: object.nullValue !== undefined ? nullValueFromJSON(object.nullValue) : 0,
       stateMap: isObject(object.stateMap)
-        ? Object.entries(object.stateMap).reduce<{ [key: string]: StateEnum }>((acc, [key, value]) => {
-          acc[key] = stateEnumFromJSON(value);
-          return acc;
-        }, {})
+        ? (globalThis.Object.entries(object.stateMap) as [string, any][]).reduce(
+          (acc: { [key: string]: StateEnum }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: stateEnumFromJSON(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
         : {},
     };
   },
 
-  toJSON(message: Simple, isProto?: boolean): unknown {
+  toJSON(message: Simple): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.name !== "") {
       obj.name = message.name;
-    }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
     }
     if (message.state !== 0) {
       obj.state = stateEnumToJSON(message.state);
     }
-    if (Object.hasOwn(message, "state")) {
-      obj2.state = message.state !== undefined ? stateEnumToJSON(message.state) : message.state;
-    }
     if (message.states?.length) {
-      obj.states = message.states?.map((e) => stateEnumToJSON(e));
-    }
-    if (message.states) {
-      obj2.states = message.states?.map((e) => stateEnumToJSON(e));
+      obj.states = message.states.map((e) => stateEnumToJSON(e));
     }
     if (message.nullValue !== 0) {
       obj.nullValue = nullValueToJSON(message.nullValue);
     }
-    if (Object.hasOwn(message, "nullValue")) {
-      obj2.nullValue = message.nullValue !== undefined ? nullValueToJSON(message.nullValue) : message.nullValue;
-    }
     if (message.stateMap) {
-      const entries = Object.entries(message.stateMap);
+      const entries = globalThis.Object.entries(message.stateMap) as [string, StateEnum][];
       if (entries.length > 0) {
         obj.stateMap = {};
-        obj2.stateMap = {};
         entries.forEach(([k, v]) => {
           obj.stateMap[k] = stateEnumToJSON(v);
-          obj2.stateMap[k] = stateEnumToJSON(v);
         });
       }
     }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Simple>, I>>(base?: I): Simple {
     return Simple.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Simple>, I>>(object: I, options?: { defaultZeroFields?: string[] }): Simple {
+  fromPartial<I extends Exact<DeepPartial<Simple>, I>>(object: I): Simple {
     const message = createBaseSimple();
     message.name = object.name ?? "";
     message.state = object.state ?? 0;
-    message.states = object.states?.map((e) => e) as any;
+    message.states = object.states?.map((e) => e) || [];
     message.nullValue = object.nullValue ?? 0;
-    message.stateMap = Object.entries(object.stateMap ?? {}).reduce<{ [key: string]: StateEnum }>(
-      (acc, [key, value]) => {
+    message.stateMap = (globalThis.Object.entries(object.stateMap ?? {}) as [string, StateEnum][]).reduce(
+      (acc: { [key: string]: StateEnum }, [key, value]: [string, StateEnum]) => {
         if (value !== undefined) {
           acc[key] = value as StateEnum;
         }
@@ -251,34 +255,43 @@ export const Simple_StateMapEntry: MessageFns<Simple_StateMapEntry> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Simple_StateMapEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseSimple_StateMapEntry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.value = reader.int32() as any;
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSimple_StateMapEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.value = reader.int32() as any;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Simple_StateMapEntry {
@@ -288,31 +301,21 @@ export const Simple_StateMapEntry: MessageFns<Simple_StateMapEntry> = {
     };
   },
 
-  toJSON(message: Simple_StateMapEntry, isProto?: boolean): unknown {
+  toJSON(message: Simple_StateMapEntry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== "") {
       obj.key = message.key;
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? message.key : message.key;
     }
     if (message.value !== 0) {
       obj.value = stateEnumToJSON(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? stateEnumToJSON(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Simple_StateMapEntry>, I>>(base?: I): Simple_StateMapEntry {
     return Simple_StateMapEntry.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Simple_StateMapEntry>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): Simple_StateMapEntry {
+  fromPartial<I extends Exact<DeepPartial<Simple_StateMapEntry>, I>>(object: I): Simple_StateMapEntry {
     const message = createBaseSimple_StateMapEntry();
     message.key = object.key ?? "";
     message.value = object.value ?? 0;
@@ -325,12 +328,15 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
@@ -344,7 +350,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

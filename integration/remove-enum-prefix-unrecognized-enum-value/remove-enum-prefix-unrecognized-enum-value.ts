@@ -6,6 +6,8 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 export const protobufPackage = "";
 
+export const protobufFileName = "remove-enum-prefix-unrecognized-enum-value.proto";
+
 export enum Foo {
   UNSPECIFIED = 0,
   BAR = 1,
@@ -78,7 +80,7 @@ export function barToJSON(object: Bar): string {
 
 export interface WithNestedEnum {
   foo: Foo;
-  bar: Bar;
+  Bar: Bar;
   baz: WithNestedEnum_Baz;
   qux: WithNestedEnum_Qux;
 }
@@ -154,7 +156,7 @@ export function withNestedEnum_QuxToJSON(object: WithNestedEnum_Qux): string {
 }
 
 function createBaseWithNestedEnum(): WithNestedEnum {
-  return { foo: 0, bar: 0, baz: 0, qux: 0 };
+  return { foo: 0, Bar: 0, baz: 0, qux: 0 };
 }
 
 export const WithNestedEnum: MessageFns<WithNestedEnum> = {
@@ -162,8 +164,8 @@ export const WithNestedEnum: MessageFns<WithNestedEnum> = {
     if (message.foo !== 0) {
       writer.uint32(8).int32(message.foo);
     }
-    if (message.bar !== 0) {
-      writer.uint32(16).int32(message.bar);
+    if (message.Bar !== 0) {
+      writer.uint32(16).int32(message.Bar);
     }
     if (message.baz !== 0) {
       writer.uint32(24).int32(message.baz);
@@ -176,101 +178,94 @@ export const WithNestedEnum: MessageFns<WithNestedEnum> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): WithNestedEnum {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseWithNestedEnum();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.foo = reader.int32() as any;
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.bar = reader.int32() as any;
-          continue;
-        }
-        case 3: {
-          if (tag !== 24) {
-            break;
-          }
-
-          message.baz = reader.int32() as any;
-          continue;
-        }
-        case 4: {
-          if (tag !== 32) {
-            break;
-          }
-
-          message.qux = reader.int32() as any;
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseWithNestedEnum();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.foo = reader.int32() as any;
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.Bar = reader.int32() as any;
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.baz = reader.int32() as any;
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.qux = reader.int32() as any;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): WithNestedEnum {
     return {
       foo: isSet(object.foo) ? fooFromJSON(object.foo) : 0,
-      bar: isSet(object.Bar) ? barFromJSON(object.Bar) : 0,
+      Bar: isSet(object.Bar) ? barFromJSON(object.Bar) : 0,
       baz: isSet(object.baz) ? withNestedEnum_BazFromJSON(object.baz) : 0,
       qux: isSet(object.qux) ? withNestedEnum_QuxFromJSON(object.qux) : 0,
     };
   },
 
-  toJSON(message: WithNestedEnum, isProto?: boolean): unknown {
+  toJSON(message: WithNestedEnum): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.foo !== 0) {
       obj.foo = fooToJSON(message.foo);
     }
-    if (Object.hasOwn(message, "foo")) {
-      obj2.foo = message.foo !== undefined ? fooToJSON(message.foo) : message.foo;
-    }
-    if (message.bar !== 0) {
-      obj.Bar = barToJSON(message.bar);
-    }
-    if (Object.hasOwn(message, "bar")) {
-      obj2.Bar = message.bar !== undefined ? barToJSON(message.bar) : message.bar;
+    if (message.Bar !== 0) {
+      obj.Bar = barToJSON(message.Bar);
     }
     if (message.baz !== 0) {
       obj.baz = withNestedEnum_BazToJSON(message.baz);
     }
-    if (Object.hasOwn(message, "baz")) {
-      obj2.baz = message.baz !== undefined ? withNestedEnum_BazToJSON(message.baz) : message.baz;
-    }
     if (message.qux !== 0) {
       obj.qux = withNestedEnum_QuxToJSON(message.qux);
     }
-    if (Object.hasOwn(message, "qux")) {
-      obj2.qux = message.qux !== undefined ? withNestedEnum_QuxToJSON(message.qux) : message.qux;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<WithNestedEnum>, I>>(base?: I): WithNestedEnum {
     return WithNestedEnum.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<WithNestedEnum>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): WithNestedEnum {
+  fromPartial<I extends Exact<DeepPartial<WithNestedEnum>, I>>(object: I): WithNestedEnum {
     const message = createBaseWithNestedEnum();
     message.foo = object.foo ?? 0;
-    message.bar = object.bar ?? 0;
+    message.Bar = object.Bar ?? 0;
     message.baz = object.baz ?? 0;
     message.qux = object.qux ?? 0;
     return message;
@@ -282,12 +277,15 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
@@ -297,7 +295,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

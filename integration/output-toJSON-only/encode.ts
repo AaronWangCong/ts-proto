@@ -5,24 +5,22 @@
 
 export const protobufPackage = "";
 
+export const protobufFileName = "encode.proto";
+
 export interface Encode {
   encode: string;
 }
 
 export const Encode: MessageFns<Encode> = {
-  toJSON(message: Encode, isProto?: boolean): unknown {
+  toJSON(message: Encode): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.encode !== "") {
       obj.encode = message.encode;
     }
-    if (Object.hasOwn(message, "encode")) {
-      obj2.encode = message.encode !== undefined ? message.encode : message.encode;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 };
 
 export interface MessageFns<T> {
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
 }

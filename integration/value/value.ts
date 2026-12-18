@@ -8,6 +8,8 @@ import { StringValue } from "./google/protobuf/wrappers";
 
 export const protobufPackage = "";
 
+export const protobufFileName = "value.proto";
+
 export interface ValueMessage {
   value: any | undefined;
   anyList: Array<any> | undefined;
@@ -28,15 +30,11 @@ export const ValueMessage: MessageFns<ValueMessage> = {
     if (message.anyList !== undefined) {
       ListValue.encode(ListValue.wrap(message.anyList), writer.uint32(18).fork()).join();
     }
-    if (message.repeatedAny !== undefined && message.repeatedAny.length !== 0) {
-      for (const v of message.repeatedAny) {
-        Value.encode(Value.wrap(v!), writer.uint32(26).fork()).join();
-      }
+    for (const v of message.repeatedAny) {
+      Value.encode(Value.wrap(v!), writer.uint32(26).fork()).join();
     }
-    if (message.repeatedStrings !== undefined && message.repeatedStrings.length !== 0) {
-      for (const v of message.repeatedStrings) {
-        StringValue.encode({ value: v!! }, writer.uint32(34).fork()).join();
-      }
+    for (const v of message.repeatedStrings) {
+      StringValue.encode({ value: v!! }, writer.uint32(34).fork()).join();
     }
     if (message.structValue !== undefined) {
       Struct.encode(Struct.wrap(message.structValue), writer.uint32(42).fork()).join();
@@ -46,58 +44,67 @@ export const ValueMessage: MessageFns<ValueMessage> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): ValueMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseValueMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.value = Value.unwrap(Value.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.anyList = ListValue.unwrap(ListValue.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.repeatedAny?.push(Value.unwrap(Value.decode(reader, reader.uint32())));
-          continue;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message.repeatedStrings?.push(StringValue.decode(reader, reader.uint32()).value);
-          continue;
-        }
-        case 5: {
-          if (tag !== 42) {
-            break;
-          }
-
-          message.structValue = Struct.unwrap(Struct.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseValueMessage();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.value = Value.unwrap(Value.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.anyList = ListValue.unwrap(ListValue.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.repeatedAny.push(Value.unwrap(Value.decode(reader, reader.uint32())));
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.repeatedStrings.push(StringValue.decode(reader, reader.uint32()).value);
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.structValue = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): ValueMessage {
@@ -112,54 +119,35 @@ export const ValueMessage: MessageFns<ValueMessage> = {
     };
   },
 
-  toJSON(message: ValueMessage, isProto?: boolean): unknown {
+  toJSON(message: ValueMessage): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== undefined) {
       obj.value = message.value;
-    }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
     }
     if (message.anyList !== undefined) {
       obj.anyList = message.anyList;
     }
-    if (Object.hasOwn(message, "anyList")) {
-      obj2.anyList = message.anyList !== undefined ? message.anyList : message.anyList;
-    }
     if (message.repeatedAny?.length) {
       obj.repeatedAny = message.repeatedAny;
-    }
-    if (message.repeatedAny) {
-      obj2.repeatedAny = message.repeatedAny;
     }
     if (message.repeatedStrings?.length) {
       obj.repeatedStrings = message.repeatedStrings;
     }
-    if (message.repeatedStrings) {
-      obj2.repeatedStrings = message.repeatedStrings;
-    }
     if (message.structValue !== undefined) {
       obj.structValue = message.structValue;
     }
-    if (Object.hasOwn(message, "structValue")) {
-      obj2.structValue = message.structValue !== undefined ? message.structValue : message.structValue;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<ValueMessage>, I>>(base?: I): ValueMessage {
     return ValueMessage.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ValueMessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): ValueMessage {
+  fromPartial<I extends Exact<DeepPartial<ValueMessage>, I>>(object: I): ValueMessage {
     const message = createBaseValueMessage();
-    message.value = object.value ?? undefined;
+    message.value = object.value === undefined ? undefined : object.value;
     message.anyList = object.anyList ?? undefined;
-    message.repeatedAny = object.repeatedAny?.map((e) => e) as any;
-    message.repeatedStrings = object.repeatedStrings?.map((e) => e) as any;
+    message.repeatedAny = object.repeatedAny?.map((e) => e) || [];
+    message.repeatedStrings = object.repeatedStrings?.map((e) => e) || [];
     message.structValue = object.structValue ?? undefined;
     return message;
   },
@@ -170,12 +158,15 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
@@ -189,7 +180,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

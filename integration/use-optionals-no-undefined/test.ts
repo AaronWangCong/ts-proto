@@ -7,6 +7,8 @@ import { Struct } from "./google/protobuf/struct";
 
 export const protobufPackage = "optionalstest";
 
+export const protobufFileName = "test.proto";
+
 export enum StateEnum {
   UNKNOWN = 0,
   ON = 2,
@@ -171,7 +173,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
     if (message.optData !== undefined) {
       writer.uint32(218).bytes(message.optData);
     }
-    Object.entries(message.translations || {}).forEach(([key, value]) => {
+    globalThis.Object.entries(message.translations || {}).forEach(([key, value]: [string, string]) => {
       OptionalsTest_TranslationsEntry.encode({ key: key as any, value }, writer.uint32(242).fork()).join();
     });
     if (message.struct !== undefined) {
@@ -182,296 +184,299 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): OptionalsTest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseOptionalsTest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.child = Child.decode(reader, reader.uint32());
-          continue;
-        }
-        case 3: {
-          if (tag !== 24) {
-            break;
-          }
-
-          const _enumValue = reader.int32() as any;
-          if (_enumValue !== 0) {
-            message.state = _enumValue;
-          }
-          continue;
-        }
-        case 4: {
-          if (tag !== 32) {
-            break;
-          }
-
-          message.long = longToNumber(reader.int64());
-          continue;
-        }
-        case 5: {
-          if (tag !== 40) {
-            break;
-          }
-
-          message.truth = reader.bool();
-          continue;
-        }
-        case 6: {
-          if (tag !== 50) {
-            break;
-          }
-
-          message.description = reader.string();
-          continue;
-        }
-        case 7: {
-          if (tag !== 58) {
-            break;
-          }
-
-          message.data = reader.bytes();
-          continue;
-        }
-        case 11: {
-          if (tag === 88) {
-            if (message.repId === undefined) {
-              message.repId = [];
-            }
-            message.repId!?.push(reader.int32());
-
-            continue;
-          }
-
-          if (tag === 90) {
-            if (message.repId === undefined) {
-              message.repId = [];
-            }
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.repId!?.push(reader.int32());
-            }
-
-            continue;
-          }
-
-          break;
-        }
-        case 12: {
-          if (tag !== 98) {
-            break;
-          }
-
-          if (message.repChild === undefined) {
-            message.repChild = [];
-          }
-          const el = Child.decode(reader, reader.uint32());
-          if (el !== undefined) {
-            message.repChild!?.push(el);
-          }
-          continue;
-        }
-        case 13: {
-          if (tag === 104) {
-            if (message.repState === undefined) {
-              message.repState = [];
-            }
-            message.repState!?.push(reader.int32() as any);
-
-            continue;
-          }
-
-          if (tag === 106) {
-            if (message.repState === undefined) {
-              message.repState = [];
-            }
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.repState!?.push(reader.int32() as any);
-            }
-
-            continue;
-          }
-
-          break;
-        }
-        case 14: {
-          if (tag === 112) {
-            if (message.repLong === undefined) {
-              message.repLong = [];
-            }
-            message.repLong!?.push(longToNumber(reader.int64()));
-
-            continue;
-          }
-
-          if (tag === 114) {
-            if (message.repLong === undefined) {
-              message.repLong = [];
-            }
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.repLong!?.push(longToNumber(reader.int64()));
-            }
-
-            continue;
-          }
-
-          break;
-        }
-        case 15: {
-          if (tag === 120) {
-            if (message.repTruth === undefined) {
-              message.repTruth = [];
-            }
-            message.repTruth!?.push(reader.bool());
-
-            continue;
-          }
-
-          if (tag === 122) {
-            if (message.repTruth === undefined) {
-              message.repTruth = [];
-            }
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.repTruth!?.push(reader.bool());
-            }
-
-            continue;
-          }
-
-          break;
-        }
-        case 16: {
-          if (tag !== 130) {
-            break;
-          }
-
-          if (message.repDescription === undefined) {
-            message.repDescription = [];
-          }
-          const el = reader.string();
-          if (el !== undefined) {
-            message.repDescription!?.push(el);
-          }
-          continue;
-        }
-        case 17: {
-          if (tag !== 138) {
-            break;
-          }
-
-          if (message.repData === undefined) {
-            message.repData = [];
-          }
-          const el = reader.bytes();
-          if (el !== undefined) {
-            message.repData!?.push(el);
-          }
-          continue;
-        }
-        case 21: {
-          if (tag !== 168) {
-            break;
-          }
-
-          message.optId = reader.int32();
-          continue;
-        }
-        case 22: {
-          if (tag !== 178) {
-            break;
-          }
-
-          message.optChild = Child.decode(reader, reader.uint32());
-          continue;
-        }
-        case 23: {
-          if (tag !== 184) {
-            break;
-          }
-
-          const _enumValue = reader.int32() as any;
-          if (_enumValue !== 0) {
-            message.optState = _enumValue;
-          }
-          continue;
-        }
-        case 24: {
-          if (tag !== 192) {
-            break;
-          }
-
-          message.optLong = longToNumber(reader.int64());
-          continue;
-        }
-        case 25: {
-          if (tag !== 200) {
-            break;
-          }
-
-          message.optTruth = reader.bool();
-          continue;
-        }
-        case 26: {
-          if (tag !== 210) {
-            break;
-          }
-
-          message.optDescription = reader.string();
-          continue;
-        }
-        case 27: {
-          if (tag !== 218) {
-            break;
-          }
-
-          message.optData = reader.bytes();
-          continue;
-        }
-        case 30: {
-          if (tag !== 242) {
-            break;
-          }
-
-          const entry30 = OptionalsTest_TranslationsEntry.decode(reader, reader.uint32());
-          if (entry30.value !== undefined) {
-            if (message.translations === undefined) {
-              message.translations = {};
-            }
-            message.translations![entry30.key] = entry30.value;
-          }
-          continue;
-        }
-        case 32: {
-          if (tag !== 258) {
-            break;
-          }
-
-          message.struct = Struct.unwrap(Struct.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseOptionalsTest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.child = Child.decode(reader, reader.uint32());
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.state = reader.int32() as any;
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.long = longToNumber(reader.int64());
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.truth = reader.bool();
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.description = reader.string();
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.data = reader.bytes();
+            continue;
+          }
+          case 11: {
+            if (tag === 88) {
+              if (message.repId === undefined) {
+                message.repId = [];
+              }
+              message.repId!.push(reader.int32());
+
+              continue;
+            }
+
+            if (tag === 90) {
+              if (message.repId === undefined) {
+                message.repId = [];
+              }
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.repId!.push(reader.int32());
+              }
+
+              continue;
+            }
+
+            break;
+          }
+          case 12: {
+            if (tag !== 98) {
+              break;
+            }
+
+            if (message.repChild === undefined) {
+              message.repChild = [];
+            }
+            const el = Child.decode(reader, reader.uint32());
+            if (el !== undefined) {
+              message.repChild!.push(el);
+            }
+            continue;
+          }
+          case 13: {
+            if (tag === 104) {
+              if (message.repState === undefined) {
+                message.repState = [];
+              }
+              message.repState!.push(reader.int32() as any);
+
+              continue;
+            }
+
+            if (tag === 106) {
+              if (message.repState === undefined) {
+                message.repState = [];
+              }
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.repState!.push(reader.int32() as any);
+              }
+
+              continue;
+            }
+
+            break;
+          }
+          case 14: {
+            if (tag === 112) {
+              if (message.repLong === undefined) {
+                message.repLong = [];
+              }
+              message.repLong!.push(longToNumber(reader.int64()));
+
+              continue;
+            }
+
+            if (tag === 114) {
+              if (message.repLong === undefined) {
+                message.repLong = [];
+              }
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.repLong!.push(longToNumber(reader.int64()));
+              }
+
+              continue;
+            }
+
+            break;
+          }
+          case 15: {
+            if (tag === 120) {
+              if (message.repTruth === undefined) {
+                message.repTruth = [];
+              }
+              message.repTruth!.push(reader.bool());
+
+              continue;
+            }
+
+            if (tag === 122) {
+              if (message.repTruth === undefined) {
+                message.repTruth = [];
+              }
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.repTruth!.push(reader.bool());
+              }
+
+              continue;
+            }
+
+            break;
+          }
+          case 16: {
+            if (tag !== 130) {
+              break;
+            }
+
+            if (message.repDescription === undefined) {
+              message.repDescription = [];
+            }
+            const el = reader.string();
+            if (el !== undefined) {
+              message.repDescription!.push(el);
+            }
+            continue;
+          }
+          case 17: {
+            if (tag !== 138) {
+              break;
+            }
+
+            if (message.repData === undefined) {
+              message.repData = [];
+            }
+            const el = reader.bytes();
+            if (el !== undefined) {
+              message.repData!.push(el);
+            }
+            continue;
+          }
+          case 21: {
+            if (tag !== 168) {
+              break;
+            }
+
+            message.optId = reader.int32();
+            continue;
+          }
+          case 22: {
+            if (tag !== 178) {
+              break;
+            }
+
+            message.optChild = Child.decode(reader, reader.uint32());
+            continue;
+          }
+          case 23: {
+            if (tag !== 184) {
+              break;
+            }
+
+            message.optState = reader.int32() as any;
+            continue;
+          }
+          case 24: {
+            if (tag !== 192) {
+              break;
+            }
+
+            message.optLong = longToNumber(reader.int64());
+            continue;
+          }
+          case 25: {
+            if (tag !== 200) {
+              break;
+            }
+
+            message.optTruth = reader.bool();
+            continue;
+          }
+          case 26: {
+            if (tag !== 210) {
+              break;
+            }
+
+            message.optDescription = reader.string();
+            continue;
+          }
+          case 27: {
+            if (tag !== 218) {
+              break;
+            }
+
+            message.optData = reader.bytes();
+            continue;
+          }
+          case 30: {
+            if (tag !== 242) {
+              break;
+            }
+
+            const entry30 = OptionalsTest_TranslationsEntry.decode(reader, reader.uint32());
+            if (entry30.value !== undefined) {
+              if (message.translations === undefined) {
+                message.translations = {};
+              }
+              message.translations![entry30.key] = entry30.value;
+            }
+            continue;
+          }
+          case 32: {
+            if (tag !== 258) {
+              break;
+            }
+
+            message.struct = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): OptionalsTest {
@@ -483,232 +488,213 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
       truth: isSet(object.truth) ? globalThis.Boolean(object.truth) : undefined,
       description: isSet(object.description) ? globalThis.String(object.description) : undefined,
       data: isSet(object.data) ? bytesFromBase64(object.data) : undefined,
-      repId: globalThis.Array.isArray(object?.repId) ? object.repId.map((e: any) => globalThis.Number(e)) : undefined,
+      repId: globalThis.Array.isArray(object?.repId)
+        ? object.repId.map((e: any) => globalThis.Number(e))
+        : globalThis.Array.isArray(object?.rep_id)
+        ? object.rep_id.map((e: any) => globalThis.Number(e))
+        : undefined,
       repChild: globalThis.Array.isArray(object?.repChild)
         ? object.repChild.map((e: any) => Child.fromJSON(e))
+        : globalThis.Array.isArray(object?.rep_child)
+        ? object.rep_child.map((e: any) => Child.fromJSON(e))
         : undefined,
       repState: globalThis.Array.isArray(object?.repState)
         ? object.repState.map((e: any) => stateEnumFromJSON(e))
+        : globalThis.Array.isArray(object?.rep_state)
+        ? object.rep_state.map((e: any) => stateEnumFromJSON(e))
         : undefined,
       repLong: globalThis.Array.isArray(object?.repLong)
         ? object.repLong.map((e: any) => globalThis.Number(e))
+        : globalThis.Array.isArray(object?.rep_long)
+        ? object.rep_long.map((e: any) => globalThis.Number(e))
         : undefined,
       repTruth: globalThis.Array.isArray(object?.repTruth)
         ? object.repTruth.map((e: any) => globalThis.Boolean(e))
+        : globalThis.Array.isArray(object?.rep_truth)
+        ? object.rep_truth.map((e: any) => globalThis.Boolean(e))
         : undefined,
       repDescription: globalThis.Array.isArray(object?.repDescription)
         ? object.repDescription.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.rep_description)
+        ? object.rep_description.map((e: any) => globalThis.String(e))
         : undefined,
       repData: globalThis.Array.isArray(object?.repData)
         ? object.repData.map((e: any) => bytesFromBase64(e))
+        : globalThis.Array.isArray(object?.rep_data)
+        ? object.rep_data.map((e: any) => bytesFromBase64(e))
         : undefined,
-      optId: isSet(object.optId) ? globalThis.Number(object.optId) : undefined,
-      optChild: isSet(object.optChild) ? Child.fromJSON(object.optChild) : undefined,
-      optState: isSet(object.optState) ? stateEnumFromJSON(object.optState) : undefined,
-      optLong: isSet(object.optLong) ? globalThis.Number(object.optLong) : undefined,
-      optTruth: isSet(object.optTruth) ? globalThis.Boolean(object.optTruth) : undefined,
-      optDescription: isSet(object.optDescription) ? globalThis.String(object.optDescription) : undefined,
-      optData: isSet(object.optData) ? bytesFromBase64(object.optData) : undefined,
+      optId: isSet(object.optId)
+        ? globalThis.Number(object.optId)
+        : isSet(object.opt_id)
+        ? globalThis.Number(object.opt_id)
+        : undefined,
+      optChild: isSet(object.optChild)
+        ? Child.fromJSON(object.optChild)
+        : isSet(object.opt_child)
+        ? Child.fromJSON(object.opt_child)
+        : undefined,
+      optState: isSet(object.optState)
+        ? stateEnumFromJSON(object.optState)
+        : isSet(object.opt_state)
+        ? stateEnumFromJSON(object.opt_state)
+        : undefined,
+      optLong: isSet(object.optLong)
+        ? globalThis.Number(object.optLong)
+        : isSet(object.opt_long)
+        ? globalThis.Number(object.opt_long)
+        : undefined,
+      optTruth: isSet(object.optTruth)
+        ? globalThis.Boolean(object.optTruth)
+        : isSet(object.opt_truth)
+        ? globalThis.Boolean(object.opt_truth)
+        : undefined,
+      optDescription: isSet(object.optDescription)
+        ? globalThis.String(object.optDescription)
+        : isSet(object.opt_description)
+        ? globalThis.String(object.opt_description)
+        : undefined,
+      optData: isSet(object.optData)
+        ? bytesFromBase64(object.optData)
+        : isSet(object.opt_data)
+        ? bytesFromBase64(object.opt_data)
+        : undefined,
       translations: isObject(object.translations)
-        ? Object.entries(object.translations).reduce<{ [key: string]: string }>((acc, [key, value]) => {
-          acc[key] = globalThis.String(value);
-          return acc;
-        }, {})
+        ? (globalThis.Object.entries(object.translations) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
         : undefined,
       struct: isObject(object.struct) ? object.struct : undefined,
     };
   },
 
-  toJSON(message: OptionalsTest, isProto?: boolean): unknown {
+  toJSON(message: OptionalsTest): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.id !== undefined && message.id !== 0) {
       obj.id = Math.round(message.id);
-    }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? Math.round(message.id) : message.id;
     }
     if (message.child !== undefined) {
       obj.child = Child.toJSON(message.child);
     }
-    if (Object.hasOwn(message, "child")) {
-      obj2.child = message.child !== undefined ? Child.toJSON(message.child, true) : message.child;
-    }
     if (message.state !== undefined && message.state !== 0) {
       obj.state = stateEnumToJSON(message.state);
-    }
-    if (Object.hasOwn(message, "state")) {
-      obj2.state = message.state !== undefined ? stateEnumToJSON(message.state) : message.state;
     }
     if (message.long !== undefined && message.long !== 0) {
       obj.long = Math.round(message.long);
     }
-    if (Object.hasOwn(message, "long")) {
-      obj2.long = message.long !== undefined ? Math.round(message.long) : message.long;
-    }
     if (message.truth !== undefined && message.truth !== false) {
       obj.truth = message.truth;
-    }
-    if (Object.hasOwn(message, "truth")) {
-      obj2.truth = message.truth !== undefined ? message.truth : message.truth;
     }
     if (message.description !== undefined && message.description !== "") {
       obj.description = message.description;
     }
-    if (Object.hasOwn(message, "description")) {
-      obj2.description = message.description !== undefined ? message.description : message.description;
-    }
     if (message.data !== undefined && message.data.length !== 0) {
       obj.data = base64FromBytes(message.data);
     }
-    if (Object.hasOwn(message, "data")) {
-      obj2.data = message.data !== undefined ? base64FromBytes(message.data) : message.data;
-    }
     if (message.repId?.length) {
-      obj.repId = message.repId?.map((e) => Math.round(e));
-    }
-    if (message.repId) {
-      obj2.rep_id = message.repId?.map((e) => Math.round(e));
+      obj.repId = message.repId.map((e) => Math.round(e));
     }
     if (message.repChild?.length) {
-      obj.repChild = message.repChild?.map((e) => Child.toJSON(e));
-    }
-    if (message.repChild) {
-      obj2.rep_child = message.repChild?.map((e) => Child.toJSON(e, true));
+      obj.repChild = message.repChild.map((e) => Child.toJSON(e));
     }
     if (message.repState?.length) {
-      obj.repState = message.repState?.map((e) => stateEnumToJSON(e));
-    }
-    if (message.repState) {
-      obj2.rep_state = message.repState?.map((e) => stateEnumToJSON(e));
+      obj.repState = message.repState.map((e) => stateEnumToJSON(e));
     }
     if (message.repLong?.length) {
-      obj.repLong = message.repLong?.map((e) => Math.round(e));
-    }
-    if (message.repLong) {
-      obj2.rep_long = message.repLong?.map((e) => Math.round(e));
+      obj.repLong = message.repLong.map((e) => Math.round(e));
     }
     if (message.repTruth?.length) {
       obj.repTruth = message.repTruth;
     }
-    if (message.repTruth) {
-      obj2.rep_truth = message.repTruth;
-    }
     if (message.repDescription?.length) {
       obj.repDescription = message.repDescription;
     }
-    if (message.repDescription) {
-      obj2.rep_description = message.repDescription;
-    }
     if (message.repData?.length) {
-      obj.repData = message.repData?.map((e) => base64FromBytes(e));
-    }
-    if (message.repData) {
-      obj2.rep_data = message.repData?.map((e) => base64FromBytes(e));
+      obj.repData = message.repData.map((e) => base64FromBytes(e));
     }
     if (message.optId !== undefined) {
       obj.optId = Math.round(message.optId);
     }
-    if (Object.hasOwn(message, "optId")) {
-      obj2.opt_id = message.optId !== undefined ? Math.round(message.optId) : message.optId;
-    }
     if (message.optChild !== undefined) {
       obj.optChild = Child.toJSON(message.optChild);
-    }
-    if (Object.hasOwn(message, "optChild")) {
-      obj2.opt_child = message.optChild !== undefined ? Child.toJSON(message.optChild, true) : message.optChild;
     }
     if (message.optState !== undefined) {
       obj.optState = stateEnumToJSON(message.optState);
     }
-    if (Object.hasOwn(message, "optState")) {
-      obj2.opt_state = message.optState !== undefined ? stateEnumToJSON(message.optState) : message.optState;
-    }
     if (message.optLong !== undefined) {
       obj.optLong = Math.round(message.optLong);
-    }
-    if (Object.hasOwn(message, "optLong")) {
-      obj2.opt_long = message.optLong !== undefined ? Math.round(message.optLong) : message.optLong;
     }
     if (message.optTruth !== undefined) {
       obj.optTruth = message.optTruth;
     }
-    if (Object.hasOwn(message, "optTruth")) {
-      obj2.opt_truth = message.optTruth !== undefined ? message.optTruth : message.optTruth;
-    }
     if (message.optDescription !== undefined) {
       obj.optDescription = message.optDescription;
-    }
-    if (Object.hasOwn(message, "optDescription")) {
-      obj2.opt_description = message.optDescription !== undefined ? message.optDescription : message.optDescription;
     }
     if (message.optData !== undefined) {
       obj.optData = base64FromBytes(message.optData);
     }
-    if (Object.hasOwn(message, "optData")) {
-      obj2.opt_data = message.optData !== undefined ? base64FromBytes(message.optData) : message.optData;
-    }
     if (message.translations) {
-      const entries = Object.entries(message.translations);
+      const entries = globalThis.Object.entries(message.translations) as [string, string][];
       if (entries.length > 0) {
         obj.translations = {};
-        obj2.translations = {};
         entries.forEach(([k, v]) => {
           obj.translations[k] = v;
-          obj2.translations[k] = v;
         });
       }
     }
     if (message.struct !== undefined) {
       obj.struct = message.struct;
     }
-    if (Object.hasOwn(message, "struct")) {
-      obj2.struct = message.struct !== undefined ? message.struct : message.struct;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<OptionalsTest>, I>>(base?: I): OptionalsTest {
     return OptionalsTest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<OptionalsTest>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): OptionalsTest {
+  fromPartial<I extends Exact<DeepPartial<OptionalsTest>, I>>(object: I): OptionalsTest {
     const message = createBaseOptionalsTest();
-    message.id = object.id ?? (options?.defaultZeroFields?.includes("id") ? 0 : undefined);
-    message.child = (object.child !== undefined && object.child !== null)
-      ? Child.fromPartial(object.child, options)
-      : undefined;
+    message.id = object.id ?? undefined;
+    message.child = (object.child !== undefined && object.child !== null) ? Child.fromPartial(object.child) : undefined;
     message.state = object.state ?? undefined;
-    message.long = object.long ?? (options?.defaultZeroFields?.includes("long") ? "0" : undefined);
+    message.long = object.long ?? undefined;
     message.truth = object.truth ?? undefined;
     message.description = object.description ?? undefined;
     message.data = object.data ?? undefined;
-    message.repId = object.repId?.map((e) => e) as any;
-    message.repChild = object.repChild?.map((e) => Child.fromPartial(e, options)) as any;
-    message.repState = object.repState?.map((e) => e) as any;
-    message.repLong = object.repLong?.map((e) => e) as any;
-    message.repTruth = object.repTruth?.map((e) => e) as any;
-    message.repDescription = object.repDescription?.map((e) => e) as any;
-    message.repData = object.repData?.map((e) => e) as any;
-    message.optId = object.optId ?? (options?.defaultZeroFields?.includes("optId") ? 0 : undefined);
+    message.repId = object.repId?.map((e) => e) || undefined;
+    message.repChild = object.repChild?.map((e) => Child.fromPartial(e)) || undefined;
+    message.repState = object.repState?.map((e) => e) || undefined;
+    message.repLong = object.repLong?.map((e) => e) || undefined;
+    message.repTruth = object.repTruth?.map((e) => e) || undefined;
+    message.repDescription = object.repDescription?.map((e) => e) || undefined;
+    message.repData = object.repData?.map((e) => e) || undefined;
+    message.optId = object.optId ?? undefined;
     message.optChild = (object.optChild !== undefined && object.optChild !== null)
-      ? Child.fromPartial(object.optChild, options)
+      ? Child.fromPartial(object.optChild)
       : undefined;
     message.optState = object.optState ?? undefined;
-    message.optLong = object.optLong ?? (options?.defaultZeroFields?.includes("optLong") ? "0" : undefined);
+    message.optLong = object.optLong ?? undefined;
     message.optTruth = object.optTruth ?? undefined;
     message.optDescription = object.optDescription ?? undefined;
     message.optData = object.optData ?? undefined;
     message.translations = (object.translations === undefined || object.translations === null)
       ? undefined
-      : Object.entries(object.translations ?? {}).reduce<{ [key: string]: string }>((acc, [key, value]) => {
-        if (value !== undefined) {
-          acc[key] = globalThis.String(value);
-        }
-        return acc;
-      }, {});
+      : (globalThis.Object.entries(object.translations ?? {}) as [string, string][]).reduce(
+        (acc: { [key: string]: string }, [key, value]: [string, string]) => {
+          if (value !== undefined) {
+            acc[key] = globalThis.String(value);
+          }
+          return acc;
+        },
+        {},
+      );
     message.struct = object.struct ?? undefined;
     return message;
   },
@@ -731,34 +717,43 @@ export const OptionalsTest_TranslationsEntry: MessageFns<OptionalsTest_Translati
 
   decode(input: BinaryReader | Uint8Array, length?: number): OptionalsTest_TranslationsEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseOptionalsTest_TranslationsEntry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.value = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseOptionalsTest_TranslationsEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): OptionalsTest_TranslationsEntry {
@@ -768,22 +763,15 @@ export const OptionalsTest_TranslationsEntry: MessageFns<OptionalsTest_Translati
     };
   },
 
-  toJSON(message: OptionalsTest_TranslationsEntry, isProto?: boolean): unknown {
+  toJSON(message: OptionalsTest_TranslationsEntry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== "") {
       obj.key = message.key;
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? message.key : message.key;
     }
     if (message.value !== "") {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<OptionalsTest_TranslationsEntry>, I>>(base?: I): OptionalsTest_TranslationsEntry {
@@ -791,7 +779,6 @@ export const OptionalsTest_TranslationsEntry: MessageFns<OptionalsTest_Translati
   },
   fromPartial<I extends Exact<DeepPartial<OptionalsTest_TranslationsEntry>, I>>(
     object: I,
-    options?: { defaultZeroFields?: string[] },
   ): OptionalsTest_TranslationsEntry {
     const message = createBaseOptionalsTest_TranslationsEntry();
     message.key = object.key ?? "";
@@ -811,34 +798,42 @@ export const Child: MessageFns<Child> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Child {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseChild();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseChild();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(_: any): Child {
     return {};
   },
 
-  toJSON(_: Child, isProto?: boolean): unknown {
+  toJSON(_: Child): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Child>, I>>(base?: I): Child {
     return Child.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Child>, I>>(_: I, options?: { defaultZeroFields?: string[] }): Child {
+  fromPartial<I extends Exact<DeepPartial<Child>, I>>(_: I): Child {
     const message = createBaseChild();
     return message;
   },
@@ -846,7 +841,7 @@ export const Child: MessageFns<Child> = {
 
 function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
-    return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));
+    return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
   } else {
     const bin = globalThis.atob(b64);
     const arr = new Uint8Array(bin.length);
@@ -859,7 +854,7 @@ function bytesFromBase64(b64: string): Uint8Array {
 
 function base64FromBytes(arr: Uint8Array): string {
   if ((globalThis as any).Buffer) {
-    return globalThis.Buffer.from(arr).toString("base64");
+    return (globalThis as any).Buffer.from(arr).toString("base64");
   } else {
     const bin: string[] = [];
     arr.forEach((byte) => {
@@ -874,12 +869,15 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function longToNumber(int64: { toString(): string }): number {
   const num = globalThis.Number(int64.toString());
@@ -904,7 +902,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

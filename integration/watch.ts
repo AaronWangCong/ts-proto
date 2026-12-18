@@ -1,6 +1,5 @@
-import chokidar from "chokidar";
+import chokidar, { type EmitArgsWithName } from "chokidar";
 import { spawn } from "child_process";
-type FsEvent = "add" | "addDir" | "change" | "unlink" | "unlinkDir";
 
 const colors = {
   none: "",
@@ -24,9 +23,13 @@ function main() {
   if (process.argv.includes("-h") || process.argv.includes("--help")) showHelp();
   showSettings(tests);
 
-  chokidar.watch("integration/*/*.proto", watchOptions).on("all", integrationHandler(yarn, "proto2ts"));
-  chokidar.watch("integration/*/*.proto", watchOptions).on("all", integrationHandler(yarn, "proto2pbjs"));
-  chokidar.watch("src/**/*.ts", watchOptions).on("change", srcHandler(yarn, "proto2ts", tests));
+  // Chokidar 4 dropped glob support, so watch directories and filter by extension.
+  // Depth 1 covers integration/<test>/*.proto without descending into nested node_modules.
+  const protoWatchOptions = { ...watchOptions, depth: 1, ignored: onlyFilesWithExtension(".proto") };
+  const srcWatchOptions = { ...watchOptions, ignored: onlyFilesWithExtension(".ts") };
+  chokidar.watch("integration", protoWatchOptions).on("all", integrationHandler(yarn, "proto2ts"));
+  chokidar.watch("integration", protoWatchOptions).on("all", integrationHandler(yarn, "proto2pbjs"));
+  chokidar.watch("src", srcWatchOptions).on("change", srcHandler(yarn, "proto2ts", tests));
 
   setupKeys({
     [""]: () => yarnRun(yarn, "proto2ts", "enter"),
@@ -82,7 +85,7 @@ function showSettings(tests: string[]) {
 }
 
 function integrationHandler(yarn: string, task: string) {
-  return (event: FsEvent, triggerPath: string) => {
+  return (event: EmitArgsWithName[0], triggerPath: string) => {
     if (event !== "add" && event !== "change") return;
 
     triggerPath = triggerPath.replace(/\\/g, "/"); // windows
@@ -132,4 +135,9 @@ function formatLog(color: string, triggerPath: string, category: string, message
       .map((line) => `${colors.reset}${triggerPath} ${colors.cyan}[${category}]${colors.reset} ${color}` + line)
       .join("\n") + colors.reset
   );
+}
+
+/** Returns a chokidar `ignored` predicate that skips files other than `*${extension}` but keeps directories. */
+function onlyFilesWithExtension(extension: string) {
+  return (path: string, stats?: { isFile(): boolean }) => stats?.isFile() === true && !path.endsWith(extension);
 }

@@ -21,6 +21,7 @@ import {
   FormattedMethodDescriptor,
   fail,
   impProto,
+  impProtoMethod,
   maybePrefixPackage,
   nullOrUndefined,
   withAndMaybeCheckIsNotNull,
@@ -101,7 +102,7 @@ export function basicTypeName(
     case FieldDescriptorProto_Type.TYPE_FIXED64:
     case FieldDescriptorProto_Type.TYPE_SFIXED64:
       return isJsTypeFieldOption(options, field)
-        ? jsTypeName(field) ?? longTypeName(ctx)
+        ? (jsTypeName(field) ?? longTypeName(ctx))
         : // this handles 2^53, Long is only needed for 2^64; this is effectively pbjs's forceNumber
           longTypeName(ctx);
     case FieldDescriptorProto_Type.TYPE_BOOL:
@@ -111,6 +112,8 @@ export function basicTypeName(
     case FieldDescriptorProto_Type.TYPE_BYTES:
       if (options.env === EnvOption.NODE) {
         return code`Buffer`;
+      } else if (options.useJsonWireFormat) {
+        return code`string`;
       } else {
         return code`Uint8Array`;
       }
@@ -160,6 +163,11 @@ export function toReaderCall(field: FieldDescriptorProto): string {
     default:
       throw new Error(`Not a primitive field ${field}`);
   }
+}
+
+export function packedField(field: FieldDescriptorProto, isProto3Syntax: boolean): number | undefined {
+  const shouldPack = field.options?.packed ?? isProto3Syntax;
+  return shouldPack ? packedType(field.type) : undefined;
 }
 
 export function packedType(type: FieldDescriptorProto_Type): number | undefined {
@@ -223,6 +231,16 @@ export function defaultValue(ctx: Context, field: FieldDescriptorProto): any {
   switch (field.type) {
     case FieldDescriptorProto_Type.TYPE_DOUBLE:
     case FieldDescriptorProto_Type.TYPE_FLOAT:
+      // protoc spells non-finite proto2 defaults as `inf`, `-inf` and `nan`, which are not JS identifiers
+      switch (numericDefaultVal) {
+        case "inf":
+          return "Infinity";
+        case "-inf":
+          return "-Infinity";
+        case "nan":
+          return "NaN";
+      }
+      return numericDefaultVal;
     case FieldDescriptorProto_Type.TYPE_INT32:
     case FieldDescriptorProto_Type.TYPE_UINT32:
     case FieldDescriptorProto_Type.TYPE_SINT32:
@@ -255,7 +273,7 @@ export function defaultValue(ctx: Context, field: FieldDescriptorProto): any {
       if (isJsTypeFieldOption(options, field)) {
         switch (field.options!.jstype) {
           case FieldOptions_JSType.JS_STRING:
-            return useDefaultValue ? `"${numericDefaultVal}"` : '""';
+            return options.sjzyMode && !useDefaultValue ? '""' : `"${numericDefaultVal}"`;
           case FieldOptions_JSType.JS_NUMBER:
             return numericDefaultVal;
         }
@@ -270,7 +288,7 @@ export function defaultValue(ctx: Context, field: FieldDescriptorProto): any {
           useDefaultValue ? `(${numericDefaultVal})` : ""
         }`;
       } else if (options.forceLong === LongOption.STRING) {
-        return useDefaultValue ? `"${numericDefaultVal}"` : '""';
+        return options.sjzyMode && !useDefaultValue ? '""' : `"${numericDefaultVal}"`;
       } else if (options.forceLong === LongOption.BIGINT) {
         return options.bigIntLiteral ? code`${numericDefaultVal}n` : code`BigInt("${numericDefaultVal}")`;
       } else {
@@ -279,11 +297,14 @@ export function defaultValue(ctx: Context, field: FieldDescriptorProto): any {
     case FieldDescriptorProto_Type.TYPE_BOOL:
       return useDefaultValue ? field.defaultValue : false;
     case FieldDescriptorProto_Type.TYPE_STRING:
-      return useDefaultValue ? `"${field.defaultValue}"` : '""';
+      return useDefaultValue ? JSON.stringify(field.defaultValue) : '""';
     case FieldDescriptorProto_Type.TYPE_BYTES:
       // todo(proto2): need to look into all the possible default values for the bytes type, and handle each one
       if (options.env === EnvOption.NODE) {
         return "Buffer.alloc(0)";
+      }
+      if (options.useJsonWireFormat) {
+        return '""';
       }
       return "new Uint8Array(0)";
     case FieldDescriptorProto_Type.TYPE_MESSAGE:
@@ -437,7 +458,7 @@ export function isOptionalProperty(
     // don't bother verifying that oneof is not union. union oneofs generate their own properties.
     isWithinOneOf(field) ||
     field.proto3Optional ||
-    (field.type === FieldDescriptorProto_Type.TYPE_INT32 && !messageOptions?.mapEntry)
+    (options.sjzyMode && field.type === FieldDescriptorProto_Type.TYPE_INT32 && !messageOptions?.mapEntry)
   );
 }
 
@@ -478,6 +499,14 @@ export function isLong(field: FieldDescriptorProto): boolean {
   return basicLongWireType(field.type) !== undefined;
 }
 
+export function isUnsignedLong(field: FieldDescriptorProto): boolean {
+  return (
+    field.type === FieldDescriptorProto_Type.TYPE_UINT64 ||
+    field.type === FieldDescriptorProto_Type.TYPE_FIXED64 ||
+    field.typeName === ".google.protobuf.UInt64Value"
+  );
+}
+
 export function isWholeNumber(field: FieldDescriptorProto): boolean {
   return (
     field.type === FieldDescriptorProto_Type.TYPE_INT32 ||
@@ -490,6 +519,16 @@ export function isWholeNumber(field: FieldDescriptorProto): boolean {
     field.type === FieldDescriptorProto_Type.TYPE_FIXED64 ||
     field.type === FieldDescriptorProto_Type.TYPE_SFIXED32 ||
     field.type === FieldDescriptorProto_Type.TYPE_SFIXED64
+  );
+}
+
+/** Whether `field` holds a JS number that may be non-finite: a double/float or its wrapper type. */
+export function isFloatingPoint(field: FieldDescriptorProto): boolean {
+  return (
+    field.type === FieldDescriptorProto_Type.TYPE_DOUBLE ||
+    field.type === FieldDescriptorProto_Type.TYPE_FLOAT ||
+    field.typeName === ".google.protobuf.DoubleValue" ||
+    field.typeName === ".google.protobuf.FloatValue"
   );
 }
 
@@ -528,6 +567,14 @@ export function isFieldMaskType(field: FieldDescriptorProto): boolean {
 
 export function isFieldMaskTypeName(typeName: string): boolean {
   return typeName === "google.protobuf.FieldMask" || typeName === ".google.protobuf.FieldMask";
+}
+
+export function isNullValueType(field: FieldDescriptorProto): boolean {
+  return isNullValueTypeName(field.typeName);
+}
+
+export function isNullValueTypeName(typeName: string): boolean {
+  return typeName === "google.protobuf.NullValue" || typeName === ".google.protobuf.NullValue";
 }
 
 export function isListValueType(field: FieldDescriptorProto): boolean {
@@ -573,20 +620,24 @@ export function valueTypeName(ctx: Context, typeName: string): Code | undefined 
       return ctx.options.env === EnvOption.NODE
         ? code`Buffer`
         : ctx.options.useJsonWireFormat
-        ? code`string`
-        : code`Uint8Array`;
-    case ".google.protobuf.ListValue":
-      return ctx.options.useReadonlyTypes ? code`ReadonlyArray<any>` : code`Array<any>`;
+          ? code`string`
+          : code`Uint8Array`;
+    case ".google.protobuf.ListValue": {
+      const item = ctx.options.useUnknownForValue ? "unknown" : "any";
+      return ctx.options.useReadonlyTypes ? code`ReadonlyArray<${item}>` : code`Array<${item}>`;
+    }
     case ".google.protobuf.Value":
-      return code`any`;
-    case ".google.protobuf.Struct":
-      return ctx.options.useReadonlyTypes ? code`{readonly [key: string]: any}` : code`{[key: string]: any}`;
+      return ctx.options.useUnknownForValue ? code`unknown` : code`any`;
+    case ".google.protobuf.Struct": {
+      const item = ctx.options.useUnknownForValue ? "unknown" : "any";
+      return ctx.options.useReadonlyTypes ? code`{readonly [key: string]: ${item}}` : code`{[key: string]: ${item}}`;
+    }
     case ".google.protobuf.FieldMask":
       return ctx.options.useJsonWireFormat
         ? code`string`
         : ctx.options.useReadonlyTypes
-        ? code`readonly string[]`
-        : code`string[]`;
+          ? code`readonly string[]`
+          : code`string[]`;
     case ".google.protobuf.Duration":
       return ctx.options.useJsonWireFormat ? code`string` : undefined;
     case ".google.protobuf.Timestamp":
@@ -662,6 +713,10 @@ export function messageToTypeName(
       return code`Date`;
     }
 
+    if (options.useDate === DateOption.TEMPORAL) {
+      return code`Temporal.Instant`;
+    }
+
     if (options.useDate == DateOption.STRING || options.useDate == DateOption.STRING_NANO) {
       return code`string`;
     }
@@ -671,8 +726,8 @@ export function messageToTypeName(
   if (!typeOptions.keepValueType && options.useMongoObjectId && protoType.endsWith(".ObjectId")) {
     return code`mongodb.ObjectId`;
   }
-  const [module, type] = toModuleAndType(typeMap, protoType);
-  return code`${impProto(options, module, type)}`;
+  const [module, type, descriptor] = toModuleAndType(typeMap, protoType);
+  return code`${impProto(options, module, type, options.outputStandaloneFunctions && "field" in descriptor)}`;
 }
 
 /** Breaks `.some_proto_namespace.Some.Message` into `['some_proto_namespace', 'Some_Message', Descriptor]. */
@@ -683,6 +738,11 @@ function toModuleAndType(typeMap: TypeMap, protoType: string): [string, string, 
 export function getEnumMethod(ctx: Context, enumProtoType: string, methodSuffix: string): Import {
   const [module, type] = toModuleAndType(ctx.typeMap, enumProtoType);
   return impProto(ctx.options, module, `${uncapitalize(type)}${methodSuffix}`);
+}
+
+export function getMessageMethod(ctx: Context, messageProtoType: string, method: string): Code {
+  const [module, type] = toModuleAndType(ctx.typeMap, messageProtoType);
+  return impProtoMethod(ctx.options, module, type, method);
 }
 
 /** Return the TypeName for any field (primitive/message/etc.) as exposed in the interface. */
@@ -769,7 +829,8 @@ export function shouldGenerateJSMapType(ctx: Context, message: DescriptorProto, 
   }
   return (
     mapType.keyField.type === FieldDescriptorProto_Type.TYPE_BOOL ||
-    (isLong(mapType.keyField) && ctx.options.forceLong === LongOption.LONG)
+    (isLong(mapType.keyField) &&
+      (ctx.options.forceLong === LongOption.LONG || ctx.options.forceLong === LongOption.BIGINT))
   );
 }
 

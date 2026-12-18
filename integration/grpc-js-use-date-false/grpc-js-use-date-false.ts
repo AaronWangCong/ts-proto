@@ -3,18 +3,23 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
-import { ChannelCredentials, Client, makeGenericClientConstructor, Metadata } from "@grpc/grpc-js";
-import type {
-  CallOptions,
-  ClientOptions,
-  ClientUnaryCall,
-  handleUnaryCall,
-  ServiceError,
-  UntypedServiceImplementation,
+import {
+  type CallOptions,
+  type ChannelCredentials,
+  Client,
+  type ClientOptions,
+  type ClientUnaryCall,
+  type handleUnaryCall,
+  makeGenericClientConstructor,
+  type Metadata,
+  type ServiceError,
+  type UntypedServiceImplementation,
 } from "@grpc/grpc-js";
 import { Timestamp } from "./google/protobuf/timestamp";
 
 export const protobufPackage = "simple";
+
+export const protobufFileName = "grpc-js-use-date-false.proto";
 
 export interface TimestampMessage {
   timestamp: Timestamp | undefined;
@@ -34,56 +39,56 @@ export const TimestampMessage: MessageFns<TimestampMessage> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): TimestampMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseTimestampMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.timestamp = Timestamp.decode(reader, reader.uint32());
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseTimestampMessage();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.timestamp = Timestamp.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): TimestampMessage {
     return { timestamp: isSet(object.timestamp) ? fromJsonTimestamp(object.timestamp) : undefined };
   },
 
-  toJSON(message: TimestampMessage, isProto?: boolean): unknown {
+  toJSON(message: TimestampMessage): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.timestamp !== undefined) {
-      obj.timestamp = fromTimestamp(message.timestamp).toISOString();
+      obj.timestamp = Timestamp.toJSON(message.timestamp);
     }
-    if (Object.hasOwn(message, "timestamp")) {
-      obj2.timestamp = message.timestamp !== undefined
-        ? fromTimestamp(message.timestamp).toISOString()
-        : message.timestamp;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<TimestampMessage>, I>>(base?: I): TimestampMessage {
     return TimestampMessage.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<TimestampMessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): TimestampMessage {
+  fromPartial<I extends Exact<DeepPartial<TimestampMessage>, I>>(object: I): TimestampMessage {
     const message = createBaseTimestampMessage();
     message.timestamp = (object.timestamp !== undefined && object.timestamp !== null)
-      ? Timestamp.fromPartial(object.timestamp, options)
+      ? Timestamp.fromPartial(object.timestamp)
       : undefined;
     return message;
   },
@@ -92,22 +97,22 @@ export const TimestampMessage: MessageFns<TimestampMessage> = {
 export type TestService = typeof TestService;
 export const TestService = {
   simpleNow: {
-    path: "/simple.Test/SimpleNow",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: Timestamp) => Buffer.from(Timestamp.encode(value).finish()),
-    requestDeserialize: (value: Buffer) => Timestamp.decode(value),
-    responseSerialize: (value: Timestamp) => Buffer.from(Timestamp.encode(value).finish()),
-    responseDeserialize: (value: Buffer) => Timestamp.decode(value),
+    path: "/simple.Test/SimpleNow" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: Timestamp): Buffer => Buffer.from(Timestamp.encode(value).finish()),
+    requestDeserialize: (value: Buffer): Timestamp => Timestamp.decode(value),
+    responseSerialize: (value: Timestamp): Buffer => Buffer.from(Timestamp.encode(value).finish()),
+    responseDeserialize: (value: Buffer): Timestamp => Timestamp.decode(value),
   },
   wrappedNow: {
-    path: "/simple.Test/WrappedNow",
-    requestStream: false,
-    responseStream: false,
-    requestSerialize: (value: TimestampMessage) => Buffer.from(TimestampMessage.encode(value).finish()),
-    requestDeserialize: (value: Buffer) => TimestampMessage.decode(value),
-    responseSerialize: (value: TimestampMessage) => Buffer.from(TimestampMessage.encode(value).finish()),
-    responseDeserialize: (value: Buffer) => TimestampMessage.decode(value),
+    path: "/simple.Test/WrappedNow" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: TimestampMessage): Buffer => Buffer.from(TimestampMessage.encode(value).finish()),
+    requestDeserialize: (value: Buffer): TimestampMessage => TimestampMessage.decode(value),
+    responseSerialize: (value: TimestampMessage): Buffer => Buffer.from(TimestampMessage.encode(value).finish()),
+    responseDeserialize: (value: Buffer): TimestampMessage => TimestampMessage.decode(value),
   },
 } as const;
 
@@ -157,30 +162,38 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function toTimestamp(date: Date): Timestamp {
-  const seconds = Math.trunc(date.getTime() / 1_000);
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  const seconds = Math.floor(date.getTime() / 1_000);
+  const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
   return { seconds, nanos };
 }
 
-function fromTimestamp(t: Timestamp): Date {
-  let millis = (t.seconds || 0) * 1_000;
-  millis += (t.nanos || 0) / 1_000_000;
-  return new globalThis.Date(millis);
-}
+const timestampFractionRegex = /:\d{2}\.\d+/;
 
 function fromJsonTimestamp(o: any): Timestamp {
   if (o instanceof globalThis.Date) {
     return toTimestamp(o);
   } else if (typeof o === "string") {
-    return toTimestamp(new globalThis.Date(o));
+    // Date only keeps milliseconds, and parses longer fractions in an engine-specific way,
+    // so parse the fractional seconds ourselves and give Date only the whole seconds
+    const fraction = timestampFractionRegex.exec(o);
+    if (fraction === null) {
+      return toTimestamp(new globalThis.Date(o));
+    }
+    const fractionNanos = globalThis.Number(fraction[0].slice(4, 13).padEnd(9, "0"));
+    const wholeSeconds = new globalThis.Date(o.replace(fraction[0], fraction[0].slice(0, 3)));
+    const timestamp = toTimestamp(new globalThis.Date(wholeSeconds.getTime() + Math.trunc(fractionNanos / 1_000_000)));
+    return { ...timestamp, nanos: (timestamp.nanos ?? 0) + (fractionNanos % 1_000_000) };
   } else {
     return Timestamp.fromJSON(o);
   }
@@ -194,7 +207,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

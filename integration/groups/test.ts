@@ -6,6 +6,8 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 export const protobufPackage = "";
 
+export const protobufFileName = "test.proto";
+
 export interface GroupsOptionalTest {
   int1?: number | undefined;
   group?: GroupsOptionalTest_Group | undefined;
@@ -70,7 +72,7 @@ export const GroupsOptionalTest: MessageFns<GroupsOptionalTest> = {
       writer.uint32(24).int32(message.int3);
     }
     if (message._unknownFields !== undefined) {
-      for (const [key, values] of Object.entries(message._unknownFields)) {
+      for (const [key, values] of globalThis.Object.entries(message._unknownFields)) {
         const tag = parseInt(key, 10);
         for (const value of values) {
           writer.uint32(tag).raw(value);
@@ -82,54 +84,63 @@ export const GroupsOptionalTest: MessageFns<GroupsOptionalTest> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): GroupsOptionalTest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGroupsOptionalTest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.int1 = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 19) {
-            break;
-          }
-
-          message.group = GroupsOptionalTest_Group.decode(reader);
-          continue;
-        }
-        case 3: {
-          if (tag !== 24) {
-            break;
-          }
-
-          message.int3 = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      const buf = reader.skip(tag & 7);
-
-      if (message._unknownFields === undefined) {
-        message._unknownFields = {};
-      }
-
-      const list = message._unknownFields[tag];
-
-      if (list === undefined) {
-        message._unknownFields[tag] = [buf];
-      } else {
-        list.push(buf);
-      }
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGroupsOptionalTest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.int1 = reader.int32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 19) {
+              break;
+            }
+
+            message.group = GroupsOptionalTest_Group.decode(reader);
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.int3 = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        const buf = reader.skip(tag & 7);
+
+        if (message._unknownFields === undefined) {
+          message._unknownFields = {};
+        }
+
+        const list = message._unknownFields[tag];
+
+        if (list === undefined) {
+          message._unknownFields[tag] = [buf];
+        } else {
+          list.push(buf);
+        }
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): GroupsOptionalTest {
@@ -140,43 +151,30 @@ export const GroupsOptionalTest: MessageFns<GroupsOptionalTest> = {
     };
   },
 
-  toJSON(message: GroupsOptionalTest, isProto?: boolean): unknown {
+  toJSON(message: GroupsOptionalTest): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.int1 !== undefined && message.int1 !== 0) {
       obj.int1 = Math.round(message.int1);
-    }
-    if (Object.hasOwn(message, "int1")) {
-      obj2.int1 = message.int1 !== undefined ? Math.round(message.int1) : message.int1;
     }
     if (message.group !== undefined) {
       obj.group = GroupsOptionalTest_Group.toJSON(message.group);
     }
-    if (Object.hasOwn(message, "group")) {
-      obj2.group = message.group !== undefined ? GroupsOptionalTest_Group.toJSON(message.group, true) : message.group;
-    }
     if (message.int3 !== undefined && message.int3 !== 0) {
       obj.int3 = Math.round(message.int3);
     }
-    if (Object.hasOwn(message, "int3")) {
-      obj2.int3 = message.int3 !== undefined ? Math.round(message.int3) : message.int3;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GroupsOptionalTest>, I>>(base?: I): GroupsOptionalTest {
     return GroupsOptionalTest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<GroupsOptionalTest>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): GroupsOptionalTest {
+  fromPartial<I extends Exact<DeepPartial<GroupsOptionalTest>, I>>(object: I): GroupsOptionalTest {
     const message = createBaseGroupsOptionalTest();
-    message.int1 = object.int1 ?? (options?.defaultZeroFields?.includes("int1") ? 0 : undefined);
+    message.int1 = object.int1 ?? undefined;
     message.group = (object.group !== undefined && object.group !== null)
-      ? GroupsOptionalTest_Group.fromPartial(object.group, options)
+      ? GroupsOptionalTest_Group.fromPartial(object.group)
       : undefined;
-    message.int3 = object.int3 ?? (options?.defaultZeroFields?.includes("int3") ? 0 : undefined);
+    message.int3 = object.int3 ?? undefined;
     return message;
   },
 };
@@ -194,7 +192,7 @@ export const GroupsOptionalTest_Group: MessageFns<GroupsOptionalTest_Group> = {
       writer.uint32(18).string(message.value);
     }
     if (message._unknownFields !== undefined) {
-      for (const [key, values] of Object.entries(message._unknownFields)) {
+      for (const [key, values] of globalThis.Object.entries(message._unknownFields)) {
         const tag = parseInt(key, 10);
         for (const value of values) {
           writer.uint32(tag).raw(value);
@@ -206,46 +204,55 @@ export const GroupsOptionalTest_Group: MessageFns<GroupsOptionalTest_Group> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): GroupsOptionalTest_Group {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGroupsOptionalTest_Group();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.value = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      const buf = reader.skip(tag & 7);
-
-      if (message._unknownFields === undefined) {
-        message._unknownFields = {};
-      }
-
-      const list = message._unknownFields[tag];
-
-      if (list === undefined) {
-        message._unknownFields[tag] = [buf];
-      } else {
-        list.push(buf);
-      }
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGroupsOptionalTest_Group();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        const buf = reader.skip(tag & 7);
+
+        if (message._unknownFields === undefined) {
+          message._unknownFields = {};
+        }
+
+        const list = message._unknownFields[tag];
+
+        if (list === undefined) {
+          message._unknownFields[tag] = [buf];
+        } else {
+          list.push(buf);
+        }
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): GroupsOptionalTest_Group {
@@ -255,31 +262,21 @@ export const GroupsOptionalTest_Group: MessageFns<GroupsOptionalTest_Group> = {
     };
   },
 
-  toJSON(message: GroupsOptionalTest_Group, isProto?: boolean): unknown {
+  toJSON(message: GroupsOptionalTest_Group): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== undefined && message.key !== "") {
       obj.key = message.key;
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? message.key : message.key;
     }
     if (message.value !== undefined && message.value !== "") {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GroupsOptionalTest_Group>, I>>(base?: I): GroupsOptionalTest_Group {
     return GroupsOptionalTest_Group.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<GroupsOptionalTest_Group>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): GroupsOptionalTest_Group {
+  fromPartial<I extends Exact<DeepPartial<GroupsOptionalTest_Group>, I>>(object: I): GroupsOptionalTest_Group {
     const message = createBaseGroupsOptionalTest_Group();
     message.key = object.key ?? undefined;
     message.value = object.value ?? undefined;
@@ -294,11 +291,9 @@ function createBaseGroupsRepeatedTest(): GroupsRepeatedTest {
 export const GroupsRepeatedTest: MessageFns<GroupsRepeatedTest> = {
   encode(message: GroupsRepeatedTest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.int1 !== undefined && message.int1.length !== 0) {
-      writer.uint32(10).fork();
       for (const v of message.int1) {
-        writer.int32(v);
+        writer.uint32(8).int32(v!);
       }
-      writer.join();
     }
     if (message.group !== undefined && message.group.length !== 0) {
       for (const v of message.group) {
@@ -306,14 +301,12 @@ export const GroupsRepeatedTest: MessageFns<GroupsRepeatedTest> = {
       }
     }
     if (message.int3 !== undefined && message.int3.length !== 0) {
-      writer.uint32(26).fork();
       for (const v of message.int3) {
-        writer.int32(v);
+        writer.uint32(24).int32(v!);
       }
-      writer.join();
     }
     if (message._unknownFields !== undefined) {
-      for (const [key, values] of Object.entries(message._unknownFields)) {
+      for (const [key, values] of globalThis.Object.entries(message._unknownFields)) {
         const tag = parseInt(key, 10);
         for (const value of values) {
           writer.uint32(tag).raw(value);
@@ -325,92 +318,101 @@ export const GroupsRepeatedTest: MessageFns<GroupsRepeatedTest> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): GroupsRepeatedTest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGroupsRepeatedTest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag === 8) {
-            if (message.int1 === undefined) {
-              message.int1 = [];
-            }
-            message.int1!?.push(reader.int32());
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGroupsRepeatedTest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag === 8) {
+              if (message.int1 === undefined) {
+                message.int1 = [];
+              }
+              message.int1!.push(reader.int32());
 
-            continue;
-          }
-
-          if (tag === 10) {
-            if (message.int1 === undefined) {
-              message.int1 = [];
-            }
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.int1!?.push(reader.int32());
+              continue;
             }
 
-            continue;
-          }
+            if (tag === 10) {
+              if (message.int1 === undefined) {
+                message.int1 = [];
+              }
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.int1!.push(reader.int32());
+              }
 
-          break;
-        }
-        case 2: {
-          if (tag !== 19) {
+              continue;
+            }
+
             break;
           }
+          case 2: {
+            if (tag !== 19) {
+              break;
+            }
 
-          if (message.group === undefined) {
-            message.group = [];
+            if (message.group === undefined) {
+              message.group = [];
+            }
+            const el = GroupsRepeatedTest_Group.decode(reader);
+            if (el !== undefined) {
+              message.group!.push(el);
+            }
+            continue;
           }
-          const el = GroupsRepeatedTest_Group.decode(reader);
-          if (el !== undefined) {
-            message.group!?.push(el);
+          case 3: {
+            if (tag === 24) {
+              if (message.int3 === undefined) {
+                message.int3 = [];
+              }
+              message.int3!.push(reader.int32());
+
+              continue;
+            }
+
+            if (tag === 26) {
+              if (message.int3 === undefined) {
+                message.int3 = [];
+              }
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.int3!.push(reader.int32());
+              }
+
+              continue;
+            }
+
+            break;
           }
-          continue;
         }
-        case 3: {
-          if (tag === 24) {
-            if (message.int3 === undefined) {
-              message.int3 = [];
-            }
-            message.int3!?.push(reader.int32());
-
-            continue;
-          }
-
-          if (tag === 26) {
-            if (message.int3 === undefined) {
-              message.int3 = [];
-            }
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.int3!?.push(reader.int32());
-            }
-
-            continue;
-          }
-
+        if ((tag & 7) === 4 || tag === 0) {
           break;
         }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      const buf = reader.skip(tag & 7);
+        const buf = reader.skip(tag & 7);
 
-      if (message._unknownFields === undefined) {
-        message._unknownFields = {};
-      }
+        if (message._unknownFields === undefined) {
+          message._unknownFields = {};
+        }
 
-      const list = message._unknownFields[tag];
+        const list = message._unknownFields[tag];
 
-      if (list === undefined) {
-        message._unknownFields[tag] = [buf];
-      } else {
-        list.push(buf);
+        if (list === undefined) {
+          message._unknownFields[tag] = [buf];
+        } else {
+          list.push(buf);
+        }
       }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   fromJSON(object: any): GroupsRepeatedTest {
@@ -423,41 +425,28 @@ export const GroupsRepeatedTest: MessageFns<GroupsRepeatedTest> = {
     };
   },
 
-  toJSON(message: GroupsRepeatedTest, isProto?: boolean): unknown {
+  toJSON(message: GroupsRepeatedTest): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.int1?.length) {
-      obj.int1 = message.int1?.map((e) => Math.round(e));
-    }
-    if (message.int1) {
-      obj2.int1 = message.int1?.map((e) => Math.round(e));
+      obj.int1 = message.int1.map((e) => Math.round(e));
     }
     if (message.group?.length) {
-      obj.group = message.group?.map((e) => GroupsRepeatedTest_Group.toJSON(e));
-    }
-    if (message.group) {
-      obj2.group = message.group?.map((e) => GroupsRepeatedTest_Group.toJSON(e, true));
+      obj.group = message.group.map((e) => GroupsRepeatedTest_Group.toJSON(e));
     }
     if (message.int3?.length) {
-      obj.int3 = message.int3?.map((e) => Math.round(e));
+      obj.int3 = message.int3.map((e) => Math.round(e));
     }
-    if (message.int3) {
-      obj2.int3 = message.int3?.map((e) => Math.round(e));
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GroupsRepeatedTest>, I>>(base?: I): GroupsRepeatedTest {
     return GroupsRepeatedTest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<GroupsRepeatedTest>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): GroupsRepeatedTest {
+  fromPartial<I extends Exact<DeepPartial<GroupsRepeatedTest>, I>>(object: I): GroupsRepeatedTest {
     const message = createBaseGroupsRepeatedTest();
-    message.int1 = object.int1?.map((e) => e) as any;
-    message.group = object.group?.map((e) => GroupsRepeatedTest_Group.fromPartial(e, options)) as any;
-    message.int3 = object.int3?.map((e) => e) as any;
+    message.int1 = object.int1?.map((e) => e) || undefined;
+    message.group = object.group?.map((e) => GroupsRepeatedTest_Group.fromPartial(e)) || undefined;
+    message.int3 = object.int3?.map((e) => e) || undefined;
     return message;
   },
 };
@@ -479,7 +468,7 @@ export const GroupsRepeatedTest_Group: MessageFns<GroupsRepeatedTest_Group> = {
       }
     }
     if (message._unknownFields !== undefined) {
-      for (const [key, values] of Object.entries(message._unknownFields)) {
+      for (const [key, values] of globalThis.Object.entries(message._unknownFields)) {
         const tag = parseInt(key, 10);
         for (const value of values) {
           writer.uint32(tag).raw(value);
@@ -491,58 +480,67 @@ export const GroupsRepeatedTest_Group: MessageFns<GroupsRepeatedTest_Group> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): GroupsRepeatedTest_Group {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGroupsRepeatedTest_Group();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          if (message.key === undefined) {
-            message.key = [];
-          }
-          const el = reader.string();
-          if (el !== undefined) {
-            message.key!?.push(el);
-          }
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          if (message.value === undefined) {
-            message.value = [];
-          }
-          const el = reader.string();
-          if (el !== undefined) {
-            message.value!?.push(el);
-          }
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      const buf = reader.skip(tag & 7);
-
-      if (message._unknownFields === undefined) {
-        message._unknownFields = {};
-      }
-
-      const list = message._unknownFields[tag];
-
-      if (list === undefined) {
-        message._unknownFields[tag] = [buf];
-      } else {
-        list.push(buf);
-      }
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGroupsRepeatedTest_Group();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            if (message.key === undefined) {
+              message.key = [];
+            }
+            const el = reader.string();
+            if (el !== undefined) {
+              message.key!.push(el);
+            }
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            if (message.value === undefined) {
+              message.value = [];
+            }
+            const el = reader.string();
+            if (el !== undefined) {
+              message.value!.push(el);
+            }
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        const buf = reader.skip(tag & 7);
+
+        if (message._unknownFields === undefined) {
+          message._unknownFields = {};
+        }
+
+        const list = message._unknownFields[tag];
+
+        if (list === undefined) {
+          message._unknownFields[tag] = [buf];
+        } else {
+          list.push(buf);
+        }
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): GroupsRepeatedTest_Group {
@@ -552,34 +550,24 @@ export const GroupsRepeatedTest_Group: MessageFns<GroupsRepeatedTest_Group> = {
     };
   },
 
-  toJSON(message: GroupsRepeatedTest_Group, isProto?: boolean): unknown {
+  toJSON(message: GroupsRepeatedTest_Group): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key?.length) {
       obj.key = message.key;
-    }
-    if (message.key) {
-      obj2.key = message.key;
     }
     if (message.value?.length) {
       obj.value = message.value;
     }
-    if (message.value) {
-      obj2.value = message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GroupsRepeatedTest_Group>, I>>(base?: I): GroupsRepeatedTest_Group {
     return GroupsRepeatedTest_Group.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<GroupsRepeatedTest_Group>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): GroupsRepeatedTest_Group {
+  fromPartial<I extends Exact<DeepPartial<GroupsRepeatedTest_Group>, I>>(object: I): GroupsRepeatedTest_Group {
     const message = createBaseGroupsRepeatedTest_Group();
-    message.key = object.key?.map((e) => e) as any;
-    message.value = object.value?.map((e) => e) as any;
+    message.key = object.key?.map((e) => e) || undefined;
+    message.value = object.value?.map((e) => e) || undefined;
     return message;
   },
 };
@@ -591,11 +579,9 @@ function createBaseGroupsNestedTest(): GroupsNestedTest {
 export const GroupsNestedTest: MessageFns<GroupsNestedTest> = {
   encode(message: GroupsNestedTest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.int1 !== undefined && message.int1.length !== 0) {
-      writer.uint32(10).fork();
       for (const v of message.int1) {
-        writer.int32(v);
+        writer.uint32(8).int32(v!);
       }
-      writer.join();
     }
     if (message.group !== undefined && message.group.length !== 0) {
       for (const v of message.group) {
@@ -603,14 +589,12 @@ export const GroupsNestedTest: MessageFns<GroupsNestedTest> = {
       }
     }
     if (message.int3 !== undefined && message.int3.length !== 0) {
-      writer.uint32(26).fork();
       for (const v of message.int3) {
-        writer.int32(v);
+        writer.uint32(24).int32(v!);
       }
-      writer.join();
     }
     if (message._unknownFields !== undefined) {
-      for (const [key, values] of Object.entries(message._unknownFields)) {
+      for (const [key, values] of globalThis.Object.entries(message._unknownFields)) {
         const tag = parseInt(key, 10);
         for (const value of values) {
           writer.uint32(tag).raw(value);
@@ -622,92 +606,101 @@ export const GroupsNestedTest: MessageFns<GroupsNestedTest> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): GroupsNestedTest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGroupsNestedTest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag === 8) {
-            if (message.int1 === undefined) {
-              message.int1 = [];
-            }
-            message.int1!?.push(reader.int32());
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGroupsNestedTest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag === 8) {
+              if (message.int1 === undefined) {
+                message.int1 = [];
+              }
+              message.int1!.push(reader.int32());
 
-            continue;
-          }
-
-          if (tag === 10) {
-            if (message.int1 === undefined) {
-              message.int1 = [];
-            }
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.int1!?.push(reader.int32());
+              continue;
             }
 
-            continue;
-          }
+            if (tag === 10) {
+              if (message.int1 === undefined) {
+                message.int1 = [];
+              }
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.int1!.push(reader.int32());
+              }
 
-          break;
-        }
-        case 2: {
-          if (tag !== 19) {
+              continue;
+            }
+
             break;
           }
+          case 2: {
+            if (tag !== 19) {
+              break;
+            }
 
-          if (message.group === undefined) {
-            message.group = [];
+            if (message.group === undefined) {
+              message.group = [];
+            }
+            const el = GroupsNestedTest_Group.decode(reader);
+            if (el !== undefined) {
+              message.group!.push(el);
+            }
+            continue;
           }
-          const el = GroupsNestedTest_Group.decode(reader);
-          if (el !== undefined) {
-            message.group!?.push(el);
+          case 3: {
+            if (tag === 24) {
+              if (message.int3 === undefined) {
+                message.int3 = [];
+              }
+              message.int3!.push(reader.int32());
+
+              continue;
+            }
+
+            if (tag === 26) {
+              if (message.int3 === undefined) {
+                message.int3 = [];
+              }
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.int3!.push(reader.int32());
+              }
+
+              continue;
+            }
+
+            break;
           }
-          continue;
         }
-        case 3: {
-          if (tag === 24) {
-            if (message.int3 === undefined) {
-              message.int3 = [];
-            }
-            message.int3!?.push(reader.int32());
-
-            continue;
-          }
-
-          if (tag === 26) {
-            if (message.int3 === undefined) {
-              message.int3 = [];
-            }
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.int3!?.push(reader.int32());
-            }
-
-            continue;
-          }
-
+        if ((tag & 7) === 4 || tag === 0) {
           break;
         }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      const buf = reader.skip(tag & 7);
+        const buf = reader.skip(tag & 7);
 
-      if (message._unknownFields === undefined) {
-        message._unknownFields = {};
-      }
+        if (message._unknownFields === undefined) {
+          message._unknownFields = {};
+        }
 
-      const list = message._unknownFields[tag];
+        const list = message._unknownFields[tag];
 
-      if (list === undefined) {
-        message._unknownFields[tag] = [buf];
-      } else {
-        list.push(buf);
+        if (list === undefined) {
+          message._unknownFields[tag] = [buf];
+        } else {
+          list.push(buf);
+        }
       }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   fromJSON(object: any): GroupsNestedTest {
@@ -720,41 +713,28 @@ export const GroupsNestedTest: MessageFns<GroupsNestedTest> = {
     };
   },
 
-  toJSON(message: GroupsNestedTest, isProto?: boolean): unknown {
+  toJSON(message: GroupsNestedTest): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.int1?.length) {
-      obj.int1 = message.int1?.map((e) => Math.round(e));
-    }
-    if (message.int1) {
-      obj2.int1 = message.int1?.map((e) => Math.round(e));
+      obj.int1 = message.int1.map((e) => Math.round(e));
     }
     if (message.group?.length) {
-      obj.group = message.group?.map((e) => GroupsNestedTest_Group.toJSON(e));
-    }
-    if (message.group) {
-      obj2.group = message.group?.map((e) => GroupsNestedTest_Group.toJSON(e, true));
+      obj.group = message.group.map((e) => GroupsNestedTest_Group.toJSON(e));
     }
     if (message.int3?.length) {
-      obj.int3 = message.int3?.map((e) => Math.round(e));
+      obj.int3 = message.int3.map((e) => Math.round(e));
     }
-    if (message.int3) {
-      obj2.int3 = message.int3?.map((e) => Math.round(e));
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GroupsNestedTest>, I>>(base?: I): GroupsNestedTest {
     return GroupsNestedTest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<GroupsNestedTest>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): GroupsNestedTest {
+  fromPartial<I extends Exact<DeepPartial<GroupsNestedTest>, I>>(object: I): GroupsNestedTest {
     const message = createBaseGroupsNestedTest();
-    message.int1 = object.int1?.map((e) => e) as any;
-    message.group = object.group?.map((e) => GroupsNestedTest_Group.fromPartial(e, options)) as any;
-    message.int3 = object.int3?.map((e) => e) as any;
+    message.int1 = object.int1?.map((e) => e) || undefined;
+    message.group = object.group?.map((e) => GroupsNestedTest_Group.fromPartial(e)) || undefined;
+    message.int3 = object.int3?.map((e) => e) || undefined;
     return message;
   },
 };
@@ -771,7 +751,7 @@ export const GroupsNestedTest_Group: MessageFns<GroupsNestedTest_Group> = {
       }
     }
     if (message._unknownFields !== undefined) {
-      for (const [key, values] of Object.entries(message._unknownFields)) {
+      for (const [key, values] of globalThis.Object.entries(message._unknownFields)) {
         const tag = parseInt(key, 10);
         for (const value of values) {
           writer.uint32(tag).raw(value);
@@ -783,44 +763,53 @@ export const GroupsNestedTest_Group: MessageFns<GroupsNestedTest_Group> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): GroupsNestedTest_Group {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGroupsNestedTest_Group();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 11) {
-            break;
-          }
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGroupsNestedTest_Group();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 11) {
+              break;
+            }
 
-          if (message.nested === undefined) {
-            message.nested = [];
+            if (message.nested === undefined) {
+              message.nested = [];
+            }
+            const el = GroupsNestedTest_Group_Nested.decode(reader);
+            if (el !== undefined) {
+              message.nested!.push(el);
+            }
+            continue;
           }
-          const el = GroupsNestedTest_Group_Nested.decode(reader);
-          if (el !== undefined) {
-            message.nested!?.push(el);
-          }
-          continue;
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        const buf = reader.skip(tag & 7);
+
+        if (message._unknownFields === undefined) {
+          message._unknownFields = {};
+        }
+
+        const list = message._unknownFields[tag];
+
+        if (list === undefined) {
+          message._unknownFields[tag] = [buf];
+        } else {
+          list.push(buf);
         }
       }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      const buf = reader.skip(tag & 7);
-
-      if (message._unknownFields === undefined) {
-        message._unknownFields = {};
-      }
-
-      const list = message._unknownFields[tag];
-
-      if (list === undefined) {
-        message._unknownFields[tag] = [buf];
-      } else {
-        list.push(buf);
-      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   fromJSON(object: any): GroupsNestedTest_Group {
@@ -831,27 +820,20 @@ export const GroupsNestedTest_Group: MessageFns<GroupsNestedTest_Group> = {
     };
   },
 
-  toJSON(message: GroupsNestedTest_Group, isProto?: boolean): unknown {
+  toJSON(message: GroupsNestedTest_Group): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.nested?.length) {
-      obj.nested = message.nested?.map((e) => GroupsNestedTest_Group_Nested.toJSON(e));
+      obj.nested = message.nested.map((e) => GroupsNestedTest_Group_Nested.toJSON(e));
     }
-    if (message.nested) {
-      obj2.nested = message.nested?.map((e) => GroupsNestedTest_Group_Nested.toJSON(e, true));
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GroupsNestedTest_Group>, I>>(base?: I): GroupsNestedTest_Group {
     return GroupsNestedTest_Group.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<GroupsNestedTest_Group>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): GroupsNestedTest_Group {
+  fromPartial<I extends Exact<DeepPartial<GroupsNestedTest_Group>, I>>(object: I): GroupsNestedTest_Group {
     const message = createBaseGroupsNestedTest_Group();
-    message.nested = object.nested?.map((e) => GroupsNestedTest_Group_Nested.fromPartial(e, options)) as any;
+    message.nested = object.nested?.map((e) => GroupsNestedTest_Group_Nested.fromPartial(e)) || undefined;
     return message;
   },
 };
@@ -868,7 +850,7 @@ export const GroupsNestedTest_Group_Nested: MessageFns<GroupsNestedTest_Group_Ne
       }
     }
     if (message._unknownFields !== undefined) {
-      for (const [key, values] of Object.entries(message._unknownFields)) {
+      for (const [key, values] of globalThis.Object.entries(message._unknownFields)) {
         const tag = parseInt(key, 10);
         for (const value of values) {
           writer.uint32(tag).raw(value);
@@ -880,44 +862,53 @@ export const GroupsNestedTest_Group_Nested: MessageFns<GroupsNestedTest_Group_Ne
 
   decode(input: BinaryReader | Uint8Array, length?: number): GroupsNestedTest_Group_Nested {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGroupsNestedTest_Group_Nested();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 2: {
-          if (tag !== 19) {
-            break;
-          }
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGroupsNestedTest_Group_Nested();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 2: {
+            if (tag !== 19) {
+              break;
+            }
 
-          if (message.nested2 === undefined) {
-            message.nested2 = [];
+            if (message.nested2 === undefined) {
+              message.nested2 = [];
+            }
+            const el = GroupsNestedTest_Group_Nested_Nested2.decode(reader);
+            if (el !== undefined) {
+              message.nested2!.push(el);
+            }
+            continue;
           }
-          const el = GroupsNestedTest_Group_Nested_Nested2.decode(reader);
-          if (el !== undefined) {
-            message.nested2!?.push(el);
-          }
-          continue;
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        const buf = reader.skip(tag & 7);
+
+        if (message._unknownFields === undefined) {
+          message._unknownFields = {};
+        }
+
+        const list = message._unknownFields[tag];
+
+        if (list === undefined) {
+          message._unknownFields[tag] = [buf];
+        } else {
+          list.push(buf);
         }
       }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      const buf = reader.skip(tag & 7);
-
-      if (message._unknownFields === undefined) {
-        message._unknownFields = {};
-      }
-
-      const list = message._unknownFields[tag];
-
-      if (list === undefined) {
-        message._unknownFields[tag] = [buf];
-      } else {
-        list.push(buf);
-      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   fromJSON(object: any): GroupsNestedTest_Group_Nested {
@@ -928,16 +919,12 @@ export const GroupsNestedTest_Group_Nested: MessageFns<GroupsNestedTest_Group_Ne
     };
   },
 
-  toJSON(message: GroupsNestedTest_Group_Nested, isProto?: boolean): unknown {
+  toJSON(message: GroupsNestedTest_Group_Nested): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.nested2?.length) {
-      obj.nested2 = message.nested2?.map((e) => GroupsNestedTest_Group_Nested_Nested2.toJSON(e));
+      obj.nested2 = message.nested2.map((e) => GroupsNestedTest_Group_Nested_Nested2.toJSON(e));
     }
-    if (message.nested2) {
-      obj2.nested2 = message.nested2?.map((e) => GroupsNestedTest_Group_Nested_Nested2.toJSON(e, true));
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GroupsNestedTest_Group_Nested>, I>>(base?: I): GroupsNestedTest_Group_Nested {
@@ -945,10 +932,9 @@ export const GroupsNestedTest_Group_Nested: MessageFns<GroupsNestedTest_Group_Ne
   },
   fromPartial<I extends Exact<DeepPartial<GroupsNestedTest_Group_Nested>, I>>(
     object: I,
-    options?: { defaultZeroFields?: string[] },
   ): GroupsNestedTest_Group_Nested {
     const message = createBaseGroupsNestedTest_Group_Nested();
-    message.nested2 = object.nested2?.map((e) => GroupsNestedTest_Group_Nested_Nested2.fromPartial(e, options)) as any;
+    message.nested2 = object.nested2?.map((e) => GroupsNestedTest_Group_Nested_Nested2.fromPartial(e)) || undefined;
     return message;
   },
 };
@@ -959,11 +945,11 @@ function createBaseGroupsNestedTest_Group_Nested_Nested2(): GroupsNestedTest_Gro
 
 export const GroupsNestedTest_Group_Nested_Nested2: MessageFns<GroupsNestedTest_Group_Nested_Nested2> = {
   encode(message: GroupsNestedTest_Group_Nested_Nested2, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.string1 !== undefined && message.string1 !== "") {
+    if (message.string1 !== undefined) {
       writer.uint32(10).string(message.string1);
     }
     if (message._unknownFields !== undefined) {
-      for (const [key, values] of Object.entries(message._unknownFields)) {
+      for (const [key, values] of globalThis.Object.entries(message._unknownFields)) {
         const tag = parseInt(key, 10);
         for (const value of values) {
           writer.uint32(tag).raw(value);
@@ -975,54 +961,59 @@ export const GroupsNestedTest_Group_Nested_Nested2: MessageFns<GroupsNestedTest_
 
   decode(input: BinaryReader | Uint8Array, length?: number): GroupsNestedTest_Group_Nested_Nested2 {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGroupsNestedTest_Group_Nested_Nested2();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGroupsNestedTest_Group_Nested_Nested2();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
 
-          message.string1 = reader.string();
-          continue;
+            message.string1 = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        const buf = reader.skip(tag & 7);
+
+        if (message._unknownFields === undefined) {
+          message._unknownFields = {};
+        }
+
+        const list = message._unknownFields[tag];
+
+        if (list === undefined) {
+          message._unknownFields[tag] = [buf];
+        } else {
+          list.push(buf);
         }
       }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      const buf = reader.skip(tag & 7);
-
-      if (message._unknownFields === undefined) {
-        message._unknownFields = {};
-      }
-
-      const list = message._unknownFields[tag];
-
-      if (list === undefined) {
-        message._unknownFields[tag] = [buf];
-      } else {
-        list.push(buf);
-      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   fromJSON(object: any): GroupsNestedTest_Group_Nested_Nested2 {
     return { string1: isSet(object.string1) ? globalThis.String(object.string1) : undefined };
   },
 
-  toJSON(message: GroupsNestedTest_Group_Nested_Nested2, isProto?: boolean): unknown {
+  toJSON(message: GroupsNestedTest_Group_Nested_Nested2): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.string1 !== undefined && message.string1 !== "") {
       obj.string1 = message.string1;
     }
-    if (Object.hasOwn(message, "string1")) {
-      obj2.string1 = message.string1 !== undefined ? message.string1 : message.string1;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GroupsNestedTest_Group_Nested_Nested2>, I>>(
@@ -1032,7 +1023,6 @@ export const GroupsNestedTest_Group_Nested_Nested2: MessageFns<GroupsNestedTest_
   },
   fromPartial<I extends Exact<DeepPartial<GroupsNestedTest_Group_Nested_Nested2>, I>>(
     object: I,
-    options?: { defaultZeroFields?: string[] },
   ): GroupsNestedTest_Group_Nested_Nested2 {
     const message = createBaseGroupsNestedTest_Group_Nested_Nested2();
     message.string1 = object.string1 ?? undefined;
@@ -1045,12 +1035,15 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
@@ -1060,7 +1053,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

@@ -6,11 +6,13 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 export const protobufPackage = "google.protobuf";
 
+export const protobufFileName = "google/protobuf/struct.proto";
+
 /**
  * `NullValue` is a singleton enumeration to represent the null value for the
  * `Value` type union.
  *
- * The JSON representation for `NullValue` is JSON `null`.
+ *  The JSON representation for `NullValue` is JSON `null`.
  */
 export enum GRPCPNullValueGRPCS {
   /** NULL_VALUE - Null value. */
@@ -20,6 +22,7 @@ export enum GRPCPNullValueGRPCS {
 
 export function gRPCPNullValueGRPCSFromJSON(object: any): GRPCPNullValueGRPCS {
   switch (object) {
+    case null:
     case 0:
     case "NULL_VALUE":
       return GRPCPNullValueGRPCS.NULL_VALUE;
@@ -30,10 +33,10 @@ export function gRPCPNullValueGRPCSFromJSON(object: any): GRPCPNullValueGRPCS {
   }
 }
 
-export function gRPCPNullValueGRPCSToJSON(object: GRPCPNullValueGRPCS): string {
+export function gRPCPNullValueGRPCSToJSON(object: GRPCPNullValueGRPCS): string | null {
   switch (object) {
     case GRPCPNullValueGRPCS.NULL_VALUE:
-      return "NULL_VALUE";
+      return null;
     case GRPCPNullValueGRPCS.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";
@@ -109,7 +112,7 @@ function createBaseGRPCPStructGRPCS(): GRPCPStructGRPCS {
 
 export const GRPCPStructGRPCS: MessageFns<GRPCPStructGRPCS> & StructWrapperFns = {
   encode(message: GRPCPStructGRPCS, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    Object.entries(message.fields).forEach(([key, value]) => {
+    globalThis.Object.entries(message.fields).forEach(([key, value]: [string, any | undefined]) => {
       if (value !== undefined) {
         GRPCPStruct_FieldsEntryGRPCS.encode({ key: key as any, value }, writer.uint32(10).fork()).join();
       }
@@ -119,69 +122,80 @@ export const GRPCPStructGRPCS: MessageFns<GRPCPStructGRPCS> & StructWrapperFns =
 
   decode(input: BinaryReader | Uint8Array, length?: number): GRPCPStructGRPCS {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGRPCPStructGRPCS();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          const entry1 = GRPCPStruct_FieldsEntryGRPCS.decode(reader, reader.uint32());
-          if (entry1.value !== undefined) {
-            message.fields[entry1.key] = entry1.value;
-          }
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGRPCPStructGRPCS();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            const entry1 = GRPCPStruct_FieldsEntryGRPCS.decode(reader, reader.uint32());
+            if (entry1.value !== undefined) {
+              message.fields[entry1.key] = entry1.value;
+            }
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): GRPCPStructGRPCS {
     return {
       fields: isObject(object.fields)
-        ? Object.entries(object.fields).reduce<{ [key: string]: any | undefined }>((acc, [key, value]) => {
-          acc[key] = value as any | undefined;
-          return acc;
-        }, {})
+        ? (globalThis.Object.entries(object.fields) as [string, any][]).reduce(
+          (acc: { [key: string]: any | undefined }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: value as any | undefined,
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
         : {},
     };
   },
 
-  toJSON(message: GRPCPStructGRPCS, isProto?: boolean): unknown {
+  toJSON(message: GRPCPStructGRPCS): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.fields) {
-      const entries = Object.entries(message.fields);
+      const entries = globalThis.Object.entries(message.fields) as [string, any | undefined][];
       if (entries.length > 0) {
         obj.fields = {};
-        obj2.fields = {};
         entries.forEach(([k, v]) => {
           obj.fields[k] = v;
-          obj2.fields[k] = v;
         });
       }
     }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GRPCPStructGRPCS>, I>>(base?: I): GRPCPStructGRPCS {
     return GRPCPStructGRPCS.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<GRPCPStructGRPCS>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): GRPCPStructGRPCS {
+  fromPartial<I extends Exact<DeepPartial<GRPCPStructGRPCS>, I>>(object: I): GRPCPStructGRPCS {
     const message = createBaseGRPCPStructGRPCS();
-    message.fields = Object.entries(object.fields ?? {}).reduce<{ [key: string]: any | undefined }>(
-      (acc, [key, value]) => {
+    message.fields = (globalThis.Object.entries(object.fields ?? {}) as [string, any | undefined][]).reduce(
+      (acc: { [key: string]: any | undefined }, [key, value]: [string, any | undefined]) => {
         if (value !== undefined) {
           acc[key] = value;
         }
@@ -196,7 +210,7 @@ export const GRPCPStructGRPCS: MessageFns<GRPCPStructGRPCS> & StructWrapperFns =
     const struct = createBaseGRPCPStructGRPCS();
 
     if (object !== undefined) {
-      for (const key of Object.keys(object)) {
+      for (const key of globalThis.Object.keys(object)) {
         struct.fields[key] = object[key];
       }
     }
@@ -206,7 +220,7 @@ export const GRPCPStructGRPCS: MessageFns<GRPCPStructGRPCS> & StructWrapperFns =
   unwrap(message: GRPCPStructGRPCS): { [key: string]: any } {
     const object: { [key: string]: any } = {};
     if (message.fields) {
-      for (const key of Object.keys(message.fields)) {
+      for (const key of globalThis.Object.keys(message.fields)) {
         object[key] = message.fields[key];
       }
     }
@@ -231,34 +245,43 @@ export const GRPCPStruct_FieldsEntryGRPCS: MessageFns<GRPCPStruct_FieldsEntryGRP
 
   decode(input: BinaryReader | Uint8Array, length?: number): GRPCPStruct_FieldsEntryGRPCS {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGRPCPStruct_FieldsEntryGRPCS();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.value = GRPCPValueGRPCS.unwrap(GRPCPValueGRPCS.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGRPCPStruct_FieldsEntryGRPCS();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = GRPCPValueGRPCS.unwrap(GRPCPValueGRPCS.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): GRPCPStruct_FieldsEntryGRPCS {
@@ -268,34 +291,24 @@ export const GRPCPStruct_FieldsEntryGRPCS: MessageFns<GRPCPStruct_FieldsEntryGRP
     };
   },
 
-  toJSON(message: GRPCPStruct_FieldsEntryGRPCS, isProto?: boolean): unknown {
+  toJSON(message: GRPCPStruct_FieldsEntryGRPCS): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== "") {
       obj.key = message.key;
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? message.key : message.key;
     }
     if (message.value !== undefined) {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GRPCPStruct_FieldsEntryGRPCS>, I>>(base?: I): GRPCPStruct_FieldsEntryGRPCS {
     return GRPCPStruct_FieldsEntryGRPCS.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<GRPCPStruct_FieldsEntryGRPCS>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): GRPCPStruct_FieldsEntryGRPCS {
+  fromPartial<I extends Exact<DeepPartial<GRPCPStruct_FieldsEntryGRPCS>, I>>(object: I): GRPCPStruct_FieldsEntryGRPCS {
     const message = createBaseGRPCPStruct_FieldsEntryGRPCS();
     message.key = object.key ?? "";
-    message.value = object.value ?? undefined;
+    message.value = object.value === undefined ? undefined : object.value;
     return message;
   },
 };
@@ -336,133 +349,139 @@ export const GRPCPValueGRPCS: MessageFns<GRPCPValueGRPCS> & AnyValueWrapperFns =
 
   decode(input: BinaryReader | Uint8Array, length?: number): GRPCPValueGRPCS {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGRPCPValueGRPCS();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          const _enumValue = reader.int32() as any;
-          if (_enumValue !== 0) {
-            message.nullValue = _enumValue;
-          }
-          continue;
-        }
-        case 2: {
-          if (tag !== 17) {
-            break;
-          }
-
-          message.numberValue = reader.double();
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.stringValue = reader.string();
-          continue;
-        }
-        case 4: {
-          if (tag !== 32) {
-            break;
-          }
-
-          message.boolValue = reader.bool();
-          continue;
-        }
-        case 5: {
-          if (tag !== 42) {
-            break;
-          }
-
-          message.structValue = GRPCPStructGRPCS.unwrap(GRPCPStructGRPCS.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 6: {
-          if (tag !== 50) {
-            break;
-          }
-
-          message.listValue = GRPCPListValueGRPCS.unwrap(GRPCPListValueGRPCS.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGRPCPValueGRPCS();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.nullValue = reader.int32() as any;
+            continue;
+          }
+          case 2: {
+            if (tag !== 17) {
+              break;
+            }
+
+            message.numberValue = reader.double();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.stringValue = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.boolValue = reader.bool();
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.structValue = GRPCPStructGRPCS.unwrap(GRPCPStructGRPCS.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.listValue = GRPCPListValueGRPCS.unwrap(GRPCPListValueGRPCS.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): GRPCPValueGRPCS {
     return {
-      nullValue: isSet(object.nullValue) ? gRPCPNullValueGRPCSFromJSON(object.nullValue) : undefined,
-      numberValue: isSet(object.numberValue) ? globalThis.Number(object.numberValue) : undefined,
-      stringValue: isSet(object.stringValue) ? globalThis.String(object.stringValue) : undefined,
-      boolValue: isSet(object.boolValue) ? globalThis.Boolean(object.boolValue) : undefined,
-      structValue: isObject(object.structValue) ? object.structValue : undefined,
-      listValue: globalThis.Array.isArray(object.listValue) ? [...object.listValue] : undefined,
+      nullValue: object.nullValue !== undefined
+        ? gRPCPNullValueGRPCSFromJSON(object.nullValue)
+        : object.null_value !== undefined
+        ? gRPCPNullValueGRPCSFromJSON(object.null_value)
+        : undefined,
+      numberValue: isSet(object.numberValue)
+        ? globalThis.Number(object.numberValue)
+        : isSet(object.number_value)
+        ? globalThis.Number(object.number_value)
+        : undefined,
+      stringValue: isSet(object.stringValue)
+        ? globalThis.String(object.stringValue)
+        : isSet(object.string_value)
+        ? globalThis.String(object.string_value)
+        : undefined,
+      boolValue: isSet(object.boolValue)
+        ? globalThis.Boolean(object.boolValue)
+        : isSet(object.bool_value)
+        ? globalThis.Boolean(object.bool_value)
+        : undefined,
+      structValue: isObject(object.structValue)
+        ? object.structValue
+        : isObject(object.struct_value)
+        ? object.struct_value
+        : undefined,
+      listValue: globalThis.Array.isArray(object.listValue)
+        ? [...object.listValue]
+        : globalThis.Array.isArray(object.list_value)
+        ? [...object.list_value]
+        : undefined,
     };
   },
 
-  toJSON(message: GRPCPValueGRPCS, isProto?: boolean): unknown {
+  toJSON(message: GRPCPValueGRPCS): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.nullValue !== undefined) {
       obj.nullValue = gRPCPNullValueGRPCSToJSON(message.nullValue);
     }
-    if (Object.hasOwn(message, "nullValue")) {
-      obj2.null_value = message.nullValue !== undefined
-        ? gRPCPNullValueGRPCSToJSON(message.nullValue)
-        : message.nullValue;
-    }
     if (message.numberValue !== undefined) {
-      obj.numberValue = message.numberValue;
-    }
-    if (Object.hasOwn(message, "numberValue")) {
-      obj2.number_value = message.numberValue !== undefined ? message.numberValue : message.numberValue;
+      obj.numberValue = floatToJson(message.numberValue);
     }
     if (message.stringValue !== undefined) {
       obj.stringValue = message.stringValue;
     }
-    if (Object.hasOwn(message, "stringValue")) {
-      obj2.string_value = message.stringValue !== undefined ? message.stringValue : message.stringValue;
-    }
     if (message.boolValue !== undefined) {
       obj.boolValue = message.boolValue;
-    }
-    if (Object.hasOwn(message, "boolValue")) {
-      obj2.bool_value = message.boolValue !== undefined ? message.boolValue : message.boolValue;
     }
     if (message.structValue !== undefined) {
       obj.structValue = message.structValue;
     }
-    if (Object.hasOwn(message, "structValue")) {
-      obj2.struct_value = message.structValue !== undefined ? message.structValue : message.structValue;
-    }
     if (message.listValue !== undefined) {
       obj.listValue = message.listValue;
     }
-    if (Object.hasOwn(message, "listValue")) {
-      obj2.list_value = message.listValue !== undefined ? message.listValue : message.listValue;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GRPCPValueGRPCS>, I>>(base?: I): GRPCPValueGRPCS {
     return GRPCPValueGRPCS.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<GRPCPValueGRPCS>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): GRPCPValueGRPCS {
+  fromPartial<I extends Exact<DeepPartial<GRPCPValueGRPCS>, I>>(object: I): GRPCPValueGRPCS {
     const message = createBaseGRPCPValueGRPCS();
     message.nullValue = object.nullValue ?? undefined;
     message.numberValue = object.numberValue ?? undefined;
@@ -517,63 +536,63 @@ function createBaseGRPCPListValueGRPCS(): GRPCPListValueGRPCS {
 
 export const GRPCPListValueGRPCS: MessageFns<GRPCPListValueGRPCS> & ListValueWrapperFns = {
   encode(message: GRPCPListValueGRPCS, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.values !== undefined && message.values.length !== 0) {
-      for (const v of message.values) {
-        GRPCPValueGRPCS.encode(GRPCPValueGRPCS.wrap(v!), writer.uint32(10).fork()).join();
-      }
+    for (const v of message.values) {
+      GRPCPValueGRPCS.encode(GRPCPValueGRPCS.wrap(v!), writer.uint32(10).fork()).join();
     }
     return writer;
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): GRPCPListValueGRPCS {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGRPCPListValueGRPCS();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.values?.push(GRPCPValueGRPCS.unwrap(GRPCPValueGRPCS.decode(reader, reader.uint32())));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGRPCPListValueGRPCS();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.values.push(GRPCPValueGRPCS.unwrap(GRPCPValueGRPCS.decode(reader, reader.uint32())));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): GRPCPListValueGRPCS {
     return { values: globalThis.Array.isArray(object?.values) ? [...object.values] : [] };
   },
 
-  toJSON(message: GRPCPListValueGRPCS, isProto?: boolean): unknown {
+  toJSON(message: GRPCPListValueGRPCS): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.values?.length) {
       obj.values = message.values;
     }
-    if (message.values) {
-      obj2.values = message.values;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<GRPCPListValueGRPCS>, I>>(base?: I): GRPCPListValueGRPCS {
     return GRPCPListValueGRPCS.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<GRPCPListValueGRPCS>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): GRPCPListValueGRPCS {
+  fromPartial<I extends Exact<DeepPartial<GRPCPListValueGRPCS>, I>>(object: I): GRPCPListValueGRPCS {
     const message = createBaseGRPCPListValueGRPCS();
-    message.values = object.values?.map((e) => e) as any;
+    message.values = object.values?.map((e) => e) || [];
     return message;
   },
 
@@ -592,17 +611,24 @@ export const GRPCPListValueGRPCS: MessageFns<GRPCPListValueGRPCS> & ListValueWra
   },
 };
 
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
@@ -616,9 +642,9 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }
 
 export interface StructWrapperFns {

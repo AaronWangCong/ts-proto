@@ -6,6 +6,8 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 export const protobufPackage = "oneof";
 
+export const protobufFileName = "oneof.proto";
+
 export interface PleaseChoose {
   name: string;
   /**
@@ -135,216 +137,205 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PleaseChoose {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePleaseChoose();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 17) {
-            break;
-          }
-
-          message.aNumber = reader.double();
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.aString = reader.string();
-          continue;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message.aMessage = PleaseChoose_Submessage.decode(reader, reader.uint32());
-          continue;
-        }
-        case 6: {
-          if (tag !== 48) {
-            break;
-          }
-
-          message.aBool = reader.bool();
-          continue;
-        }
-        case 10: {
-          if (tag !== 82) {
-            break;
-          }
-
-          message.bunchaBytes = reader.bytes();
-          continue;
-        }
-        case 11: {
-          if (tag !== 88) {
-            break;
-          }
-
-          const _enumValue = reader.int32() as any;
-          if (_enumValue !== 0) {
-            message.anEnum = _enumValue;
-          }
-          continue;
-        }
-        case 5: {
-          if (tag !== 40) {
-            break;
-          }
-
-          message.age = reader.uint32();
-          continue;
-        }
-        case 7: {
-          if (tag !== 58) {
-            break;
-          }
-
-          message.either = reader.string();
-          continue;
-        }
-        case 8: {
-          if (tag !== 66) {
-            break;
-          }
-
-          message.or = reader.string();
-          continue;
-        }
-        case 9: {
-          if (tag !== 74) {
-            break;
-          }
-
-          message.thirdOption = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePleaseChoose();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 17) {
+              break;
+            }
+
+            message.aNumber = reader.double();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.aString = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.aMessage = PleaseChoose_Submessage.decode(reader, reader.uint32());
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.aBool = reader.bool();
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.bunchaBytes = reader.bytes();
+            continue;
+          }
+          case 11: {
+            if (tag !== 88) {
+              break;
+            }
+
+            message.anEnum = reader.int32() as any;
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.age = reader.uint32();
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.either = reader.string();
+            continue;
+          }
+          case 8: {
+            if (tag !== 66) {
+              break;
+            }
+
+            message.or = reader.string();
+            continue;
+          }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.thirdOption = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PleaseChoose {
     return {
       name: isSet(object.name) ? globalThis.String(object.name) : "",
-      aNumber: isSet(object.aNumber) ? globalThis.Number(object.aNumber) : undefined,
-      aString: isSet(object.aString) ? globalThis.String(object.aString) : undefined,
-      aMessage: isSet(object.aMessage) ? PleaseChoose_Submessage.fromJSON(object.aMessage) : undefined,
-      aBool: isSet(object.aBool) ? globalThis.Boolean(object.aBool) : undefined,
-      bunchaBytes: isSet(object.bunchaBytes) ? bytesFromBase64(object.bunchaBytes) : undefined,
+      aNumber: isSet(object.aNumber)
+        ? globalThis.Number(object.aNumber)
+        : isSet(object.a_number)
+        ? globalThis.Number(object.a_number)
+        : undefined,
+      aString: isSet(object.aString)
+        ? globalThis.String(object.aString)
+        : isSet(object.a_string)
+        ? globalThis.String(object.a_string)
+        : undefined,
+      aMessage: isSet(object.aMessage)
+        ? PleaseChoose_Submessage.fromJSON(object.aMessage)
+        : isSet(object.a_message)
+        ? PleaseChoose_Submessage.fromJSON(object.a_message)
+        : undefined,
+      aBool: isSet(object.aBool)
+        ? globalThis.Boolean(object.aBool)
+        : isSet(object.a_bool)
+        ? globalThis.Boolean(object.a_bool)
+        : undefined,
+      bunchaBytes: isSet(object.bunchaBytes)
+        ? bytesFromBase64(object.bunchaBytes)
+        : isSet(object.buncha_bytes)
+        ? bytesFromBase64(object.buncha_bytes)
+        : undefined,
       anEnum: isSet(object.anEnum) ? pleaseChoose_StateEnumFromJSON(object.anEnum) : undefined,
       age: isSet(object.age) ? globalThis.Number(object.age) : 0,
       either: isSet(object.either) ? globalThis.String(object.either) : undefined,
       or: isSet(object.or) ? globalThis.String(object.or) : undefined,
-      thirdOption: isSet(object.thirdOption) ? globalThis.String(object.thirdOption) : undefined,
+      thirdOption: isSet(object.thirdOption)
+        ? globalThis.String(object.thirdOption)
+        : isSet(object.third_option)
+        ? globalThis.String(object.third_option)
+        : undefined,
     };
   },
 
-  toJSON(message: PleaseChoose, isProto?: boolean): unknown {
+  toJSON(message: PleaseChoose): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.name !== "") {
       obj.name = message.name;
     }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
-    }
     if (message.aNumber !== undefined) {
-      obj.aNumber = message.aNumber;
-    }
-    if (Object.hasOwn(message, "aNumber")) {
-      obj2.a_number = message.aNumber !== undefined ? message.aNumber : message.aNumber;
+      obj.aNumber = floatToJson(message.aNumber);
     }
     if (message.aString !== undefined) {
       obj.aString = message.aString;
     }
-    if (Object.hasOwn(message, "aString")) {
-      obj2.a_string = message.aString !== undefined ? message.aString : message.aString;
-    }
     if (message.aMessage !== undefined) {
       obj.aMessage = PleaseChoose_Submessage.toJSON(message.aMessage);
-    }
-    if (Object.hasOwn(message, "aMessage")) {
-      obj2.a_message = message.aMessage !== undefined
-        ? PleaseChoose_Submessage.toJSON(message.aMessage, true)
-        : message.aMessage;
     }
     if (message.aBool !== undefined) {
       obj.aBool = message.aBool;
     }
-    if (Object.hasOwn(message, "aBool")) {
-      obj2.a_bool = message.aBool !== undefined ? message.aBool : message.aBool;
-    }
     if (message.bunchaBytes !== undefined) {
       obj.bunchaBytes = base64FromBytes(message.bunchaBytes);
-    }
-    if (Object.hasOwn(message, "bunchaBytes")) {
-      obj2.buncha_bytes = message.bunchaBytes !== undefined
-        ? base64FromBytes(message.bunchaBytes)
-        : message.bunchaBytes;
     }
     if (message.anEnum !== undefined) {
       obj.anEnum = pleaseChoose_StateEnumToJSON(message.anEnum);
     }
-    if (Object.hasOwn(message, "anEnum")) {
-      obj2.anEnum = message.anEnum !== undefined ? pleaseChoose_StateEnumToJSON(message.anEnum) : message.anEnum;
-    }
     if (message.age !== 0) {
       obj.age = Math.round(message.age);
-    }
-    if (Object.hasOwn(message, "age")) {
-      obj2.age = message.age !== undefined ? Math.round(message.age) : message.age;
     }
     if (message.either !== undefined) {
       obj.either = message.either;
     }
-    if (Object.hasOwn(message, "either")) {
-      obj2.either = message.either !== undefined ? message.either : message.either;
-    }
     if (message.or !== undefined) {
       obj.or = message.or;
-    }
-    if (Object.hasOwn(message, "or")) {
-      obj2.or = message.or !== undefined ? message.or : message.or;
     }
     if (message.thirdOption !== undefined) {
       obj.thirdOption = message.thirdOption;
     }
-    if (Object.hasOwn(message, "thirdOption")) {
-      obj2.third_option = message.thirdOption !== undefined ? message.thirdOption : message.thirdOption;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PleaseChoose>, I>>(base?: I): PleaseChoose {
     return PleaseChoose.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PleaseChoose>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PleaseChoose {
+  fromPartial<I extends Exact<DeepPartial<PleaseChoose>, I>>(object: I): PleaseChoose {
     const message = createBasePleaseChoose();
     message.name = object.name ?? "";
     message.aNumber = object.aNumber ?? undefined;
     message.aString = object.aString ?? undefined;
     message.aMessage = (object.aMessage !== undefined && object.aMessage !== null)
-      ? PleaseChoose_Submessage.fromPartial(object.aMessage, options)
+      ? PleaseChoose_Submessage.fromPartial(object.aMessage)
       : undefined;
     message.aBool = object.aBool ?? undefined;
     message.bunchaBytes = object.bunchaBytes ?? undefined;
@@ -371,51 +362,53 @@ export const PleaseChoose_Submessage: MessageFns<PleaseChoose_Submessage> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PleaseChoose_Submessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePleaseChoose_Submessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePleaseChoose_Submessage();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PleaseChoose_Submessage {
     return { name: isSet(object.name) ? globalThis.String(object.name) : "" };
   },
 
-  toJSON(message: PleaseChoose_Submessage, isProto?: boolean): unknown {
+  toJSON(message: PleaseChoose_Submessage): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.name !== "") {
       obj.name = message.name;
     }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PleaseChoose_Submessage>, I>>(base?: I): PleaseChoose_Submessage {
     return PleaseChoose_Submessage.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PleaseChoose_Submessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PleaseChoose_Submessage {
+  fromPartial<I extends Exact<DeepPartial<PleaseChoose_Submessage>, I>>(object: I): PleaseChoose_Submessage {
     const message = createBasePleaseChoose_Submessage();
     message.name = object.name ?? "";
     return message;
@@ -424,7 +417,7 @@ export const PleaseChoose_Submessage: MessageFns<PleaseChoose_Submessage> = {
 
 function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
-    return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));
+    return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
   } else {
     const bin = globalThis.atob(b64);
     const arr = new Uint8Array(bin.length);
@@ -437,7 +430,7 @@ function bytesFromBase64(b64: string): Uint8Array {
 
 function base64FromBytes(arr: Uint8Array): string {
   if ((globalThis as any).Buffer) {
-    return globalThis.Buffer.from(arr).toString("base64");
+    return (globalThis as any).Buffer.from(arr).toString("base64");
   } else {
     const bin: string[] = [];
     arr.forEach((byte) => {
@@ -447,17 +440,24 @@ function base64FromBytes(arr: Uint8Array): string {
   }
 }
 
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
@@ -467,7 +467,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

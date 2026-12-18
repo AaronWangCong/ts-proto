@@ -6,13 +6,12 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 export const protobufPackage = "google.protobuf";
 
+export const protobufFileName = "google/protobuf/wrappers.proto";
+
 /**
  * Wrapper message for `double`.
  *
  * The JSON representation for `DoubleValue` is JSON number.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface PrefixDoubleValueSuffix {
   /** The double value. */
@@ -23,9 +22,6 @@ export interface PrefixDoubleValueSuffix {
  * Wrapper message for `float`.
  *
  * The JSON representation for `FloatValue` is JSON number.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface PrefixFloatValueSuffix {
   /** The float value. */
@@ -36,9 +32,6 @@ export interface PrefixFloatValueSuffix {
  * Wrapper message for `int64`.
  *
  * The JSON representation for `Int64Value` is JSON string.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface PrefixInt64ValueSuffix {
   /** The int64 value. */
@@ -49,9 +42,6 @@ export interface PrefixInt64ValueSuffix {
  * Wrapper message for `uint64`.
  *
  * The JSON representation for `UInt64Value` is JSON string.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface PrefixUInt64ValueSuffix {
   /** The uint64 value. */
@@ -62,22 +52,16 @@ export interface PrefixUInt64ValueSuffix {
  * Wrapper message for `int32`.
  *
  * The JSON representation for `Int32Value` is JSON number.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface PrefixInt32ValueSuffix {
   /** The int32 value. */
-  value?: number | undefined;
+  value: number;
 }
 
 /**
  * Wrapper message for `uint32`.
  *
  * The JSON representation for `UInt32Value` is JSON number.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface PrefixUInt32ValueSuffix {
   /** The uint32 value. */
@@ -88,9 +72,6 @@ export interface PrefixUInt32ValueSuffix {
  * Wrapper message for `bool`.
  *
  * The JSON representation for `BoolValue` is JSON `true` and `false`.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface PrefixBoolValueSuffix {
   /** The bool value. */
@@ -101,9 +82,6 @@ export interface PrefixBoolValueSuffix {
  * Wrapper message for `string`.
  *
  * The JSON representation for `StringValue` is JSON string.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface PrefixStringValueSuffix {
   /** The string value. */
@@ -114,9 +92,6 @@ export interface PrefixStringValueSuffix {
  * Wrapper message for `bytes`.
  *
  * The JSON representation for `BytesValue` is JSON string.
- *
- * Not recommended for use in new APIs, but still useful for legacy APIs and
- * has no plan to be removed.
  */
 export interface PrefixBytesValueSuffix {
   /** The bytes value. */
@@ -137,51 +112,53 @@ export const PrefixDoubleValueSuffix: MessageFns<PrefixDoubleValueSuffix> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixDoubleValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePrefixDoubleValueSuffix();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 9) {
-            break;
-          }
-
-          message.value = reader.double();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePrefixDoubleValueSuffix();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 9) {
+              break;
+            }
+
+            message.value = reader.double();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PrefixDoubleValueSuffix {
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
-  toJSON(message: PrefixDoubleValueSuffix, isProto?: boolean): unknown {
+  toJSON(message: PrefixDoubleValueSuffix): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== 0) {
-      obj.value = message.value;
+      obj.value = floatToJson(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PrefixDoubleValueSuffix>, I>>(base?: I): PrefixDoubleValueSuffix {
     return PrefixDoubleValueSuffix.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PrefixDoubleValueSuffix>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PrefixDoubleValueSuffix {
+  fromPartial<I extends Exact<DeepPartial<PrefixDoubleValueSuffix>, I>>(object: I): PrefixDoubleValueSuffix {
     const message = createBasePrefixDoubleValueSuffix();
     message.value = object.value ?? 0;
     return message;
@@ -202,51 +179,53 @@ export const PrefixFloatValueSuffix: MessageFns<PrefixFloatValueSuffix> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixFloatValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePrefixFloatValueSuffix();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 13) {
-            break;
-          }
-
-          message.value = reader.float();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePrefixFloatValueSuffix();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 13) {
+              break;
+            }
+
+            message.value = reader.float();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PrefixFloatValueSuffix {
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
-  toJSON(message: PrefixFloatValueSuffix, isProto?: boolean): unknown {
+  toJSON(message: PrefixFloatValueSuffix): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== 0) {
-      obj.value = message.value;
+      obj.value = floatToJson(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PrefixFloatValueSuffix>, I>>(base?: I): PrefixFloatValueSuffix {
     return PrefixFloatValueSuffix.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PrefixFloatValueSuffix>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PrefixFloatValueSuffix {
+  fromPartial<I extends Exact<DeepPartial<PrefixFloatValueSuffix>, I>>(object: I): PrefixFloatValueSuffix {
     const message = createBasePrefixFloatValueSuffix();
     message.value = object.value ?? 0;
     return message;
@@ -267,53 +246,55 @@ export const PrefixInt64ValueSuffix: MessageFns<PrefixInt64ValueSuffix> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixInt64ValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePrefixInt64ValueSuffix();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.value = longToNumber(reader.int64());
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePrefixInt64ValueSuffix();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.value = longToNumber(reader.int64());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PrefixInt64ValueSuffix {
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
-  toJSON(message: PrefixInt64ValueSuffix, isProto?: boolean): unknown {
+  toJSON(message: PrefixInt64ValueSuffix): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== 0) {
       obj.value = Math.round(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Math.round(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PrefixInt64ValueSuffix>, I>>(base?: I): PrefixInt64ValueSuffix {
     return PrefixInt64ValueSuffix.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PrefixInt64ValueSuffix>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PrefixInt64ValueSuffix {
+  fromPartial<I extends Exact<DeepPartial<PrefixInt64ValueSuffix>, I>>(object: I): PrefixInt64ValueSuffix {
     const message = createBasePrefixInt64ValueSuffix();
-    message.value = object.value ?? "0";
+    message.value = object.value ?? 0;
     return message;
   },
 };
@@ -332,51 +313,53 @@ export const PrefixUInt64ValueSuffix: MessageFns<PrefixUInt64ValueSuffix> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixUInt64ValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePrefixUInt64ValueSuffix();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.value = longToNumber(reader.uint64());
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePrefixUInt64ValueSuffix();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.value = longToNumber(reader.uint64());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PrefixUInt64ValueSuffix {
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
-  toJSON(message: PrefixUInt64ValueSuffix, isProto?: boolean): unknown {
+  toJSON(message: PrefixUInt64ValueSuffix): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== 0) {
       obj.value = Math.round(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Math.round(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PrefixUInt64ValueSuffix>, I>>(base?: I): PrefixUInt64ValueSuffix {
     return PrefixUInt64ValueSuffix.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PrefixUInt64ValueSuffix>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PrefixUInt64ValueSuffix {
+  fromPartial<I extends Exact<DeepPartial<PrefixUInt64ValueSuffix>, I>>(object: I): PrefixUInt64ValueSuffix {
     const message = createBasePrefixUInt64ValueSuffix();
     message.value = object.value ?? 0;
     return message;
@@ -389,7 +372,7 @@ function createBasePrefixInt32ValueSuffix(): PrefixInt32ValueSuffix {
 
 export const PrefixInt32ValueSuffix: MessageFns<PrefixInt32ValueSuffix> = {
   encode(message: PrefixInt32ValueSuffix, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.value !== undefined && message.value !== 0) {
+    if (message.value !== 0) {
       writer.uint32(8).int32(message.value);
     }
     return writer;
@@ -397,53 +380,55 @@ export const PrefixInt32ValueSuffix: MessageFns<PrefixInt32ValueSuffix> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixInt32ValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePrefixInt32ValueSuffix();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.value = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePrefixInt32ValueSuffix();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.value = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PrefixInt32ValueSuffix {
-    return { value: isSet(object.value) ? globalThis.Number(object.value) : undefined };
+    return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
-  toJSON(message: PrefixInt32ValueSuffix, isProto?: boolean): unknown {
+  toJSON(message: PrefixInt32ValueSuffix): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.value !== undefined && message.value !== 0) {
+    if (message.value !== 0) {
       obj.value = Math.round(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Math.round(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PrefixInt32ValueSuffix>, I>>(base?: I): PrefixInt32ValueSuffix {
     return PrefixInt32ValueSuffix.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PrefixInt32ValueSuffix>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PrefixInt32ValueSuffix {
+  fromPartial<I extends Exact<DeepPartial<PrefixInt32ValueSuffix>, I>>(object: I): PrefixInt32ValueSuffix {
     const message = createBasePrefixInt32ValueSuffix();
-    message.value = object.value ?? (options?.defaultZeroFields?.includes("value") ? 0 : undefined);
+    message.value = object.value ?? 0;
     return message;
   },
 };
@@ -462,51 +447,53 @@ export const PrefixUInt32ValueSuffix: MessageFns<PrefixUInt32ValueSuffix> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixUInt32ValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePrefixUInt32ValueSuffix();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.value = reader.uint32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePrefixUInt32ValueSuffix();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.value = reader.uint32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PrefixUInt32ValueSuffix {
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
-  toJSON(message: PrefixUInt32ValueSuffix, isProto?: boolean): unknown {
+  toJSON(message: PrefixUInt32ValueSuffix): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== 0) {
       obj.value = Math.round(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Math.round(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PrefixUInt32ValueSuffix>, I>>(base?: I): PrefixUInt32ValueSuffix {
     return PrefixUInt32ValueSuffix.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PrefixUInt32ValueSuffix>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PrefixUInt32ValueSuffix {
+  fromPartial<I extends Exact<DeepPartial<PrefixUInt32ValueSuffix>, I>>(object: I): PrefixUInt32ValueSuffix {
     const message = createBasePrefixUInt32ValueSuffix();
     message.value = object.value ?? 0;
     return message;
@@ -527,51 +514,53 @@ export const PrefixBoolValueSuffix: MessageFns<PrefixBoolValueSuffix> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixBoolValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePrefixBoolValueSuffix();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.value = reader.bool();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePrefixBoolValueSuffix();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.value = reader.bool();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PrefixBoolValueSuffix {
     return { value: isSet(object.value) ? globalThis.Boolean(object.value) : false };
   },
 
-  toJSON(message: PrefixBoolValueSuffix, isProto?: boolean): unknown {
+  toJSON(message: PrefixBoolValueSuffix): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== false) {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PrefixBoolValueSuffix>, I>>(base?: I): PrefixBoolValueSuffix {
     return PrefixBoolValueSuffix.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PrefixBoolValueSuffix>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PrefixBoolValueSuffix {
+  fromPartial<I extends Exact<DeepPartial<PrefixBoolValueSuffix>, I>>(object: I): PrefixBoolValueSuffix {
     const message = createBasePrefixBoolValueSuffix();
     message.value = object.value ?? false;
     return message;
@@ -592,51 +581,53 @@ export const PrefixStringValueSuffix: MessageFns<PrefixStringValueSuffix> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixStringValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePrefixStringValueSuffix();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.value = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePrefixStringValueSuffix();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.value = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PrefixStringValueSuffix {
     return { value: isSet(object.value) ? globalThis.String(object.value) : "" };
   },
 
-  toJSON(message: PrefixStringValueSuffix, isProto?: boolean): unknown {
+  toJSON(message: PrefixStringValueSuffix): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== "") {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PrefixStringValueSuffix>, I>>(base?: I): PrefixStringValueSuffix {
     return PrefixStringValueSuffix.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PrefixStringValueSuffix>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PrefixStringValueSuffix {
+  fromPartial<I extends Exact<DeepPartial<PrefixStringValueSuffix>, I>>(object: I): PrefixStringValueSuffix {
     const message = createBasePrefixStringValueSuffix();
     message.value = object.value ?? "";
     return message;
@@ -657,51 +648,53 @@ export const PrefixBytesValueSuffix: MessageFns<PrefixBytesValueSuffix> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixBytesValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePrefixBytesValueSuffix();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.value = reader.bytes();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePrefixBytesValueSuffix();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.value = reader.bytes();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PrefixBytesValueSuffix {
     return { value: isSet(object.value) ? bytesFromBase64(object.value) : new Uint8Array(0) };
   },
 
-  toJSON(message: PrefixBytesValueSuffix, isProto?: boolean): unknown {
+  toJSON(message: PrefixBytesValueSuffix): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value.length !== 0) {
       obj.value = base64FromBytes(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? base64FromBytes(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PrefixBytesValueSuffix>, I>>(base?: I): PrefixBytesValueSuffix {
     return PrefixBytesValueSuffix.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PrefixBytesValueSuffix>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PrefixBytesValueSuffix {
+  fromPartial<I extends Exact<DeepPartial<PrefixBytesValueSuffix>, I>>(object: I): PrefixBytesValueSuffix {
     const message = createBasePrefixBytesValueSuffix();
     message.value = object.value ?? new Uint8Array(0);
     return message;
@@ -710,7 +703,7 @@ export const PrefixBytesValueSuffix: MessageFns<PrefixBytesValueSuffix> = {
 
 function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
-    return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));
+    return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
   } else {
     const bin = globalThis.atob(b64);
     const arr = new Uint8Array(bin.length);
@@ -723,7 +716,7 @@ function bytesFromBase64(b64: string): Uint8Array {
 
 function base64FromBytes(arr: Uint8Array): string {
   if ((globalThis as any).Buffer) {
-    return globalThis.Buffer.from(arr).toString("base64");
+    return (globalThis as any).Buffer.from(arr).toString("base64");
   } else {
     const bin: string[] = [];
     arr.forEach((byte) => {
@@ -733,17 +726,24 @@ function base64FromBytes(arr: Uint8Array): string {
   }
 }
 
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function longToNumber(int64: { toString(): string }): number {
   const num = globalThis.Number(int64.toString());
@@ -764,7 +764,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

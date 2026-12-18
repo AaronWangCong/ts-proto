@@ -5,9 +5,19 @@
 
 export const protobufPackage = "";
 
+export const protobufFileName = "use-json-wire-format.proto";
+
 export interface Todo {
   id?: string | undefined;
   timestamp?: string | undefined;
   duration?: string | undefined;
   updateMask?: string | undefined;
+  payload?: string | undefined;
+  chunks?: string[] | undefined;
+  attachments?: { [key: string]: string } | undefined;
+}
+
+export interface Todo_AttachmentsEntry {
+  key: string;
+  value: string;
 }

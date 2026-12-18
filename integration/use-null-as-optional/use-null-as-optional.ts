@@ -6,20 +6,22 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 export const protobufPackage = "useNullAsOptional";
 
+export const protobufFileName = "use-null-as-optional.proto";
+
 export interface ProfileInfo {
-  id?: number | null;
+  id: number;
   bio: string;
   phone: string;
 }
 
 export interface User {
-  id?: number | null;
+  id: number;
   username: string;
   profile?: ProfileInfo | null | undefined;
 }
 
 export interface UserById {
-  id?: number | null;
+  id: number;
 }
 
 function createBaseProfileInfo(): ProfileInfo {
@@ -28,7 +30,7 @@ function createBaseProfileInfo(): ProfileInfo {
 
 export const ProfileInfo: MessageFns<ProfileInfo> = {
   encode(message: ProfileInfo, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== null && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     if (message.bio !== "") {
@@ -42,85 +44,81 @@ export const ProfileInfo: MessageFns<ProfileInfo> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): ProfileInfo {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseProfileInfo();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.bio = reader.string();
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.phone = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseProfileInfo();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.bio = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.phone = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): ProfileInfo {
     return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : null,
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       bio: isSet(object.bio) ? globalThis.String(object.bio) : "",
       phone: isSet(object.phone) ? globalThis.String(object.phone) : "",
     };
   },
 
-  toJSON(message: ProfileInfo, isProto?: boolean): unknown {
+  toJSON(message: ProfileInfo): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.id !== undefined && message.id !== null && message.id !== 0) {
+    if (message.id !== 0) {
       obj.id = Math.round(message.id);
-    }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? Math.round(message.id) : message.id;
     }
     if (message.bio !== "") {
       obj.bio = message.bio;
     }
-    if (Object.hasOwn(message, "bio")) {
-      obj2.bio = message.bio !== undefined ? message.bio : message.bio;
-    }
     if (message.phone !== "") {
       obj.phone = message.phone;
     }
-    if (Object.hasOwn(message, "phone")) {
-      obj2.phone = message.phone !== undefined ? message.phone : message.phone;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<ProfileInfo>, I>>(base?: I): ProfileInfo {
     return ProfileInfo.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ProfileInfo>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): ProfileInfo {
+  fromPartial<I extends Exact<DeepPartial<ProfileInfo>, I>>(object: I): ProfileInfo {
     const message = createBaseProfileInfo();
-    message.id = object.id ?? (options?.defaultZeroFields?.includes("id") ? 0 : undefined);
+    message.id = object.id ?? 0;
     message.bio = object.bio ?? "";
     message.phone = object.phone ?? "";
     return message;
@@ -133,7 +131,7 @@ function createBaseUser(): User {
 
 export const User: MessageFns<User> = {
   encode(message: User, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== null && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     if (message.username !== "") {
@@ -147,85 +145,84 @@ export const User: MessageFns<User> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): User {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseUser();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.username = reader.string();
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.profile = ProfileInfo.decode(reader, reader.uint32());
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseUser();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.username = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.profile = ProfileInfo.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): User {
     return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : null,
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       username: isSet(object.username) ? globalThis.String(object.username) : "",
       profile: isSet(object.profile) ? ProfileInfo.fromJSON(object.profile) : null,
     };
   },
 
-  toJSON(message: User, isProto?: boolean): unknown {
+  toJSON(message: User): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.id !== undefined && message.id !== null && message.id !== 0) {
+    if (message.id !== 0) {
       obj.id = Math.round(message.id);
-    }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? Math.round(message.id) : message.id;
     }
     if (message.username !== "") {
       obj.username = message.username;
     }
-    if (Object.hasOwn(message, "username")) {
-      obj2.username = message.username !== undefined ? message.username : message.username;
-    }
     if (message.profile !== undefined && message.profile !== null) {
       obj.profile = ProfileInfo.toJSON(message.profile);
     }
-    if (Object.hasOwn(message, "profile")) {
-      obj2.profile = message.profile !== undefined ? ProfileInfo.toJSON(message.profile, true) : message.profile;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<User>, I>>(base?: I): User {
     return User.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<User>, I>>(object: I, options?: { defaultZeroFields?: string[] }): User {
+  fromPartial<I extends Exact<DeepPartial<User>, I>>(object: I): User {
     const message = createBaseUser();
-    message.id = object.id ?? (options?.defaultZeroFields?.includes("id") ? 0 : undefined);
+    message.id = object.id ?? 0;
     message.username = object.username ?? "";
     message.profile = (object.profile !== undefined && object.profile !== null)
-      ? ProfileInfo.fromPartial(object.profile, options)
+      ? ProfileInfo.fromPartial(object.profile)
       : undefined;
     return message;
   },
@@ -237,7 +234,7 @@ function createBaseUserById(): UserById {
 
 export const UserById: MessageFns<UserById> = {
   encode(message: UserById, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== null && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     return writer;
@@ -245,53 +242,55 @@ export const UserById: MessageFns<UserById> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): UserById {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseUserById();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseUserById();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): UserById {
-    return { id: isSet(object.id) ? globalThis.Number(object.id) : null };
+    return { id: isSet(object.id) ? globalThis.Number(object.id) : 0 };
   },
 
-  toJSON(message: UserById, isProto?: boolean): unknown {
+  toJSON(message: UserById): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.id !== undefined && message.id !== null && message.id !== 0) {
+    if (message.id !== 0) {
       obj.id = Math.round(message.id);
     }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? Math.round(message.id) : message.id;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<UserById>, I>>(base?: I): UserById {
     return UserById.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<UserById>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): UserById {
+  fromPartial<I extends Exact<DeepPartial<UserById>, I>>(object: I): UserById {
     const message = createBaseUserById();
-    message.id = object.id ?? (options?.defaultZeroFields?.includes("id") ? 0 : undefined);
+    message.id = object.id ?? 0;
     return message;
   },
 };
@@ -320,17 +319,20 @@ interface Rpc {
   request(service: string, method: string, data: Uint8Array): Promise<Uint8Array>;
 }
 
-type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
+type Builtin = Date | Function | Uint8Array | string | number | boolean | null | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
@@ -340,7 +342,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

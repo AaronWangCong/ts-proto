@@ -5,26 +5,6 @@
 
 > `ts-proto` transforms your `.proto` files into strongly-typed, idiomatic TypeScript files!
 
-## ts-proto 2.x Release Notes
-
-The 2.x release of ts-proto migrated the low-level Protobuf serializing that its `encode` and `decode` method use from the venerable, but aging & stagnant, `protobufjs` package to `@bufbuild/protobuf`.
-
-If you only used the `encode` and `decode` methods, this should largely be a non-breaking change.
-
-However, if you used any code that used the old `protobufjs` `Writer` or `Reader` classes, you'll need to update your code to use the new `@bufbuild/protobuf` classes:
-
-```
-import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
-```
-
-If migrating to `@bufbuild/protobuf` is a blocker for you, you can pin your `ts-proto` version to `1.x`.
-
-**Disclaimer & apology:** I had intended to release ts-proto 2.x as an alpha release, but didn't get the semantic-release config correct, and so ts-proto 2.x was published as a major release without a proper alpha/beta cycle.
-
-If you could file reports (or better PRs!) for any issues you come across while the release is still fresh, that would be greatly appreciated.
-
-Any tips or tricks for others on the migration would also be appreciated! 
-
 ## Table of contents
 
 - [ts-proto](#ts-proto)
@@ -39,6 +19,7 @@ Any tips or tricks for others on the migration would also be appreciated!
 - [Highlights](#highlights)
 - [Auto-Batching / N+1 Prevention](#auto-batching--n1-prevention)
 - [Usage](#usage)
+  - [Options file](#options-file)
   - [Supported options](#supported-options)
   - [NestJS Support](#nestjs-support)
   - [Watch Mode](#watch-mode)
@@ -55,6 +36,7 @@ Any tips or tricks for others on the migration would also be appreciated!
   - [Timestamp](#timestamp)
 - [Number Types](#number-types)
 - [Current Status of Optional Values](#current-status-of-optional-values)
+- [Migrating from 1.x](#migrating-from-1x)
 
 # Overview
 
@@ -143,6 +125,8 @@ If you're using a modern TS setup with either `esModuleInterop` or running in an
 
 - `esModuleInterop=true` if using `esModuleInterop` in your `tsconfig.json`, and
 - `importSuffix=.js` if executing the generated ts-proto code in an ESM environment
+
+With `nestJs=true`, generated code that registers a protobufjs wrapper (a `Struct` field, or a `Timestamp` field with `useDate=true`) needs `esModuleInterop=true` to run natively in ESM, because `protobufjs` is CommonJS and Node only offers its `wrappers` through a default import.
 
 # Goals
 
@@ -264,7 +248,7 @@ When ts-proto recognizes methods of this pattern, it will automatically create a
 
 This provides the client code with the illusion that it can make individual `Get<OperationName>` calls (which is generally preferable/easier when implementing the client's business logic), but the actual implementation that ts-proto provides will end up making `Batch<OperationName>` calls to the backend service.
 
-You also need to enable the `useContext=true` build-time parameter, which gives all client methods a Go-style `ctx` parameter, with a `getDataLoaders` method that lets ts-proto cache/resolve request-scoped [DataLoaders](https://github.com/graphql/dataloader), which provide the fundamental auto-batch detection/flushing behavior.
+You also need `context=true`, which adds a Go-style `ctx` parameter to every client method. Your `ctx` must implement `getDataLoader`, which ts-proto uses to cache request-scoped [DataLoaders](https://github.com/graphql/dataloader) that handle batch detection and flushing. If you want `ctx` for tracing/metadata only, pass `useContextDataloaders=false` to skip the DataLoader contract.
 
 See the `batching.proto` file and related tests for examples/more details.
 
@@ -309,6 +293,22 @@ protobuf {
 
 Generated code will be placed in the Gradle build directory.
 
+### Options file
+
+If you pass many options, you can put them in a JSON file and pass its path with `--ts_proto_opt=optionsFile=<path>`, e.g. `--ts_proto_opt=optionsFile=ts-proto.json` with a `ts-proto.json` of:
+
+```json
+{
+  "esModuleInterop": true,
+  "forceLong": "bigint",
+  "outputServices": ["nice-grpc", "generic-definitions"],
+  "useDate": "string",
+  "Mgoogle/protobuf/empty.proto": "./google3/protobuf/empty"
+}
+```
+
+The keys and values are the same as the `--ts_proto_opt` options below, and options that can be passed multiple times (like `outputServices`) are given as arrays. The path is relative to the directory that `protoc` is run from, and any options also passed as `--ts_proto_opt`s take precedence over the ones in the file. Since the plugin reads the file itself, this needs a local `protoc-gen-ts_proto`, i.e. it doesn't work with the remote Buf Registry plugin.
+
 ### Supported options
 
 - With `--ts_proto_opt=globalThisPolyfill=true`, ts-proto will include a polyfill for globalThis.
@@ -317,11 +317,13 @@ Generated code will be placed in the Gradle build directory.
 
 - With `--ts_proto_opt=context=true`, the services will have a Go-style `ctx` parameter, which is useful for tracing/logging/etc. if you're not using node's `async_hooks` api due to performance reasons.
 
+  By default `Context` must extend a generated `DataLoaders` interface so ts-proto can emit DataLoader-backed wrappers around `Get*`/`Batch*` methods. Pass `useContextDataloaders=false` to drop the constraint and skip those wrappers when you only need `ctx` for tracing/metadata.
+
 - With `--ts_proto_opt=forceLong=long`, all 64-bit numbers will be parsed as instances of `Long` (using the [long](https://www.npmjs.com/package/long) library).
 
   With `--ts_proto_opt=forceLong=string`, all 64-bit numbers will be output as strings.
 
-  With `--ts_proto_opt=forceLong=bigint`, all 64-bit numbers will be output as `BigInt`s. This option still uses the `long` library to encode/decode internally within `protobuf.js`, but then converts to/from `BigInt`s in the ts-proto-generated code.
+  With `--ts_proto_opt=forceLong=bigint`, all 64-bit numbers will be output as `BigInt`s. This option still uses the `long` library to encode/decode internally within `protobuf.js`, but then converts to/from `BigInt`s in the ts-proto-generated code. As with `forceLong=long`, `DeepPartial` widens 64-bit fields to `string | number | bigint`, and `fromPartial`/`create` coerce those inputs to `BigInt` (matching what `fromJSON` already does), so you can pass a string or number and get a `BigInt` back.
 
   The default behavior is `forceLong=number`, which will internally still use the `long` library to encode/decode values on the wire (so you will still see a `util.Long = Long` line in your output), but will convert the `long` values to `number` automatically for you. Note that a runtime error is thrown if, while doing this conversion, a 64-bit value is larger than can be correctly stored as a `number`.
 
@@ -329,7 +331,7 @@ Generated code will be placed in the Gradle build directory.
 
 - With `--ts_proto_opt=esModuleInterop=true` changes output to be `esModuleInterop` compliant.
 
-  Specifically the `Long` imports will be generated as `import Long from 'long'` instead of `import * as Long from 'long'`.
+  Specifically the `Long` imports will be generated as `import Long from 'long'` instead of `import * as Long from 'long'`, and the NestJS `wrappers` registration imports `protobufjs` as `import protobufjs from 'protobufjs'` instead of `import { wrappers } from 'protobufjs'`.
 
 - With `--ts_proto_opt=env=node` or `browser` or `both`, ts-proto will make environment-specific assumptions in your output. This defaults to `both`, which makes no environment-specific assumptions.
 
@@ -370,6 +372,8 @@ Generated code will be placed in the Gradle build directory.
 
 - With `--ts_proto_opt=exportCommonSymbols=false`, utility types like `DeepPartial` and `protobufPackage` won't be `export`d.
 
+  Each generated file also exports `protobufFileName`, the path of the `.proto` file it was generated from (for example `export const protobufFileName = "company/foo.proto";`), next to `protobufPackage`; neither is exported with `exportCommonSymbols=false`.
+
   This should make it possible to use create barrel imports of the generated output, i.e. `import * from ./foo` and `import * from ./bar`.
 
   Note that if you have the same message name used in multiple `*.proto` files, you will still get import conflicts.
@@ -392,6 +396,16 @@ Generated code will be placed in the Gradle build directory.
 
   `FooBar.FOO_BAR_BAZ = "FOO_BAR_BAZ"` will generate `FooBar.BAZ = "FOO_BAR_BAZ"`
 
+  If any value in the enum would be made invalid by removing the enum name, the enum name will be present for all the values in the enum.
+
+  `FooBar.FOO_BAR_1 = "FOO_BAR_BAZ"` will generate `FooBar.FOO_BAR_1 = "FOO_BAR_BAZ"`
+
+  `FooBar.FOO_BAR_1A = "FOO_BAR_BAZ"` will generate `FooBar.FOO_BAR_1A = "FOO_BAR_BAZ"`
+
+  `FooBar.FOO_BAR_Infinity = "FOO_BAR_BAZ"` will generate `FooBar.FOO_BAR_Infinity = "FOO_BAR_BAZ"` (this is technically valid but is likely to lead to downstream issues)
+
+  `FooBar.FOO_BAR_INFINITY = "FOO_BAR_BAZ"` will generate `FooBar.INFINITY = "FOO_BAR_BAZ"`
+
 - With `--ts_proto_opt=lowerCaseServiceMethods=true`, the method names of service methods will be lowered/camel-case, i.e. `service.findFoo` instead of `service.FindFoo`.
 
 - With `--ts_proto_opt=snakeToCamel=false`, fields will be kept snake case in both the message keys and the `toJSON` / `fromJSON` methods.
@@ -403,6 +417,9 @@ Generated code will be placed in the Gradle build directory.
   Note that to use the `json_name` attribute, you'll have to use the `json`.
 
   The default behavior is `keys_json`, i.e. both will be camel cased, and `json_name` will be used if set.
+
+- With `--ts_proto_opt=protoJsonFormat=true` (default), the `toJSON` and `fromJSON`  methods follow the [protoJSON format](https://protobuf.dev/programming-guides/json). This means `toJSON` will output standard lowerCamelCase keys (or custom `json_name` if set). `fromJSON` will accept both the lowerCamelCase key (or `json_name`) AND the original proto field name.
+With `--ts_proto_opt=protoJsonFormat=false`, strict proto3 compliance is disabled. The JSON keys will simply follow the `snakeToCamel` option, and `fromJSON` will only accept that specific format.
 
 - With `--ts_proto_opt=outputEncodeMethods=false`, the `Message.encode` and `Message.decode` methods for working with protobuf-encoded/binary data will not be output.
 
@@ -426,6 +443,12 @@ Generated code will be placed in the Gradle build directory.
 
 - With `--ts_proto_opt=outputPartialMethods=false`, the `Message.fromPartial` and `Message.create` methods for accepting partially-formed objects/object literals will not be output.
 
+- With `--ts_proto_opt=outputStandaloneFunctions=true`, the message methods are output as standalone functions instead of members of a `Message` const, e.g. `Message.encode` becomes `messageEncode` and `Foo_Bar.fromJSON` becomes `foo_BarFromJSON`, following the enum functions.
+
+  This is useful if you want bundlers to tree-shake the functions you don't use.
+
+  This can't be combined with `outputTypeRegistry=true`, `outputTypeAnnotations=static-only`, `outputServices=generic-definitions`, `nestJs=true` or `useMongoObjectId=true`. `outputSchema` leaves messages out of its `references`, and files mapped with `M` options need to be generated with this option as well.
+
 - With `--ts_proto_opt=stringEnums=true`, the generated enum types will be string-based instead of int-based.
 
   This is useful if you want "only types" and are using a gRPC REST Gateway configured to serialize enums as strings.
@@ -440,9 +463,13 @@ Generated code will be placed in the Gradle build directory.
 
   You'll need to add the `@improbable-eng/grpc-web` and a transport to your project's `package.json`; see the `integration/grpc-web` directory for a working example. Also see [#504](https://github.com/stephenh/ts-proto/issues/504) for integrating with [grpc-web-devtools](https://github.com/SafetyCulture/grpc-web-devtools).
 
+  With `returnObservable=true`, unsubscribing from the `Observable` of a call before it finishes cancels the underlying grpc-web request, e.g. when a `switchMap` moves on to a newer request.
+
 - With `--ts_proto_opt=returnObservable=true`, the return type of service methods will be `Observable<T>` instead of `Promise<T>`.
 
 - With`--ts_proto_opt=addGrpcMetadata=true`, the last argument of service methods will accept the grpc `Metadata` type, which contains additional information with the call (i.e. access tokens/etc.).
+
+  NestJS controller methods then also take the `@grpc/grpc-js` call that NestJS passes after the metadata, i.e. `findOneHero(request: HeroById, metadata?: Metadata, call?: ServerUnaryCall<HeroById, Hero>)`, typed as `ServerUnaryCall`, `ServerWritableStream`, `ServerReadableStream` or `ServerDuplexStream` depending on which side of the method streams. This is useful to e.g. send response metadata with `call.sendMetadata(...)`. With `addNestjsRestParameter=true`, the `...rest` parameter takes the place of `call`.
 
   (Requires `nestJs=true`.)
 
@@ -450,17 +477,39 @@ Generated code will be placed in the Gradle build directory.
 
   (Requires `nestJs=true`.)
 
+- With `--ts_proto_opt=useNestjsFqnServiceName=true`, the generated `@FooServiceControllerMethods()` decorator will pass the fully qualified service name (i.e. `package.FooService` instead of `FooService`) to the `@GrpcMethod`/`@GrpcStreamMethod` decorators of `@nestjs/microservices`.
+
+  NestJS falls back to resolving a handler by the `package.Service` segment of the gRPC method path, so the handlers are found regardless of which `package` the gRPC server was configured with, and services with the same name in different packages no longer collide. The `FOO_SERVICE_NAME` const is not affected, since `client.getService()` expects the package-relative name.
+
+  (Requires `nestJs=true`.)
+
 - With `--ts_proto_opt=nestJs=true`, the defaults will change to generate [NestJS protobuf](https://docs.nestjs.com/microservices/grpc) friendly types & service interfaces that can be used in both the client-side and server-side of NestJS protobuf implementations. See the [nestjs readme](NESTJS.markdown) for more information and implementation examples.
 
-  Specifically `outputEncodeMethods`, `outputJsonMethods`, and `outputClientImpl` will all be false, `lowerCaseServiceMethods` will be true and `outputServices` will be ignored.
+  Specifically `outputEncodeMethods`, `outputJsonMethods`, `outputPartialMethods`, and `outputClientImpl` will all be false, `lowerCaseServiceMethods` will be true and `outputServices` will be ignored.
 
-  Note that `addGrpcMetadata`, `addNestjsRestParameter` and `returnObservable` will still be false.
+  If `outputPartialMethods=true` is set as well, the `FooServiceClient` methods will accept `DeepPartial` requests and the `FooServiceController` methods may return `DeepPartial` responses, since any missing fields are received as their default values.
+
+  Note that `addGrpcMetadata`, `addNestjsRestParameter`, `returnObservable` and `useNestjsFqnServiceName` will still be false.
+
+- With `--ts_proto_opt=nestJsStructEncodeWrappers=true`, `google.protobuf.Struct`/`Value`/`ListValue` can also be encoded with ts-proto's own `encode` methods when `nestJs=true` is combined with other `outputServices` (e.g. `grpc-js`). The `wrap`/`unwrap` methods then produce the shape ts-proto's `encode`/`decode` expect (honoring `oneof=unions`), and the NestJS/protobufjs flavored ones are generated as `wrapDeep`/`unwrapDeep` instead, which is what the protobufjs `wrappers` registration uses. `wrapDeep` is typed as returning `unknown` because its result has protobufjs' shape rather than the message's, so it isn't meant to be passed to `encode`. This changes the output of `wrap`/`unwrap`, so it's opt-in, except with `outputServices=grpc-js`, where it defaults to `true` because the grpc-js service definitions encode with ts-proto's own `encode` (set `nestJsStructEncodeWrappers=false` to opt out).
+
+  (Requires `nestJs=true`.)
+
+- With `--ts_proto_opt=nestJs=client` or `--ts_proto_opt=nestJs=server`, only the client-side or server-side NestJS service output will be generated, with the same changed defaults as `nestJs=true`.
+
+  With `nestJs=client`, only the `FooServiceClient` interface is generated, i.e. there is no `FooServiceController` interface or `@FooServiceControllerMethods()` decorator, so the output doesn't import `@nestjs/microservices`. With `nestJs=server`, only the controller interface and decorator are generated. The message types and the `FOO_PACKAGE_NAME`/`FOO_SERVICE_NAME` consts are generated in both cases.
+
+  `nestJs=client,nestJs=server` is the same as `nestJs=true`.
 
 - With `--ts_proto_opt=useDate=false`, fields of type `google.protobuf.Timestamp` will not be mapped to type `Date` in the generated types. See [Timestamp](#timestamp) for more details.
 
 - With `--ts_proto_opt=useMongoObjectId=true`, fields of a type called ObjectId where the message is constructed to have on field called value that is a string will be mapped to type `mongodb.ObjectId` in the generated types. This will require your project to install the mongodb npm package. See [ObjectId](#objectid) for more details.
 
 - With `--ts_proto_opt=annotateFilesWithVersion=false`, the generated files will not contain the versions of `protoc` and `ts-proto` used to generate the file. This option is normally set to `true`, such that files list the versions used.
+
+- With `--ts_proto_opt=annotateFilesWithProtocVersion=false`, the generated version comment omits the `protoc` version while retaining the `ts-proto` version.
+
+- `--ts_proto_opt=sjzyMode=true` (the default for this fork) preserves lower-camel field names, PATCH semantics for omitted and explicitly empty repeated fields, custom integer defaults, `toRawObject`, and the extra raw request argument in generated grpc-web clients. Use `sjzyMode=false` for upstream-compatible code generation. With SJZY mode enabled, `fromPartial` and grpc-web client methods accept `options.defaultZeroFields` to supply zero defaults for selected integer fields.
 
 - With `--ts_proto_opt=outputSchema=true`, meta typings will be generated that can later be used in other code generators.
 
@@ -470,7 +519,7 @@ Generated code will be placed in the Gradle build directory.
 
 - With `--ts_proto_opt=outputTypeAnnotations=true`, each message will be given a `$type` field containing its fully-qualified name. You can use `--ts_proto_opt=outputTypeAnnotations=static-only` to omit it from the `interface` declaration, or `--ts_proto_opt=outputTypeAnnotations=optional` to make it an optional property on the `interface` definition. The latter option may be useful if you want to use the `$type` field for runtime type checking on responses from a server.
 
-- With `--ts_proto_opt=outputTypeRegistry=true`, the type registry will be generated that can be used to resolve message types by fully-qualified name. Also, each message will be given a `$type` field containing its fully-qualified name.
+- With `--ts_proto_opt=outputTypeRegistry=true`, the type registry will be generated that can be used to resolve message types by fully-qualified name. Also, each message will be given a `$type` field containing its fully-qualified name. The registry's `MessageType` only declares the methods that are generated, so it also works with options like `outputEncodeMethods=encode-only` or `outputJsonMethods=to-only`.
 
 - With `--ts_proto_opt=outputServices=grpc-js`, ts-proto will output service definitions and server / client stubs in [grpc-js](https://github.com/grpc/grpc-node/tree/master/packages/grpc-js) format.
 
@@ -525,12 +574,12 @@ Generated code will be placed in the Gradle build directory.
 
 - With `--ts_proto_opt=useJsonWireFormat=true`, the generated code will reflect the JSON representation of Protobuf messages.
 
-  Requires `onlyTypes=true`. Implies `useDate=string` and `stringEnums=true`. This option is to generate types that can be directly used with marshalling/unmarshalling Protobuf messages serialized as JSON.
+  Requires `onlyTypes=true`. Implies `useDate=string` and `stringEnums=true`, and types `bytes` fields as base64-encoded `string`s. This option is to generate types that can be directly used with marshalling/unmarshalling Protobuf messages serialized as JSON.
   You may also want to set `useOptionals=all`, as gRPC gateways are not required to send default value for scalar values.
 
 - With `--ts_proto_opt=useNumericEnumForJson=true`, the JSON converter (`toJSON`) will encode enum values as int, rather than a string literal.
 
-- With `--ts_proto_opt=initializeFieldsAsUndefined=false`, all optional field initializers will be omitted from the generated base instances. This can be useful if you're using Next.js and `getServerSideProps`, see [#492](https://github.com/stephenh/ts-proto/issues/492). The default is `true` to ideally get the best v8 performance by avoiding "changing shapes" as fields are incrementally set.
+- With `--ts_proto_opt=initializeFieldsAsUndefined=false`, all optional field initializers will be omitted from the generated base instances. This can be useful if you're using Next.js and `getServerSideProps`, see [#492](https://github.com/stephenh/ts-proto/issues/492). The default is `true` to ideally get the best v8 performance by avoiding "changing shapes" as fields are incrementally set. With `nestJs=true` the default is `false`.
 
 - With `--ts_proto_opt=disableProto2Optionals=true`, all optional fields on proto2 files will not be set to be optional. Please note that this flag is primarily for preserving ts-proto's legacy handling of proto2 files, to avoid breaking changes, and as a result, it is not intended to be used moving forward.
 
@@ -547,6 +596,8 @@ Generated code will be placed in the Gradle build directory.
 - With `--ts_proto_opt=useMapType=true`, the generated code for protobuf `map<key_type, value_type>` will become `Map<key_type, value_type>` that uses JavaScript Map type.
 
   The default behavior is `useMapType=false`, which makes it generate the code for protobuf `map<key_type, value_type` with the key-value pair like `{[key: key_type]: value_type}`.
+
+- With `--ts_proto_opt=useUnknownForValue=true`, `google.protobuf.Value` fields are typed as `unknown` instead of `any`, and so are the items of `google.protobuf.ListValue` and the values of `google.protobuf.Struct`. This makes TypeScript ask you to narrow the value before using it.
 
 - With `--ts_proto_opt=useReadonlyTypes=true`, the generated types will be declared as immutable using typescript's `readonly` modifier.
 
@@ -590,6 +641,8 @@ Generated code will be placed in the Gradle build directory.
 - With `--ts_proto_opt=typePrefix=MyPrefix`, the generated interfaces, enums, and factories will have a prefix of `MyPrefix` in their names.
 
 - With `--ts_proto_opt=typeSuffix=MySuffix`, the generated interfaces, enums, and factories will have a suffix of `MySuffix` in their names.
+
+- With `--ts_proto_opt=messagePrefix=MyPrefix` / `messageSuffix=MySuffix`, only the generated message interfaces and factories get the prefix/suffix, and with `enumPrefix=MyPrefix` / `enumSuffix=MySuffix` only the enums do. They are added inside `typePrefix`/`typeSuffix` when both are set, e.g. `typePrefix=T,messagePrefix=M` gives `TMFoo`.
 
 ```protobuf
 message ProfileInfo {
@@ -646,6 +699,10 @@ export interface User {
 This option allows the library to act in a compatible way with the [Wire implementation](https://square.github.io/wire/) maintained and used by Square/Block. Note: this option should only be used in combination with other client/server code generated using Wire or ts-proto with this option enabled.
 
 - With `--ts_proto_opt=useDuration=string`, the generated code will use the `string` type for `google.protobuf.Duration` instead of `{seconds: number, nano: number}`.
+
+- With `--ts_proto_opt=anyType=@type` (the default), `google.protobuf.Any` uses its canonical JSON form in `toJSON`/`fromJSON`: the JSON of the packed message with an added `"@type"` key, or `{"@type": ..., "value": ...}` when the packed message is a well-known type with its own JSON form, such as `google.protobuf.Duration`. The packed message type is looked up by name in the type registry, so this needs `outputTypeRegistry=true` (and the default `outputEncodeMethods=true`), and the type must be registered; otherwise `toJSON`/`fromJSON` throw. Without the type registry, `Any` keeps the `{"typeUrl": ..., "value": ...}` form, with `value` base64 encoded.
+
+  `--ts_proto_opt=anyType=typeUrl` keeps the `{"typeUrl": ..., "value": ...}` form even with the type registry. It is deprecated and may be removed in a future release.
 
 ### NestJS Support
 
@@ -817,13 +874,11 @@ Instead, we recommend using the `oneof=unions-value` option, which will change t
 
 ```typescript
 interface YourMessage {
-  eitherField?: { $case: "field_a"; value: string } | { $case: "field_b"; value: string };
+  eitherField: { $case: "field_a"; value: string } | { $case: "field_b"; value: string } | undefined;
 }
 ```
 
 As this will automatically enforce only one of `field_a` or `field_b` "being set" at a time, because the values are stored in the `eitherField` field that can only have a single value at a time.
-
-(Note that `eitherField` is optional b/c `oneof` in Protobuf means "at most one field" is set, and does not mean one of the fields _must_ be set.)
 
 In ts-proto's currently-unscheduled 2.x release, `oneof=unions-value` will become the default behavior.
 
@@ -831,7 +886,7 @@ There is also a `oneof=unions` option, which generates a union where the field n
 
 ```typescript
 interface YourMessage {
-  eitherField?: { $case: "field_a"; field_a: string } | { $case: "field_b"; field_b: string };
+  eitherField: { $case: "field_a"; field_a: string } | { $case: "field_b"; field_b: string } | undefined;
 }
 ```
 
@@ -1018,6 +1073,8 @@ These are called Struct Types, and can be imported in `.proto` files with `impor
 
 `ts-proto` automatically converts back and forth between these Struct Types and their corresponding JSON types.
 
+Fields of the `google.protobuf.NullValue` enum, which `google.protobuf.Value` uses for JSON's `null`, keep the `NullValue` enum type in TypeScript, but use `null` as their JSON value in `toJSON` and `fromJSON`, as in the proto3 JSON mapping.
+
 Example:
 
 ```protobuf
@@ -1072,13 +1129,15 @@ ExampleMessage.encode({ anything: true });
 The representation of `google.protobuf.Timestamp` is configurable by the `useDate` flag.
 The `useJsonTimestamp` flag controls precision when `useDate` is `false`.
 
-| Protobuf well-known type    | Default/`useDate=true` | `useDate=false`                      | `useDate=string` | `useDate=string-nano` |
-| --------------------------- | ---------------------- | ------------------------------------ | ---------------- | --------------------- |
-| `google.protobuf.Timestamp` | `Date`                 | `{ seconds: number, nanos: number }` | `string`         | `string`              |
+| Protobuf well-known type    | Default/`useDate=true` | `useDate=false`                      | `useDate=string` | `useDate=string-nano` | `useDate=temporal` |
+| --------------------------- | ---------------------- | ------------------------------------ | ---------------- | --------------------- | ------------------ |
+| `google.protobuf.Timestamp` | `Date`                 | `{ seconds: number, nanos: number }` | `string`         | `string`              | `Temporal.Instant` |
 
 When using `useDate=false` and `useJsonTimestamp=raw` timestamp is represented as `{ seconds: number, nanos: number }`, but has nanosecond precision.
 
 When using `useDate=string-nano` timestamp is represented as an ISO string with nanosecond precision `1970-01-01T14:27:59.987654321Z` and relies on [nano-date](https://www.npmjs.com/package/nano-date) library for conversion. You'll need to install it in your project.
+
+When using `useDate=temporal` timestamp is represented as a [Temporal.Instant](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/Instant) object with nanosecond precision. Since the [Temporal](https://github.com/tc39/proposal-temporal) proposal isn't yet fully implemented in all browsers, this will rely on having a polyfilled environment, such as through [temporal-polyfill](https://www.npmjs.com/package/temporal-polyfill). You'll need to install it in your project. Enabling this feature _may_ also require ensuring you have `BigInt` support, either directly or through a polyfill, depending on your choice of `Temporal` library.
 
 # Number Types
 
@@ -1115,3 +1174,17 @@ Where (\*) indicates they might throw an error at runtime.
 - Optional primitives: use wrapper types, i.e. `StringValue name = 1`.
 - Required messages: not available
 - Optional messages: use as-is, i.e. `SubMessage message = 1`.
+
+# Migrating from 1.x
+
+ts-proto 2.x moved the low-level Protobuf serialization used by the generated `encode` and `decode` methods from the `protobufjs` package to `@bufbuild/protobuf`.
+
+If you only call the generated `encode` and `decode` methods, upgrading should largely be a non-breaking change.
+
+If your code uses the old `protobufjs` `Writer` or `Reader` classes directly, update it to use the `@bufbuild/protobuf` equivalents:
+
+```ts
+import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+```
+
+If migrating to `@bufbuild/protobuf` is a blocker for you, you can pin your `ts-proto` version to `1.x`.

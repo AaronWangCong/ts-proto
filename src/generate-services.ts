@@ -3,8 +3,8 @@ import { Code, code, def, imp, joinCode } from "ts-poet";
 import {
   BatchMethod,
   detectBatchMethod,
+  getMessageMethod,
   requestType,
-  rawRequestType,
   responsePromiseOrObservable,
   responseType,
   observableType,
@@ -43,7 +43,7 @@ export function generateService(
   const chunks: Code[] = [];
 
   maybeAddComment(options, sourceInfo, chunks, serviceDesc.options?.deprecated);
-  const maybeTypeVar = options.context ? `<${contextTypeVar}>` : "";
+  const maybeTypeVar = options.context ? `<${contextTypeVar(options)}>` : "";
   chunks.push(code`export interface ${def(serviceDesc.name)}${maybeTypeVar} {`);
 
   serviceDesc.method.forEach((methodDesc, index) => {
@@ -66,12 +66,15 @@ export function generateService(
     if (options.outputClientImpl === "grpc-web") {
       // We have to use grpc.Metadata where grpc will come from @improbable-eng
       params.push(code`metadata?: grpc.Metadata`);
+      if (options.sjzyMode) {
+        params.push(code`options?: { defaultZeroFields?: string[] }${options.useAbortSignal ? " | AbortSignal" : ""}`);
+      }
     } else if (options.metadataType) {
       // custom `metadataType` has precedence over `addGrpcMetadata` that injects Metadata from grpc-js
       const Metadata = imp(options.metadataType);
       params.push(code`metadata?: ${Metadata}`);
     } else if (options.addGrpcMetadata) {
-      const Metadata = imp("Metadata@@grpc/grpc-js");
+      const Metadata = imp("t:Metadata@@grpc/grpc-js");
       params.push(code`metadata?: ${Metadata}`);
     }
 
@@ -90,7 +93,7 @@ export function generateService(
     );
 
     // If this is a batch method, auto-generate the singular version of it
-    if (options.context) {
+    if (options.context && options.useContextDataloaders) {
       const batchMethod = detectBatchMethod(ctx, fileDesc, serviceDesc, methodDesc);
       if (batchMethod) {
         chunks.push(code`${batchMethod.singleMethodName}(
@@ -110,10 +113,8 @@ function generateRegularRpcMethod(ctx: Context, methodDesc: MethodDescriptorProt
   assertInstanceOf(methodDesc, FormattedMethodDescriptor);
   const { options } = ctx;
   const BinaryReader = imp("BinaryReader@@bufbuild/protobuf/wire");
-  const rawInputType = rawRequestType(ctx, methodDesc, { keepValueType: true });
   const inputType = requestType(ctx, methodDesc);
-  const rawOutputType = responseType(ctx, methodDesc, { keepValueType: true });
-  const metadataType = options.metadataType ? imp(options.metadataType) : imp("Metadata@@grpc/grpc-js");
+  const metadataType = options.metadataType ? imp(options.metadataType) : imp("t:Metadata@@grpc/grpc-js");
 
   const params = [
     ...(options.context ? [code`ctx: Context`] : []),
@@ -135,7 +136,7 @@ function generateRegularRpcMethod(ctx: Context, methodDesc: MethodDescriptorProt
     `;
   }
 
-  let encode = code`${rawInputType}.encode(request).finish()`;
+  let encode = code`${getMessageMethod(ctx, methodDesc.inputType, "encode")}(request).finish()`;
   let beforeRequest;
   if (options.rpcBeforeRequest && !methodDesc.clientStreaming) {
     beforeRequest = generateBeforeRequest(methodDesc.name);
@@ -145,10 +146,10 @@ function generateRegularRpcMethod(ctx: Context, methodDesc: MethodDescriptorProt
       "encodedRequest",
     )}; return encodedRequest}`;
   }
-  let decode = code`${rawOutputType}.decode(new ${BinaryReader}(data))`;
+  let decode = code`${getMessageMethod(ctx, methodDesc.outputType, "decode")}(new ${BinaryReader}(data))`;
   if (options.rpcAfterResponse) {
     decode = code`
-      const response = ${rawOutputType}.decode(new ${BinaryReader}(data));
+      const response = ${decode};
       if (this.rpc.afterResponse) {
         this.rpc.afterResponse(this.service, "${methodDesc.name}", response);
       }
@@ -161,7 +162,7 @@ function generateRegularRpcMethod(ctx: Context, methodDesc: MethodDescriptorProt
   // }
   if (methodDesc.clientStreaming) {
     if (options.useAsyncIterable) {
-      encode = code`${rawInputType}.encodeTransform(request)`;
+      encode = code`${getMessageMethod(ctx, methodDesc.inputType, "encodeTransform")}(request)`;
     } else {
       encode = code`request.pipe(${imp("map@rxjs/operators")}(request => ${encode}))`;
     }
@@ -219,12 +220,11 @@ function createDefaultServiceReturn(
   errorHandler?: Code,
 ): Code {
   const { options } = ctx;
-  const rawOutputType = responseType(ctx, methodDesc, { keepValueType: true });
   const returnStatement = arrowFunction("data", decode, !options.rpcAfterResponse);
 
   if (options.returnObservable || methodDesc.serverStreaming) {
     if (options.useAsyncIterable) {
-      return code`${rawOutputType}.decodeTransform(result)`;
+      return code`${getMessageMethod(ctx, methodDesc.outputType, "decodeTransform")}(result)`;
     } else {
       if (errorHandler) {
         const tc = arrowFunction("data", tryCatchBlock(decode, code`throw error`), !options.rpcAfterResponse);
@@ -265,7 +265,7 @@ export function generateServiceClientImpl(
 
   // Define the FooServiceImpl class
   const i = options.context ? `${name}<Context>` : name;
-  const t = options.context ? `<${contextTypeVar}>` : "";
+  const t = options.context ? `<${contextTypeVar(options)}>` : "";
   chunks.push(code`export class ${name}ClientImpl${t} implements ${def(i)} {`);
 
   // Create the constructor(rpc: Rpc)
@@ -286,14 +286,20 @@ export function generateServiceClientImpl(
   // Create a method for each FooService method
   for (const methodDesc of serviceDesc.method) {
     // See if this fuzzy matches to a batchable method
-    if (options.context) {
+    if (options.context && options.useContextDataloaders) {
       const batchMethod = detectBatchMethod(ctx, fileDesc, serviceDesc, methodDesc);
       if (batchMethod) {
         chunks.push(generateBatchingRpcMethod(ctx, batchMethod));
       }
     }
 
-    if (options.context && methodDesc.name.match(/^Get[A-Z]/)) {
+    if (
+      options.context &&
+      options.useContextDataloaders &&
+      methodDesc.name.match(/^Get[A-Z]/) &&
+      !methodDesc.serverStreaming &&
+      !methodDesc.clientStreaming
+    ) {
       chunks.push(generateCachingRpcMethod(ctx, fileDesc, serviceDesc, methodDesc));
     } else {
       chunks.push(generateRegularRpcMethod(ctx, methodDesc));
@@ -381,11 +387,11 @@ function generateCachingRpcMethod(
   const lambda = code`
     (requests) => {
       const responses = requests.map(async request => {
-        const data = ${inputType}.encode(request).finish()
+        const data = ${getMessageMethod(ctx, methodDesc.inputType, "encode")}(request).finish()
         const response = await this.rpc.request(ctx, "${maybePrefixPackage(fileDesc, serviceDesc.name)}", "${
-    methodDesc.name
-  }", data);
-        return ${outputType}.decode(new ${BinaryReader}(response));
+          methodDesc.name
+        }", data);
+        return ${getMessageMethod(ctx, methodDesc.outputType, "decode")}(new ${BinaryReader}(response));
       });
       return Promise.all(responses);
     }
@@ -421,11 +427,11 @@ function generateCachingRpcMethod(
  */
 export function generateRpcType(ctx: Context, hasStreamingMethods: boolean): Code {
   const { options } = ctx;
-  const metadata = options.metadataType ? imp(options.metadataType) : imp("Metadata@@grpc/grpc-js");
-  const metadataType = metadata.symbol;
+  const metadata = options.metadataType ? imp(options.metadataType) : imp("t:Metadata@@grpc/grpc-js");
   const maybeContext = options.context ? "<Context>" : "";
   const maybeContextParam = options.context ? "ctx: Context," : "";
-  const maybeMetadataParam = options.metadataType || options.addGrpcMetadata ? `metadata?: ${metadataType},` : "";
+  // Use the import itself, so it is added even if no method of the service refers to it.
+  const maybeMetadataParam = options.metadataType || options.addGrpcMetadata ? code`metadata?: ${metadata},` : "";
   const maybeAbortSignalParam = options.useAbortSignal ? "abortSignal?: AbortSignal," : "";
   const methods = [[code`request`, code`Uint8Array`, code`Promise<Uint8Array>`]];
   const additionalMethods = [];
@@ -473,19 +479,21 @@ export function generateRpcType(ctx: Context, hasStreamingMethods: boolean): Cod
   return joinCode(chunks, { on: "\n" });
 }
 
-export function generateDataLoadersType(): Code {
+export function generateDataLoadersType(ctx: Context): Code {
+  const maybeExport = ctx.options.exportCommonSymbols ? "export" : "";
   // TODO Maybe should be a generic `Context.get<T>(id, () => T): T` method
   return code`
-    export interface DataLoaders {
+    ${maybeExport} interface DataLoaders {
       rpcDataLoaderOptions?: DataLoaderOptions;
       getDataLoader<T>(identifier: string, constructorFn: () => T): T;
     }
   `;
 }
 
-export function generateDataLoaderOptionsType(): Code {
+export function generateDataLoaderOptionsType(ctx: Context): Code {
+  const maybeExport = ctx.options.exportCommonSymbols ? "export" : "";
   return code`
-    export interface DataLoaderOptions {
+    ${maybeExport} interface DataLoaderOptions {
       cache?: boolean;
     }
   `;

@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package sjzy_regression;
+
+import "google/protobuf/timestamp.proto";
+
+enum State {
+  STATE_UNSPECIFIED = 0;
+  STATE_ACTIVE = 1;
+}
+
+message Child {
+  optional int32 item_count = 1;
+  optional int64 item_id = 2;
+}
+
+message PatchRequest {
+  optional int32 item_count = 1;
+  optional int64 item_id = 2;
+  optional State state = 3;
+  string PascalName = 4;
+  Child nested_child = 5;
+  repeated Child child_list = 6;
+  map<string, Child> children_by_key = 7;
+  google.protobuf.Timestamp start_time = 8;
+}
+
+service PatchService {
+  rpc Update(PatchRequest) returns (PatchRequest);
+}

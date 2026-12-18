@@ -6,14 +6,26 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 export const protobufPackage = "foo";
 
+export const protobufFileName = "fieldoption-jstype-with-forcelong-bigint.proto";
+
 export interface FieldOption {
   normalField: bigint;
   numberField: number;
   stringField: string;
 }
 
+export interface RepeatedFieldOption {
+  numberField: number[];
+  stringField: string[];
+  packedField: string[];
+}
+
+export interface OptionalFieldOption {
+  stringField?: string | undefined;
+}
+
 function createBaseFieldOption(): FieldOption {
-  return { normalField: 0n, numberField: 0, stringField: "" };
+  return { normalField: 0n, numberField: 0, stringField: "0" };
 }
 
 export const FieldOption: MessageFns<FieldOption> = {
@@ -30,7 +42,7 @@ export const FieldOption: MessageFns<FieldOption> = {
       }
       writer.uint32(16).int64(BigInt(message.numberField));
     }
-    if (message.stringField !== "") {
+    if (message.stringField !== "0") {
       if (BigInt.asIntN(64, BigInt(message.stringField)) !== BigInt(message.stringField)) {
         throw new globalThis.Error("value provided for field BigInt(message.stringField) of type int64 too large");
       }
@@ -41,106 +53,323 @@ export const FieldOption: MessageFns<FieldOption> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): FieldOption {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseFieldOption();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.normalField = reader.int64() as bigint;
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.numberField = longToNumber(reader.int64());
-          continue;
-        }
-        case 3: {
-          if (tag !== 24) {
-            break;
-          }
-
-          message.stringField = reader.int64().toString();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFieldOption();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.normalField = reader.int64() as bigint;
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.numberField = longToNumber(reader.int64());
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.stringField = reader.int64().toString();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): FieldOption {
     return {
       normalField: isSet(object.normalField) ? BigInt(object.normalField) : 0n,
       numberField: isSet(object.numberField) ? globalThis.Number(object.numberField) : 0,
-      stringField: isSet(object.stringField) ? globalThis.String(object.stringField) : "",
+      stringField: isSet(object.stringField) ? globalThis.String(object.stringField) : "0",
     };
   },
 
-  toJSON(message: FieldOption, isProto?: boolean): unknown {
+  toJSON(message: FieldOption): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.normalField !== 0n) {
       obj.normalField = message.normalField.toString();
-    }
-    if (Object.hasOwn(message, "normalField")) {
-      obj2.normalField = message.normalField !== undefined ? message.normalField.toString() : message.normalField;
     }
     if (message.numberField !== 0) {
       obj.numberField = globalThis.Number(message.numberField);
     }
-    if (Object.hasOwn(message, "numberField")) {
-      obj2.numberField = message.numberField !== undefined
-        ? globalThis.Number(message.numberField)
-        : message.numberField;
-    }
-    if (message.stringField !== "") {
+    if (message.stringField !== "0") {
       obj.stringField = globalThis.String(message.stringField);
     }
-    if (Object.hasOwn(message, "stringField")) {
-      obj2.stringField = message.stringField !== undefined
-        ? globalThis.String(message.stringField)
-        : message.stringField;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<FieldOption>, I>>(base?: I): FieldOption {
     return FieldOption.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<FieldOption>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): FieldOption {
+  fromPartial<I extends Exact<DeepPartial<FieldOption>, I>>(object: I): FieldOption {
     const message = createBaseFieldOption();
-    message.normalField = object.normalField ?? "0";
-    message.numberField = object.numberField ?? "0";
+    message.normalField = (object.normalField !== undefined && object.normalField !== null)
+      ? BigInt(object.normalField)
+      : 0n;
+    message.numberField = object.numberField ?? 0;
     message.stringField = object.stringField ?? "0";
+    return message;
+  },
+};
+
+function createBaseRepeatedFieldOption(): RepeatedFieldOption {
+  return { numberField: [], stringField: [], packedField: [] };
+}
+
+export const RepeatedFieldOption: MessageFns<RepeatedFieldOption> = {
+  encode(message: RepeatedFieldOption, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.numberField) {
+      if (BigInt.asIntN(64, BigInt(v!)) !== BigInt(v!)) {
+        throw new globalThis.Error("value provided for field BigInt(v!) of type int64 too large");
+      }
+      writer.uint32(8).int64(BigInt(v!));
+    }
+    for (const v of message.stringField) {
+      if (BigInt.asIntN(64, BigInt(v!)) !== BigInt(v!)) {
+        throw new globalThis.Error("value provided for field BigInt(v!) of type int64 too large");
+      }
+      writer.uint32(16).int64(BigInt(v!));
+    }
+    if (message.packedField.length !== 0) {
+      writer.uint32(26).fork();
+      for (const v of message.packedField) {
+        if (BigInt.asIntN(64, BigInt(v)) !== BigInt(v)) {
+          throw new globalThis.Error("a value provided in array field packedField of type int64 is too large");
+        }
+        writer.int64(BigInt(v));
+      }
+      writer.join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RepeatedFieldOption {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseRepeatedFieldOption();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag === 8) {
+              message.numberField.push(longToNumber(reader.int64()));
+
+              continue;
+            }
+
+            if (tag === 10) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.numberField.push(longToNumber(reader.int64()));
+              }
+
+              continue;
+            }
+
+            break;
+          }
+          case 2: {
+            if (tag === 16) {
+              message.stringField.push(reader.int64().toString());
+
+              continue;
+            }
+
+            if (tag === 18) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.stringField.push(reader.int64().toString());
+              }
+
+              continue;
+            }
+
+            break;
+          }
+          case 3: {
+            if (tag === 24) {
+              message.packedField.push(reader.int64().toString());
+
+              continue;
+            }
+
+            if (tag === 26) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.packedField.push(reader.int64().toString());
+              }
+
+              continue;
+            }
+
+            break;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): RepeatedFieldOption {
+    return {
+      numberField: globalThis.Array.isArray(object?.numberField)
+        ? object.numberField.map((e: any) => globalThis.Number(e))
+        : [],
+      stringField: globalThis.Array.isArray(object?.stringField)
+        ? object.stringField.map((e: any) => globalThis.String(e))
+        : [],
+      packedField: globalThis.Array.isArray(object?.packedField)
+        ? object.packedField.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: RepeatedFieldOption): unknown {
+    const obj: any = {};
+    if (message.numberField?.length) {
+      obj.numberField = message.numberField.map((e) => globalThis.Number(e));
+    }
+    if (message.stringField?.length) {
+      obj.stringField = message.stringField.map((e) => globalThis.String(e));
+    }
+    if (message.packedField?.length) {
+      obj.packedField = message.packedField.map((e) => globalThis.String(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<RepeatedFieldOption>, I>>(base?: I): RepeatedFieldOption {
+    return RepeatedFieldOption.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<RepeatedFieldOption>, I>>(object: I): RepeatedFieldOption {
+    const message = createBaseRepeatedFieldOption();
+    message.numberField = object.numberField?.map((e) => e) || [];
+    message.stringField = object.stringField?.map((e) => e) || [];
+    message.packedField = object.packedField?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseOptionalFieldOption(): OptionalFieldOption {
+  return { stringField: undefined };
+}
+
+export const OptionalFieldOption: MessageFns<OptionalFieldOption> = {
+  encode(message: OptionalFieldOption, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.stringField !== undefined) {
+      if (BigInt.asIntN(64, BigInt(message.stringField)) !== BigInt(message.stringField)) {
+        throw new globalThis.Error("value provided for field BigInt(message.stringField) of type int64 too large");
+      }
+      writer.uint32(8).int64(BigInt(message.stringField));
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): OptionalFieldOption {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseOptionalFieldOption();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.stringField = reader.int64().toString();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): OptionalFieldOption {
+    return { stringField: isSet(object.stringField) ? globalThis.String(object.stringField) : undefined };
+  },
+
+  toJSON(message: OptionalFieldOption): unknown {
+    const obj: any = {};
+    if (message.stringField !== undefined) {
+      obj.stringField = globalThis.String(message.stringField);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OptionalFieldOption>, I>>(base?: I): OptionalFieldOption {
+    return OptionalFieldOption.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OptionalFieldOption>, I>>(object: I): OptionalFieldOption {
+    const message = createBaseOptionalFieldOption();
+    message.stringField = object.stringField ?? undefined;
     return message;
   },
 };
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | bigint | undefined;
 
-export type DeepPartial<T> = T extends Builtin ? T
-  : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
+export type DeepPartial<T> = T extends bigint ? string | number | bigint
+  : T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function longToNumber(int64: { toString(): string }): number {
   const num = globalThis.Number(int64.toString());
@@ -161,7 +390,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

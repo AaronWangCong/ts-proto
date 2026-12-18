@@ -1,11 +1,13 @@
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
-import { collectFiles, resolveIntegrationTargets, runCommand } from "./script-helpers";
+import * as fs from "fs";
+import * as path from "path";
+import { collectFiles, isWithinDir, resolveIntegrationTargets, runCommand } from "./script-helpers";
 
-const integrationDir = path.dirname(fileURLToPath(import.meta.url));
+const integrationDir = __dirname;
 const repoDir = path.resolve(integrationDir, "..");
-const pluginPath = path.resolve(repoDir, process.platform === "win32" ? "protoc-gen-ts_proto.bat" : "protoc-gen-ts_proto");
+const pluginPath = path.resolve(
+  repoDir,
+  process.platform === "win32" ? "protoc-gen-ts_proto.bat" : "protoc-gen-ts_proto",
+);
 
 main();
 
@@ -29,11 +31,17 @@ function main() {
       continue;
     }
 
-    const nodeOptions = process.env.NODE_OPTIONS?.includes("--import tsx")
-      ? process.env.NODE_OPTIONS
-      : [process.env.NODE_OPTIONS, "--import tsx"].filter(Boolean).join(" ");
-
-    const tsProtoOpt = ["annotateFilesWithVersion=false","forceLong=string", parameters].filter(Boolean).join(",");
+    const fixture = testName.split("/")[0];
+    const sjzyMode =
+      !isWithinDir(target, integrationDir) || fixture === "empty-repeated" || fixture?.startsWith("sjzy-") === true;
+    const defaults = { annotateFilesWithVersion: false, sjzyMode, ...(sjzyMode ? { forceLong: "string" } : {}) };
+    const explicitKeys = new Set(
+      parameters.split(",").map((parameter) => parameter.substring(0, parameter.indexOf("="))),
+    );
+    const defaultParameters = Object.entries(defaults)
+      .filter(([key]) => !explicitKeys.has(key))
+      .map(([key, value]) => `${key}=${value}`);
+    const tsProtoOpt = [...defaultParameters, parameters].filter(Boolean).join(",");
 
     runCommand(
       "protoc",
@@ -48,7 +56,8 @@ function main() {
         cwd: target,
         env: {
           ...process.env,
-          NODE_OPTIONS: nodeOptions,
+          TS_PROTO_DEV: "1",
+          TSX_TSCONFIG_PATH: path.join(repoDir, "tsconfig.json"),
         },
       },
     );

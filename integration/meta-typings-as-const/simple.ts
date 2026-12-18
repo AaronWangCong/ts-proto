@@ -3,10 +3,12 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
-import { FileDescriptorProto as FileDescriptorProto1 } from "ts-proto-descriptors";
+import type { FileDescriptorProto as FileDescriptorProto1 } from "ts-proto-descriptors";
 import { protoMetadata as protoMetadata1 } from "./google/protobuf/descriptor";
 
 export const protobufPackage = "simple";
+
+export const protobufFileName = "simple.proto";
 
 export enum TestEnum {
   VALUE_A = 0,
@@ -33,34 +35,46 @@ export const Test: MessageFns<Test> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Test {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseTest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.enum = reader.int32() as any;
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseTest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.enum = reader.int32() as any;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 };
+
+type ProtoMetaEnumOptions = { options?: { [key: string]: any }; values?: { [key: string]: { [key: string]: any } } };
 
 type ProtoMetaMessageOptions = {
   options?: { [key: string]: any };
   fields?: { [key: string]: { [key: string]: any } };
   oneof?: { [key: string]: { [key: string]: any } };
   nested?: { [key: string]: ProtoMetaMessageOptions };
+  enums?: { [key: string]: ProtoMetaEnumOptions };
 };
 
 export interface ProtoMetadata {
@@ -73,7 +87,7 @@ export interface ProtoMetadata {
       [key: string]: { options?: { [key: string]: any }; methods?: { [key: string]: { [key: string]: any } } };
     };
     messages?: { [key: string]: ProtoMetaMessageOptions };
-    enums?: { [key: string]: { options?: { [key: string]: any }; values?: { [key: string]: { [key: string]: any } } } };
+    enums?: { [key: string]: ProtoMetaEnumOptions };
   };
 }
 
@@ -84,6 +98,7 @@ export const protoMetadata = {
     "dependency": ["google/protobuf/descriptor.proto"],
     "publicDependency": [],
     "weakDependency": [],
+    "optionDependency": [],
     "messageType": [{
       "name": "Test",
       "field": [{
@@ -107,17 +122,35 @@ export const protoMetadata = {
       "options": undefined,
       "reservedRange": [],
       "reservedName": [],
+      "visibility": 0,
     }],
     "enumType": [{
       "name": "TestEnum",
-      "value": [{ "name": "VALUE_A", "number": 0, "options": { "deprecated": false, "uninterpretedOption": [] } }, {
+      "value": [{
+        "name": "VALUE_A",
+        "number": 0,
+        "options": {
+          "deprecated": false,
+          "features": undefined,
+          "debugRedact": false,
+          "featureSupport": undefined,
+          "uninterpretedOption": [],
+        },
+      }, {
         "name": "VALUE_B",
         "number": 1,
-        "options": { "deprecated": false, "uninterpretedOption": [] },
+        "options": {
+          "deprecated": false,
+          "features": undefined,
+          "debugRedact": false,
+          "featureSupport": undefined,
+          "uninterpretedOption": [],
+        },
       }],
       "options": undefined,
       "reservedRange": [],
       "reservedName": [],
+      "visibility": 0,
     }],
     "service": [],
     "extension": [{
@@ -144,6 +177,7 @@ export const protoMetadata = {
       }],
     },
     "syntax": "proto3",
+    "edition": 0,
   },
   references: { ".simple.TestEnum": TestEnum, ".simple.Test": Test },
   dependencies: [protoMetadata1],

@@ -2,27 +2,29 @@
 // source: hero.proto
 
 /* eslint-disable */
-import { Metadata } from "@grpc/grpc-js";
+import type { Metadata, ServerDuplexStream, ServerUnaryCall } from "@grpc/grpc-js";
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
 
 export const protobufPackage = "hero";
 
+export const protobufFileName = "hero.proto";
+
 export interface HeroById {
-  id?: number | undefined;
+  id: number;
 }
 
 export interface VillainById {
-  id?: number | undefined;
+  id: number;
 }
 
 export interface Hero {
-  id?: number | undefined;
+  id: number;
   name: string;
 }
 
 export interface Villain {
-  id?: number | undefined;
+  id: number;
   name: string;
 }
 
@@ -37,11 +39,23 @@ export interface HeroServiceClient {
 }
 
 export interface HeroServiceController {
-  findOneHero(request: HeroById, metadata?: Metadata): Promise<Hero> | Observable<Hero> | Hero;
+  findOneHero(
+    request: HeroById,
+    metadata?: Metadata,
+    call?: ServerUnaryCall<HeroById, Hero>,
+  ): Promise<Hero> | Observable<Hero> | Hero;
 
-  findOneVillain(request: VillainById, metadata?: Metadata): Promise<Villain> | Observable<Villain> | Villain;
+  findOneVillain(
+    request: VillainById,
+    metadata?: Metadata,
+    call?: ServerUnaryCall<VillainById, Villain>,
+  ): Promise<Villain> | Observable<Villain> | Villain;
 
-  findManyVillain(request: Observable<VillainById>, metadata?: Metadata): Observable<Villain>;
+  findManyVillain(
+    request: Observable<VillainById>,
+    metadata?: Metadata,
+    call?: ServerDuplexStream<VillainById, Villain>,
+  ): Observable<Villain>;
 }
 
 export function HeroServiceControllerMethods() {
@@ -50,11 +64,13 @@ export function HeroServiceControllerMethods() {
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("HeroService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
     }
     const grpcStreamMethods: string[] = ["findManyVillain"];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcStreamMethod("HeroService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
     }
   };
 }

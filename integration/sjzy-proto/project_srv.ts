@@ -8,6 +8,8 @@ import { CreateMeetingRequest, FindMeetingResponse, IdRequest } from "./project_
 
 export const protobufPackage = "sjzy_proto";
 
+export const protobufFileName = "project_srv.proto";
+
 export interface Meeting {
   /** 创建会议 */
   Create(request: CreateMeetingRequest): Promise<Empty>;

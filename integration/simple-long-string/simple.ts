@@ -8,10 +8,12 @@ import { UInt64Value } from "./google/protobuf/wrappers";
 
 export const protobufPackage = "simple";
 
+export const protobufFileName = "simple.proto";
+
 export interface Numbers {
   double: number;
   float: number;
-  int32?: number | undefined;
+  int32: number;
   int64: string;
   uint32: number;
   uint64: string;
@@ -30,15 +32,15 @@ function createBaseNumbers(): Numbers {
     double: 0,
     float: 0,
     int32: 0,
-    int64: "",
+    int64: "0",
     uint32: 0,
-    uint64: "",
+    uint64: "0",
     sint32: 0,
-    sint64: "",
+    sint64: "0",
     fixed32: 0,
-    fixed64: "",
+    fixed64: "0",
     sfixed32: 0,
-    sfixed64: "",
+    sfixed64: "0",
     guint64: undefined,
     timestamp: undefined,
   };
@@ -52,34 +54,34 @@ export const Numbers: MessageFns<Numbers> = {
     if (message.float !== 0) {
       writer.uint32(21).float(message.float);
     }
-    if (message.int32 !== undefined && message.int32 !== 0) {
+    if (message.int32 !== 0) {
       writer.uint32(24).int32(message.int32);
     }
-    if (message.int64 !== "") {
+    if (message.int64 !== "0") {
       writer.uint32(32).int64(message.int64);
     }
     if (message.uint32 !== 0) {
       writer.uint32(40).uint32(message.uint32);
     }
-    if (message.uint64 !== "") {
+    if (message.uint64 !== "0") {
       writer.uint32(48).uint64(message.uint64);
     }
     if (message.sint32 !== 0) {
       writer.uint32(56).sint32(message.sint32);
     }
-    if (message.sint64 !== "") {
+    if (message.sint64 !== "0") {
       writer.uint32(64).sint64(message.sint64);
     }
     if (message.fixed32 !== 0) {
       writer.uint32(77).fixed32(message.fixed32);
     }
-    if (message.fixed64 !== "") {
+    if (message.fixed64 !== "0") {
       writer.uint32(81).fixed64(message.fixed64);
     }
     if (message.sfixed32 !== 0) {
       writer.uint32(93).sfixed32(message.sfixed32);
     }
-    if (message.sfixed64 !== "") {
+    if (message.sfixed64 !== "0") {
       writer.uint32(97).sfixed64(message.sfixed64);
     }
     if (message.guint64 !== undefined) {
@@ -93,282 +95,252 @@ export const Numbers: MessageFns<Numbers> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Numbers {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseNumbers();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 9) {
-            break;
-          }
-
-          message.double = reader.double();
-          continue;
-        }
-        case 2: {
-          if (tag !== 21) {
-            break;
-          }
-
-          message.float = reader.float();
-          continue;
-        }
-        case 3: {
-          if (tag !== 24) {
-            break;
-          }
-
-          message.int32 = reader.int32();
-          continue;
-        }
-        case 4: {
-          if (tag !== 32) {
-            break;
-          }
-
-          message.int64 = reader.int64().toString();
-          continue;
-        }
-        case 5: {
-          if (tag !== 40) {
-            break;
-          }
-
-          message.uint32 = reader.uint32();
-          continue;
-        }
-        case 6: {
-          if (tag !== 48) {
-            break;
-          }
-
-          message.uint64 = reader.uint64().toString();
-          continue;
-        }
-        case 7: {
-          if (tag !== 56) {
-            break;
-          }
-
-          message.sint32 = reader.sint32();
-          continue;
-        }
-        case 8: {
-          if (tag !== 64) {
-            break;
-          }
-
-          message.sint64 = reader.sint64().toString();
-          continue;
-        }
-        case 9: {
-          if (tag !== 77) {
-            break;
-          }
-
-          message.fixed32 = reader.fixed32();
-          continue;
-        }
-        case 10: {
-          if (tag !== 81) {
-            break;
-          }
-
-          message.fixed64 = reader.fixed64().toString();
-          continue;
-        }
-        case 11: {
-          if (tag !== 93) {
-            break;
-          }
-
-          message.sfixed32 = reader.sfixed32();
-          continue;
-        }
-        case 12: {
-          if (tag !== 97) {
-            break;
-          }
-
-          message.sfixed64 = reader.sfixed64().toString();
-          continue;
-        }
-        case 13: {
-          if (tag !== 106) {
-            break;
-          }
-
-          message.guint64 = UInt64Value.decode(reader, reader.uint32()).value;
-          continue;
-        }
-        case 14: {
-          if (tag !== 114) {
-            break;
-          }
-
-          message.timestamp = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseNumbers();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 9) {
+              break;
+            }
+
+            message.double = reader.double();
+            continue;
+          }
+          case 2: {
+            if (tag !== 21) {
+              break;
+            }
+
+            message.float = reader.float();
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.int32 = reader.int32();
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.int64 = reader.int64().toString();
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.uint32 = reader.uint32();
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.uint64 = reader.uint64().toString();
+            continue;
+          }
+          case 7: {
+            if (tag !== 56) {
+              break;
+            }
+
+            message.sint32 = reader.sint32();
+            continue;
+          }
+          case 8: {
+            if (tag !== 64) {
+              break;
+            }
+
+            message.sint64 = reader.sint64().toString();
+            continue;
+          }
+          case 9: {
+            if (tag !== 77) {
+              break;
+            }
+
+            message.fixed32 = reader.fixed32();
+            continue;
+          }
+          case 10: {
+            if (tag !== 81) {
+              break;
+            }
+
+            message.fixed64 = reader.fixed64().toString();
+            continue;
+          }
+          case 11: {
+            if (tag !== 93) {
+              break;
+            }
+
+            message.sfixed32 = reader.sfixed32();
+            continue;
+          }
+          case 12: {
+            if (tag !== 97) {
+              break;
+            }
+
+            message.sfixed64 = reader.sfixed64().toString();
+            continue;
+          }
+          case 13: {
+            if (tag !== 106) {
+              break;
+            }
+
+            message.guint64 = UInt64Value.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 14: {
+            if (tag !== 114) {
+              break;
+            }
+
+            message.timestamp = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Numbers {
     return {
       double: isSet(object.double) ? globalThis.Number(object.double) : 0,
       float: isSet(object.float) ? globalThis.Number(object.float) : 0,
-      int32: isSet(object.int32) ? globalThis.Number(object.int32) : undefined,
-      int64: isSet(object.int64) ? globalThis.String(object.int64) : "",
+      int32: isSet(object.int32) ? globalThis.Number(object.int32) : 0,
+      int64: isSet(object.int64) ? globalThis.String(object.int64) : "0",
       uint32: isSet(object.uint32) ? globalThis.Number(object.uint32) : 0,
-      uint64: isSet(object.uint64) ? globalThis.String(object.uint64) : "",
+      uint64: isSet(object.uint64) ? globalThis.String(object.uint64) : "0",
       sint32: isSet(object.sint32) ? globalThis.Number(object.sint32) : 0,
-      sint64: isSet(object.sint64) ? globalThis.String(object.sint64) : "",
+      sint64: isSet(object.sint64) ? globalThis.String(object.sint64) : "0",
       fixed32: isSet(object.fixed32) ? globalThis.Number(object.fixed32) : 0,
-      fixed64: isSet(object.fixed64) ? globalThis.String(object.fixed64) : "",
+      fixed64: isSet(object.fixed64) ? globalThis.String(object.fixed64) : "0",
       sfixed32: isSet(object.sfixed32) ? globalThis.Number(object.sfixed32) : 0,
-      sfixed64: isSet(object.sfixed64) ? globalThis.String(object.sfixed64) : "",
+      sfixed64: isSet(object.sfixed64) ? globalThis.String(object.sfixed64) : "0",
       guint64: isSet(object.guint64) ? globalThis.String(object.guint64) : undefined,
       timestamp: isSet(object.timestamp) ? fromJsonTimestamp(object.timestamp) : undefined,
     };
   },
 
-  toJSON(message: Numbers, isProto?: boolean): unknown {
+  toJSON(message: Numbers): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.double !== 0) {
-      obj.double = message.double;
-    }
-    if (Object.hasOwn(message, "double")) {
-      obj2.double = message.double !== undefined ? message.double : message.double;
+      obj.double = floatToJson(message.double);
     }
     if (message.float !== 0) {
-      obj.float = message.float;
+      obj.float = floatToJson(message.float);
     }
-    if (Object.hasOwn(message, "float")) {
-      obj2.float = message.float !== undefined ? message.float : message.float;
-    }
-    if (message.int32 !== undefined && message.int32 !== 0) {
+    if (message.int32 !== 0) {
       obj.int32 = Math.round(message.int32);
     }
-    if (Object.hasOwn(message, "int32")) {
-      obj2.int32 = message.int32 !== undefined ? Math.round(message.int32) : message.int32;
-    }
-    if (message.int64 !== "") {
+    if (message.int64 !== "0") {
       obj.int64 = message.int64;
-    }
-    if (Object.hasOwn(message, "int64")) {
-      obj2.int64 = message.int64 !== undefined ? message.int64 : message.int64;
     }
     if (message.uint32 !== 0) {
       obj.uint32 = Math.round(message.uint32);
     }
-    if (Object.hasOwn(message, "uint32")) {
-      obj2.uint32 = message.uint32 !== undefined ? Math.round(message.uint32) : message.uint32;
-    }
-    if (message.uint64 !== "") {
+    if (message.uint64 !== "0") {
       obj.uint64 = message.uint64;
-    }
-    if (Object.hasOwn(message, "uint64")) {
-      obj2.uint64 = message.uint64 !== undefined ? message.uint64 : message.uint64;
     }
     if (message.sint32 !== 0) {
       obj.sint32 = Math.round(message.sint32);
     }
-    if (Object.hasOwn(message, "sint32")) {
-      obj2.sint32 = message.sint32 !== undefined ? Math.round(message.sint32) : message.sint32;
-    }
-    if (message.sint64 !== "") {
+    if (message.sint64 !== "0") {
       obj.sint64 = message.sint64;
-    }
-    if (Object.hasOwn(message, "sint64")) {
-      obj2.sint64 = message.sint64 !== undefined ? message.sint64 : message.sint64;
     }
     if (message.fixed32 !== 0) {
       obj.fixed32 = Math.round(message.fixed32);
     }
-    if (Object.hasOwn(message, "fixed32")) {
-      obj2.fixed32 = message.fixed32 !== undefined ? Math.round(message.fixed32) : message.fixed32;
-    }
-    if (message.fixed64 !== "") {
+    if (message.fixed64 !== "0") {
       obj.fixed64 = message.fixed64;
-    }
-    if (Object.hasOwn(message, "fixed64")) {
-      obj2.fixed64 = message.fixed64 !== undefined ? message.fixed64 : message.fixed64;
     }
     if (message.sfixed32 !== 0) {
       obj.sfixed32 = Math.round(message.sfixed32);
     }
-    if (Object.hasOwn(message, "sfixed32")) {
-      obj2.sfixed32 = message.sfixed32 !== undefined ? Math.round(message.sfixed32) : message.sfixed32;
-    }
-    if (message.sfixed64 !== "") {
+    if (message.sfixed64 !== "0") {
       obj.sfixed64 = message.sfixed64;
-    }
-    if (Object.hasOwn(message, "sfixed64")) {
-      obj2.sfixed64 = message.sfixed64 !== undefined ? message.sfixed64 : message.sfixed64;
     }
     if (message.guint64 !== undefined) {
       obj.guint64 = message.guint64;
     }
-    if (Object.hasOwn(message, "guint64")) {
-      obj2.guint64 = message.guint64 !== undefined ? message.guint64 : message.guint64;
-    }
     if (message.timestamp !== undefined) {
       obj.timestamp = message.timestamp.toISOString();
     }
-    if (Object.hasOwn(message, "timestamp")) {
-      obj2.timestamp = message.timestamp !== undefined ? message.timestamp.toISOString() : message.timestamp;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Numbers>, I>>(base?: I): Numbers {
     return Numbers.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Numbers>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): Numbers {
+  fromPartial<I extends Exact<DeepPartial<Numbers>, I>>(object: I): Numbers {
     const message = createBaseNumbers();
     message.double = object.double ?? 0;
     message.float = object.float ?? 0;
-    message.int32 = object.int32 ?? (options?.defaultZeroFields?.includes("int32") ? 0 : undefined);
+    message.int32 = object.int32 ?? 0;
     message.int64 = object.int64 ?? "0";
     message.uint32 = object.uint32 ?? 0;
-    message.uint64 = object.uint64 ?? "";
+    message.uint64 = object.uint64 ?? "0";
     message.sint32 = object.sint32 ?? 0;
-    message.sint64 = object.sint64 ?? "";
+    message.sint64 = object.sint64 ?? "0";
     message.fixed32 = object.fixed32 ?? 0;
-    message.fixed64 = object.fixed64 ?? "";
+    message.fixed64 = object.fixed64 ?? "0";
     message.sfixed32 = object.sfixed32 ?? 0;
-    message.sfixed64 = object.sfixed64 ?? "";
+    message.sfixed64 = object.sfixed64 ?? "0";
     message.guint64 = object.guint64 ?? undefined;
     message.timestamp = object.timestamp ?? undefined;
     return message;
   },
 };
 
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function toTimestamp(date: Date): Timestamp {
-  const seconds = Math.trunc(date.getTime() / 1_000).toString();
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  const seconds = Math.floor(date.getTime() / 1_000).toString();
+  const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
   return { seconds, nanos };
 }
 
@@ -396,7 +368,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

@@ -11,6 +11,8 @@ import { StringValue } from "./google/protobuf/wrappers";
 
 export const protobufPackage = "rpx";
 
+export const protobufFileName = "example.proto";
+
 export interface DashFlash {
   msg: string;
   type: DashFlash_Type;
@@ -116,34 +118,43 @@ export const DashFlash: MessageFns<DashFlash> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashFlash {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDashFlash();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.msg = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.type = reader.int32() as any;
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDashFlash();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.msg = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.type = reader.int32() as any;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): DashFlash {
@@ -153,31 +164,21 @@ export const DashFlash: MessageFns<DashFlash> = {
     };
   },
 
-  toJSON(message: DashFlash, isProto?: boolean): unknown {
+  toJSON(message: DashFlash): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.msg !== "") {
       obj.msg = message.msg;
-    }
-    if (Object.hasOwn(message, "msg")) {
-      obj2.msg = message.msg !== undefined ? message.msg : message.msg;
     }
     if (message.type !== 0) {
       obj.type = dashFlash_TypeToJSON(message.type);
     }
-    if (Object.hasOwn(message, "type")) {
-      obj2.type = message.type !== undefined ? dashFlash_TypeToJSON(message.type) : message.type;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<DashFlash>, I>>(base?: I): DashFlash {
     return DashFlash.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<DashFlash>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): DashFlash {
+  fromPartial<I extends Exact<DeepPartial<DashFlash>, I>>(object: I): DashFlash {
     const message = createBaseDashFlash();
     message.msg = object.msg ?? "";
     message.type = object.type ?? 0;
@@ -197,52 +198,59 @@ export const DashUserSettingsState: MessageFns<DashUserSettingsState> = {
     if (message.urls !== undefined) {
       DashUserSettingsState_URLs.encode(message.urls, writer.uint32(50).fork()).join();
     }
-    if (message.flashes !== undefined && message.flashes.length !== 0) {
-      for (const v of message.flashes) {
-        DashFlash.encode(v!, writer.uint32(58).fork()).join();
-      }
+    for (const v of message.flashes) {
+      DashFlash.encode(v!, writer.uint32(58).fork()).join();
     }
     return writer;
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashUserSettingsState {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDashUserSettingsState();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.email = reader.string();
-          continue;
-        }
-        case 6: {
-          if (tag !== 50) {
-            break;
-          }
-
-          message.urls = DashUserSettingsState_URLs.decode(reader, reader.uint32());
-          continue;
-        }
-        case 7: {
-          if (tag !== 58) {
-            break;
-          }
-
-          message.flashes?.push(DashFlash.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDashUserSettingsState();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.email = reader.string();
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.urls = DashUserSettingsState_URLs.decode(reader, reader.uint32());
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.flashes.push(DashFlash.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): DashUserSettingsState {
@@ -253,43 +261,30 @@ export const DashUserSettingsState: MessageFns<DashUserSettingsState> = {
     };
   },
 
-  toJSON(message: DashUserSettingsState, isProto?: boolean): unknown {
+  toJSON(message: DashUserSettingsState): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.email !== "") {
       obj.email = message.email;
-    }
-    if (Object.hasOwn(message, "email")) {
-      obj2.email = message.email !== undefined ? message.email : message.email;
     }
     if (message.urls !== undefined) {
       obj.urls = DashUserSettingsState_URLs.toJSON(message.urls);
     }
-    if (Object.hasOwn(message, "urls")) {
-      obj2.urls = message.urls !== undefined ? DashUserSettingsState_URLs.toJSON(message.urls, true) : message.urls;
-    }
     if (message.flashes?.length) {
-      obj.flashes = message.flashes?.map((e) => DashFlash.toJSON(e));
+      obj.flashes = message.flashes.map((e) => DashFlash.toJSON(e));
     }
-    if (message.flashes) {
-      obj2.flashes = message.flashes?.map((e) => DashFlash.toJSON(e, true));
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<DashUserSettingsState>, I>>(base?: I): DashUserSettingsState {
     return DashUserSettingsState.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<DashUserSettingsState>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): DashUserSettingsState {
+  fromPartial<I extends Exact<DeepPartial<DashUserSettingsState>, I>>(object: I): DashUserSettingsState {
     const message = createBaseDashUserSettingsState();
     message.email = object.email ?? "";
     message.urls = (object.urls !== undefined && object.urls !== null)
-      ? DashUserSettingsState_URLs.fromPartial(object.urls, options)
+      ? DashUserSettingsState_URLs.fromPartial(object.urls)
       : undefined;
-    message.flashes = object.flashes?.map((e) => DashFlash.fromPartial(e, options)) as any;
+    message.flashes = object.flashes?.map((e) => DashFlash.fromPartial(e)) || [];
     return message;
   },
 };
@@ -311,68 +306,75 @@ export const DashUserSettingsState_URLs: MessageFns<DashUserSettingsState_URLs> 
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashUserSettingsState_URLs {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDashUserSettingsState_URLs();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.connectGoogle = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.connectGithub = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDashUserSettingsState_URLs();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.connectGoogle = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.connectGithub = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): DashUserSettingsState_URLs {
     return {
-      connectGoogle: isSet(object.connectGoogle) ? globalThis.String(object.connectGoogle) : "",
-      connectGithub: isSet(object.connectGithub) ? globalThis.String(object.connectGithub) : "",
+      connectGoogle: isSet(object.connectGoogle)
+        ? globalThis.String(object.connectGoogle)
+        : isSet(object.connect_google)
+        ? globalThis.String(object.connect_google)
+        : "",
+      connectGithub: isSet(object.connectGithub)
+        ? globalThis.String(object.connectGithub)
+        : isSet(object.connect_github)
+        ? globalThis.String(object.connect_github)
+        : "",
     };
   },
 
-  toJSON(message: DashUserSettingsState_URLs, isProto?: boolean): unknown {
+  toJSON(message: DashUserSettingsState_URLs): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.connectGoogle !== "") {
       obj.connectGoogle = message.connectGoogle;
-    }
-    if (Object.hasOwn(message, "connectGoogle")) {
-      obj2.connect_google = message.connectGoogle !== undefined ? message.connectGoogle : message.connectGoogle;
     }
     if (message.connectGithub !== "") {
       obj.connectGithub = message.connectGithub;
     }
-    if (Object.hasOwn(message, "connectGithub")) {
-      obj2.connect_github = message.connectGithub !== undefined ? message.connectGithub : message.connectGithub;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<DashUserSettingsState_URLs>, I>>(base?: I): DashUserSettingsState_URLs {
     return DashUserSettingsState_URLs.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<DashUserSettingsState_URLs>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): DashUserSettingsState_URLs {
+  fromPartial<I extends Exact<DeepPartial<DashUserSettingsState_URLs>, I>>(object: I): DashUserSettingsState_URLs {
     const message = createBaseDashUserSettingsState_URLs();
     message.connectGoogle = object.connectGoogle ?? "";
     message.connectGithub = object.connectGithub ?? "";
@@ -403,50 +405,59 @@ export const DashCred: MessageFns<DashCred> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashCred {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDashCred();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.description = reader.string();
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.metadata = reader.string();
-          continue;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message.token = reader.string();
-          continue;
-        }
-        case 7: {
-          if (tag !== 58) {
-            break;
-          }
-
-          message.id = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDashCred();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.description = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.metadata = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.token = reader.string();
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.id = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): DashCred {
@@ -458,43 +469,27 @@ export const DashCred: MessageFns<DashCred> = {
     };
   },
 
-  toJSON(message: DashCred, isProto?: boolean): unknown {
+  toJSON(message: DashCred): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.description !== "") {
       obj.description = message.description;
-    }
-    if (Object.hasOwn(message, "description")) {
-      obj2.description = message.description !== undefined ? message.description : message.description;
     }
     if (message.metadata !== "") {
       obj.metadata = message.metadata;
     }
-    if (Object.hasOwn(message, "metadata")) {
-      obj2.metadata = message.metadata !== undefined ? message.metadata : message.metadata;
-    }
     if (message.token !== "") {
       obj.token = message.token;
-    }
-    if (Object.hasOwn(message, "token")) {
-      obj2.token = message.token !== undefined ? message.token : message.token;
     }
     if (message.id !== "") {
       obj.id = message.id;
     }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? message.id : message.id;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<DashCred>, I>>(base?: I): DashCred {
     return DashCred.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<DashCred>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): DashCred {
+  fromPartial<I extends Exact<DeepPartial<DashCred>, I>>(object: I): DashCred {
     const message = createBaseDashCred();
     message.description = object.description ?? "";
     message.metadata = object.metadata ?? "";
@@ -521,34 +516,43 @@ export const DashAPICredsCreateReq: MessageFns<DashAPICredsCreateReq> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashAPICredsCreateReq {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDashAPICredsCreateReq();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.description = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.metadata = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDashAPICredsCreateReq();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.description = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.metadata = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): DashAPICredsCreateReq {
@@ -558,31 +562,21 @@ export const DashAPICredsCreateReq: MessageFns<DashAPICredsCreateReq> = {
     };
   },
 
-  toJSON(message: DashAPICredsCreateReq, isProto?: boolean): unknown {
+  toJSON(message: DashAPICredsCreateReq): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.description !== "") {
       obj.description = message.description;
-    }
-    if (Object.hasOwn(message, "description")) {
-      obj2.description = message.description !== undefined ? message.description : message.description;
     }
     if (message.metadata !== "") {
       obj.metadata = message.metadata;
     }
-    if (Object.hasOwn(message, "metadata")) {
-      obj2.metadata = message.metadata !== undefined ? message.metadata : message.metadata;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<DashAPICredsCreateReq>, I>>(base?: I): DashAPICredsCreateReq {
     return DashAPICredsCreateReq.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<DashAPICredsCreateReq>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): DashAPICredsCreateReq {
+  fromPartial<I extends Exact<DeepPartial<DashAPICredsCreateReq>, I>>(object: I): DashAPICredsCreateReq {
     const message = createBaseDashAPICredsCreateReq();
     message.description = object.description ?? "";
     message.metadata = object.metadata ?? "";
@@ -613,98 +607,95 @@ export const DashAPICredsUpdateReq: MessageFns<DashAPICredsUpdateReq> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashAPICredsUpdateReq {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDashAPICredsUpdateReq();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.credSid = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.description = reader.string();
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.metadata = reader.string();
-          continue;
-        }
-        case 5: {
-          if (tag !== 42) {
-            break;
-          }
-
-          message.id = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDashAPICredsUpdateReq();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.credSid = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.description = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.metadata = reader.string();
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.id = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): DashAPICredsUpdateReq {
     return {
-      credSid: isSet(object.credSid) ? globalThis.String(object.credSid) : "",
+      credSid: isSet(object.credSid)
+        ? globalThis.String(object.credSid)
+        : isSet(object.cred_sid)
+        ? globalThis.String(object.cred_sid)
+        : "",
       description: isSet(object.description) ? globalThis.String(object.description) : "",
       metadata: isSet(object.metadata) ? globalThis.String(object.metadata) : "",
       id: isSet(object.id) ? globalThis.String(object.id) : "",
     };
   },
 
-  toJSON(message: DashAPICredsUpdateReq, isProto?: boolean): unknown {
+  toJSON(message: DashAPICredsUpdateReq): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.credSid !== "") {
       obj.credSid = message.credSid;
-    }
-    if (Object.hasOwn(message, "credSid")) {
-      obj2.cred_sid = message.credSid !== undefined ? message.credSid : message.credSid;
     }
     if (message.description !== "") {
       obj.description = message.description;
     }
-    if (Object.hasOwn(message, "description")) {
-      obj2.description = message.description !== undefined ? message.description : message.description;
-    }
     if (message.metadata !== "") {
       obj.metadata = message.metadata;
-    }
-    if (Object.hasOwn(message, "metadata")) {
-      obj2.metadata = message.metadata !== undefined ? message.metadata : message.metadata;
     }
     if (message.id !== "") {
       obj.id = message.id;
     }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? message.id : message.id;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<DashAPICredsUpdateReq>, I>>(base?: I): DashAPICredsUpdateReq {
     return DashAPICredsUpdateReq.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<DashAPICredsUpdateReq>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): DashAPICredsUpdateReq {
+  fromPartial<I extends Exact<DeepPartial<DashAPICredsUpdateReq>, I>>(object: I): DashAPICredsUpdateReq {
     const message = createBaseDashAPICredsUpdateReq();
     message.credSid = object.credSid ?? "";
     message.description = object.description ?? "";
@@ -731,68 +722,71 @@ export const DashAPICredsDeleteReq: MessageFns<DashAPICredsDeleteReq> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashAPICredsDeleteReq {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDashAPICredsDeleteReq();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.credSid = reader.string();
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.id = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDashAPICredsDeleteReq();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.credSid = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.id = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): DashAPICredsDeleteReq {
     return {
-      credSid: isSet(object.credSid) ? globalThis.String(object.credSid) : "",
+      credSid: isSet(object.credSid)
+        ? globalThis.String(object.credSid)
+        : isSet(object.cred_sid)
+        ? globalThis.String(object.cred_sid)
+        : "",
       id: isSet(object.id) ? globalThis.String(object.id) : "",
     };
   },
 
-  toJSON(message: DashAPICredsDeleteReq, isProto?: boolean): unknown {
+  toJSON(message: DashAPICredsDeleteReq): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.credSid !== "") {
       obj.credSid = message.credSid;
-    }
-    if (Object.hasOwn(message, "credSid")) {
-      obj2.cred_sid = message.credSid !== undefined ? message.credSid : message.credSid;
     }
     if (message.id !== "") {
       obj.id = message.id;
     }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? message.id : message.id;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<DashAPICredsDeleteReq>, I>>(base?: I): DashAPICredsDeleteReq {
     return DashAPICredsDeleteReq.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<DashAPICredsDeleteReq>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): DashAPICredsDeleteReq {
+  fromPartial<I extends Exact<DeepPartial<DashAPICredsDeleteReq>, I>>(object: I): DashAPICredsDeleteReq {
     const message = createBaseDashAPICredsDeleteReq();
     message.credSid = object.credSid ?? "";
     message.id = object.id ?? "";
@@ -811,34 +805,42 @@ export const Empty: MessageFns<Empty> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Empty {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseEmpty();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseEmpty();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(_: any): Empty {
     return {};
   },
 
-  toJSON(_: Empty, isProto?: boolean): unknown {
+  toJSON(_: Empty): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Empty>, I>>(base?: I): Empty {
     return Empty.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Empty>, I>>(_: I, options?: { defaultZeroFields?: string[] }): Empty {
+  fromPartial<I extends Exact<DeepPartial<Empty>, I>>(_: I): Empty {
     const message = createBaseEmpty();
     return message;
   },
@@ -864,39 +866,23 @@ export class DashStateClientImpl implements DashState {
     this.ChangeUserSettingsStream = this.ChangeUserSettingsStream.bind(this);
   }
 
-  UserSettings(
-    request: DeepPartial<Empty>,
-    metadata?: grpc.Metadata,
-    options?: { defaultZeroFields?: string[] },
-  ): Promise<DashUserSettingsState> {
-    const _request = Empty.fromPartial(request, options);
-    return this.rpc.unary(DashStateUserSettingsDesc, _request, Empty.toJSON(request as Empty, true), metadata);
+  UserSettings(request: DeepPartial<Empty>, metadata?: grpc.Metadata): Promise<DashUserSettingsState> {
+    return this.rpc.unary(DashStateUserSettingsDesc, Empty.fromPartial(request), metadata);
   }
 
-  ActiveUserSettingsStream(
-    request: DeepPartial<Empty>,
-    metadata?: grpc.Metadata,
-    options?: { defaultZeroFields?: string[] },
-  ): Observable<DashUserSettingsState> {
-    const _request = Empty.fromPartial(request, options);
-    return this.rpc.invoke(
-      DashStateActiveUserSettingsStreamDesc,
-      _request,
-      Empty.toJSON(request as Empty, true),
-      metadata,
-    );
+  ActiveUserSettingsStream(request: DeepPartial<Empty>, metadata?: grpc.Metadata): Observable<DashUserSettingsState> {
+    return this.rpc.invoke(DashStateActiveUserSettingsStreamDesc, Empty.fromPartial(request), metadata);
   }
 
   ChangeUserSettingsStream(
     request: Observable<DeepPartial<DashUserSettingsState>>,
     metadata?: grpc.Metadata,
-    options?: { defaultZeroFields?: string[] },
   ): Observable<DashUserSettingsState> {
     throw new Error("ts-proto does not yet support client streaming!");
   }
 }
 
-export const DashStateDesc = { serviceName: "rpx.DashState", servicePackage: "rpx" };
+export const DashStateDesc = { serviceName: "rpx.DashState" };
 
 export const DashStateUserSettingsDesc: UnaryMethodDefinitionish = {
   methodName: "UserSettings",
@@ -967,64 +953,24 @@ export class DashAPICredsClientImpl implements DashAPICreds {
     this.Uppercase = this.Uppercase.bind(this);
   }
 
-  Create(
-    request: DeepPartial<DashAPICredsCreateReq>,
-    metadata?: grpc.Metadata,
-    options?: { defaultZeroFields?: string[] },
-  ): Promise<DashCred> {
-    const _request = DashAPICredsCreateReq.fromPartial(request, options);
-    return this.rpc.unary(
-      DashAPICredsCreateDesc,
-      _request,
-      DashAPICredsCreateReq.toJSON(request as DashAPICredsCreateReq, true),
-      metadata,
-    );
+  Create(request: DeepPartial<DashAPICredsCreateReq>, metadata?: grpc.Metadata): Promise<DashCred> {
+    return this.rpc.unary(DashAPICredsCreateDesc, DashAPICredsCreateReq.fromPartial(request), metadata);
   }
 
-  Update(
-    request: DeepPartial<DashAPICredsUpdateReq>,
-    metadata?: grpc.Metadata,
-    options?: { defaultZeroFields?: string[] },
-  ): Promise<DashCred> {
-    const _request = DashAPICredsUpdateReq.fromPartial(request, options);
-    return this.rpc.unary(
-      DashAPICredsUpdateDesc,
-      _request,
-      DashAPICredsUpdateReq.toJSON(request as DashAPICredsUpdateReq, true),
-      metadata,
-    );
+  Update(request: DeepPartial<DashAPICredsUpdateReq>, metadata?: grpc.Metadata): Promise<DashCred> {
+    return this.rpc.unary(DashAPICredsUpdateDesc, DashAPICredsUpdateReq.fromPartial(request), metadata);
   }
 
-  Delete(
-    request: DeepPartial<DashAPICredsDeleteReq>,
-    metadata?: grpc.Metadata,
-    options?: { defaultZeroFields?: string[] },
-  ): Promise<DashCred> {
-    const _request = DashAPICredsDeleteReq.fromPartial(request, options);
-    return this.rpc.unary(
-      DashAPICredsDeleteDesc,
-      _request,
-      DashAPICredsDeleteReq.toJSON(request as DashAPICredsDeleteReq, true),
-      metadata,
-    );
+  Delete(request: DeepPartial<DashAPICredsDeleteReq>, metadata?: grpc.Metadata): Promise<DashCred> {
+    return this.rpc.unary(DashAPICredsDeleteDesc, DashAPICredsDeleteReq.fromPartial(request), metadata);
   }
 
-  Uppercase(
-    request: DeepPartial<StringValue>,
-    metadata?: grpc.Metadata,
-    options?: { defaultZeroFields?: string[] },
-  ): Promise<StringValue> {
-    const _request = StringValue.fromPartial(request, options);
-    return this.rpc.unary(
-      DashAPICredsUppercaseDesc,
-      _request,
-      StringValue.toJSON(request as StringValue, true),
-      metadata,
-    );
+  Uppercase(request: DeepPartial<StringValue>, metadata?: grpc.Metadata): Promise<StringValue> {
+    return this.rpc.unary(DashAPICredsUppercaseDesc, StringValue.fromPartial(request), metadata);
   }
 }
 
-export const DashAPICredsDesc = { serviceName: "rpx.DashAPICreds", servicePackage: "rpx" };
+export const DashAPICredsDesc = { serviceName: "rpx.DashAPICreds" };
 
 export const DashAPICredsCreateDesc: UnaryMethodDefinitionish = {
   methodName: "Create",
@@ -1129,7 +1075,6 @@ interface Rpc {
   unary<T extends UnaryMethodDefinitionish>(
     methodDesc: T,
     request: any,
-    protoReq: any,
     metadata: grpc.Metadata | undefined,
   ): Promise<any>;
   invoke<T extends UnaryMethodDefinitionish>(
@@ -1166,7 +1111,6 @@ export class GrpcWebImpl {
   unary<T extends UnaryMethodDefinitionish>(
     methodDesc: T,
     _request: any,
-    protoReq: any,
     metadata: grpc.Metadata | undefined,
   ): Promise<any> {
     const request = { ..._request, ...methodDesc.requestType };
@@ -1238,12 +1182,15 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
@@ -1259,7 +1206,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

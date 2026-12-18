@@ -9,21 +9,23 @@ import { Foo } from "./some-file";
 
 export const protobufPackage = "hero";
 
+export const protobufFileName = "hero.proto";
+
 export interface HeroById {
-  id?: number | undefined;
+  id: number;
 }
 
 export interface VillainById {
-  id?: number | undefined;
+  id: number;
 }
 
 export interface Hero {
-  id?: number | undefined;
+  id: number;
   name: string;
 }
 
 export interface Villain {
-  id?: number | undefined;
+  id: number;
   name: string;
 }
 
@@ -33,7 +35,7 @@ function createBaseHeroById(): HeroById {
 
 export const HeroById: MessageFns<HeroById> = {
   encode(message: HeroById, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     return writer;
@@ -41,53 +43,55 @@ export const HeroById: MessageFns<HeroById> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): HeroById {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseHeroById();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseHeroById();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): HeroById {
-    return { id: isSet(object.id) ? globalThis.Number(object.id) : undefined };
+    return { id: isSet(object.id) ? globalThis.Number(object.id) : 0 };
   },
 
-  toJSON(message: HeroById, isProto?: boolean): unknown {
+  toJSON(message: HeroById): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       obj.id = Math.round(message.id);
     }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? Math.round(message.id) : message.id;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<HeroById>, I>>(base?: I): HeroById {
     return HeroById.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<HeroById>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): HeroById {
+  fromPartial<I extends Exact<DeepPartial<HeroById>, I>>(object: I): HeroById {
     const message = createBaseHeroById();
-    message.id = object.id ?? (options?.defaultZeroFields?.includes("id") ? 0 : undefined);
+    message.id = object.id ?? 0;
     return message;
   },
 };
@@ -98,7 +102,7 @@ function createBaseVillainById(): VillainById {
 
 export const VillainById: MessageFns<VillainById> = {
   encode(message: VillainById, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     return writer;
@@ -106,53 +110,55 @@ export const VillainById: MessageFns<VillainById> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): VillainById {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseVillainById();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseVillainById();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): VillainById {
-    return { id: isSet(object.id) ? globalThis.Number(object.id) : undefined };
+    return { id: isSet(object.id) ? globalThis.Number(object.id) : 0 };
   },
 
-  toJSON(message: VillainById, isProto?: boolean): unknown {
+  toJSON(message: VillainById): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       obj.id = Math.round(message.id);
     }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? Math.round(message.id) : message.id;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<VillainById>, I>>(base?: I): VillainById {
     return VillainById.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<VillainById>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): VillainById {
+  fromPartial<I extends Exact<DeepPartial<VillainById>, I>>(object: I): VillainById {
     const message = createBaseVillainById();
-    message.id = object.id ?? (options?.defaultZeroFields?.includes("id") ? 0 : undefined);
+    message.id = object.id ?? 0;
     return message;
   },
 };
@@ -163,7 +169,7 @@ function createBaseHero(): Hero {
 
 export const Hero: MessageFns<Hero> = {
   encode(message: Hero, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     if (message.name !== "") {
@@ -174,67 +180,69 @@ export const Hero: MessageFns<Hero> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Hero {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseHero();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseHero();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Hero {
     return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : undefined,
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
     };
   },
 
-  toJSON(message: Hero, isProto?: boolean): unknown {
+  toJSON(message: Hero): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       obj.id = Math.round(message.id);
-    }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? Math.round(message.id) : message.id;
     }
     if (message.name !== "") {
       obj.name = message.name;
     }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Hero>, I>>(base?: I): Hero {
     return Hero.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Hero>, I>>(object: I, options?: { defaultZeroFields?: string[] }): Hero {
+  fromPartial<I extends Exact<DeepPartial<Hero>, I>>(object: I): Hero {
     const message = createBaseHero();
-    message.id = object.id ?? (options?.defaultZeroFields?.includes("id") ? 0 : undefined);
+    message.id = object.id ?? 0;
     message.name = object.name ?? "";
     return message;
   },
@@ -246,7 +254,7 @@ function createBaseVillain(): Villain {
 
 export const Villain: MessageFns<Villain> = {
   encode(message: Villain, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       writer.uint32(8).int32(message.id);
     }
     if (message.name !== "") {
@@ -257,70 +265,69 @@ export const Villain: MessageFns<Villain> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Villain {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseVillain();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseVillain();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Villain {
     return {
-      id: isSet(object.id) ? globalThis.Number(object.id) : undefined,
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
       name: isSet(object.name) ? globalThis.String(object.name) : "",
     };
   },
 
-  toJSON(message: Villain, isProto?: boolean): unknown {
+  toJSON(message: Villain): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.id !== undefined && message.id !== 0) {
+    if (message.id !== 0) {
       obj.id = Math.round(message.id);
-    }
-    if (Object.hasOwn(message, "id")) {
-      obj2.id = message.id !== undefined ? Math.round(message.id) : message.id;
     }
     if (message.name !== "") {
       obj.name = message.name;
     }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Villain>, I>>(base?: I): Villain {
     return Villain.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Villain>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): Villain {
+  fromPartial<I extends Exact<DeepPartial<Villain>, I>>(object: I): Villain {
     const message = createBaseVillain();
-    message.id = object.id ?? (options?.defaultZeroFields?.includes("id") ? 0 : undefined);
+    message.id = object.id ?? 0;
     message.name = object.name ?? "";
     return message;
   },
@@ -369,25 +376,25 @@ export const HeroServiceDefinition = {
   methods: {
     findOneHero: {
       name: "FindOneHero",
-      requestType: HeroById,
+      requestType: HeroById as typeof HeroById,
       requestStream: false,
-      responseType: Hero,
+      responseType: Hero as typeof Hero,
       responseStream: false,
       options: {},
     },
     findOneVillain: {
       name: "FindOneVillain",
-      requestType: VillainById,
+      requestType: VillainById as typeof VillainById,
       requestStream: false,
-      responseType: Villain,
+      responseType: Villain as typeof Villain,
       responseStream: false,
       options: {},
     },
     findManyVillain: {
       name: "FindManyVillain",
-      requestType: VillainById,
+      requestType: VillainById as typeof VillainById,
       requestStream: true,
-      responseType: Villain,
+      responseType: Villain as typeof Villain,
       responseStream: true,
       options: {},
     },
@@ -416,12 +423,15 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
@@ -431,7 +441,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

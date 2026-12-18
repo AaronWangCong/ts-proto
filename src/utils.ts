@@ -1,5 +1,5 @@
 import * as path from "path";
-import { code, Code, imp, Import, joinCode } from "ts-poet";
+import { code, Code, def, imp, Import, joinCode } from "ts-poet";
 import {
   CodeGeneratorRequest,
   FieldDescriptorProto,
@@ -10,7 +10,7 @@ import {
 import ReadStream = NodeJS.ReadStream;
 import { SourceDescription } from "./sourceInfo";
 import { OneofOption, Options, ServiceOption } from "./options";
-import { camelCaseGrpc, maybeSnakeToCamel, snakeToCamel } from "./case";
+import { camelCaseGrpc, capitalize, maybeSnakeToCamel, snakeToCamel, uncapitalize } from "./case";
 import { camelCase } from "case-anything";
 
 export function protoFilesToGenerate(request: CodeGeneratorRequest): FileDescriptorProto[] {
@@ -237,19 +237,29 @@ export function getFieldJsonName(
 
 export function getFieldName(
   field: Pick<FieldDescriptorProto, "name" | "jsonName">,
-  options: Pick<Options, "snakeToCamel" | "useJsonName">,
+  options: Pick<Options, "snakeToCamel" | "useJsonName"> & Partial<Pick<Options, "nestJs" | "sjzyMode">>,
 ): string {
   if (options.useJsonName) {
     return field.jsonName;
   }
-  return camelCase(maybeSnakeToCamel(field.name, options));
+  return getOneofName(field.name, options);
 }
 
-// 如果有前端的关键字就添加一个前缀
-export function filterJsKey(str: string): string {
-  const keys = ['string', 'number', 'boolean']
-  const fullName = keys.includes(camelCase(str)) ? `proto_${str}` : str;
-  return fullName;
+export function getOneofName(
+  name: string,
+  options: Pick<Options, "snakeToCamel"> & Partial<Pick<Options, "nestJs" | "sjzyMode">>,
+): string {
+  const fieldName = maybeSnakeToCamel(name, options);
+  // NestJS uses protobufjs's field names, including underscores before numeric segments.
+  if (options.nestJs?.length && /_\d/.test(fieldName)) {
+    return fieldName;
+  }
+  return options.sjzyMode ? camelCase(fieldName) : fieldName;
+}
+
+/** Prefixes names that are JavaScript primitive type names. */
+export function filterJsKey(name: string): string {
+  return ["string", "number", "boolean"].includes(camelCase(name)) ? `proto_${name}` : name;
 }
 
 /**
@@ -281,13 +291,35 @@ export function impFile(options: Options, spec: string) {
   return imp(`${spec}${options.importSuffix}`);
 }
 
-export function impProto(options: Options, module: string, type: string): Import {
-  const prefix = options.onlyTypes ? "t:" : "";
+export function impProto(options: Options, module: string, type: string, typeOnly = false): Import {
+  const prefix = options.onlyTypes || typeOnly ? "t:" : "";
   const protoFile = `${module}.proto`;
   if (options.M[protoFile]) {
     return imp(`${prefix}${type}@${options.M[protoFile]}`);
   }
   return imp(`${prefix}${type}@./${module}${options.fileSuffix}${options.importSuffix}`);
+}
+
+export function messageFunctionName(type: string, method: string): string {
+  return uncapitalize(type) + capitalize(method);
+}
+
+export function impProtoMethod(options: Options, module: string, type: string, method: string): Code {
+  if (options.outputStandaloneFunctions) {
+    return code`${impProto(options, module, messageFunctionName(type, method))}`;
+  }
+  return code`${impProto(options, module, type)}.${method}`;
+}
+
+export function localMessageMethod(options: Options, type: string, method: string): string {
+  return options.outputStandaloneFunctions ? messageFunctionName(type, method) : `${type}.${method}`;
+}
+
+export function messageMethodHead(options: Options, type: string, method: string, isAsyncGenerator = false): Code {
+  if (options.outputStandaloneFunctions) {
+    return code`export ${isAsyncGenerator ? "async function*" : "function"} ${def(messageFunctionName(type, method))}`;
+  }
+  return code`${isAsyncGenerator ? "async *" : ""}${method}`;
 }
 
 export function tryCatchBlock(tryBlock: Code | string, handleErrorBlock: Code | string): Code {
@@ -346,13 +378,14 @@ export async function getVersions(request: CodeGeneratorRequest) {
 /** Read from the distributed package.json file, or our local package.json when running ts-proto tests locally. */
 async function readPackageJson(): Promise<any> {
   try {
-    // Use `as string` to disable hints that the path doesn't exist
-    return await import("../../package.json" as string);
+    return require("../../package.json");
   } catch (e) {
-    return await import("../package.json" as string);
+    return require("../package.json");
   }
 }
 
-export function wrapTypeName(options: Options, name: string) {
-  return options.typePrefix + name + options.typeSuffix;
+export function wrapTypeName(options: Options, name: string, kind: "message" | "enum" = "message") {
+  const [prefix, suffix] =
+    kind === "enum" ? [options.enumPrefix, options.enumSuffix] : [options.messagePrefix, options.messageSuffix];
+  return options.typePrefix + prefix + name + suffix + options.typeSuffix;
 }

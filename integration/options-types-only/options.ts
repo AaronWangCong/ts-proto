@@ -2,11 +2,13 @@
 // source: options.proto
 
 /* eslint-disable */
-import { FileDescriptorProto as FileDescriptorProto1 } from "ts-proto-descriptors";
+import type { FileDescriptorProto as FileDescriptorProto1 } from "ts-proto-descriptors";
 import { protoMetadata as protoMetadata1 } from "./google/protobuf/descriptor";
 import { protoMetadata as protoMetadata2 } from "./something/something";
 
 export const protobufPackage = "";
+
+export const protobufFileName = "options.proto";
 
 export enum MyEnum {
   FOO = 0,
@@ -31,11 +33,14 @@ export interface MyService {
   MyMethod(request: RequestType): Promise<ResponseType>;
 }
 
+type ProtoMetaEnumOptions = { options?: { [key: string]: any }; values?: { [key: string]: { [key: string]: any } } };
+
 type ProtoMetaMessageOptions = {
   options?: { [key: string]: any };
   fields?: { [key: string]: { [key: string]: any } };
   oneof?: { [key: string]: { [key: string]: any } };
   nested?: { [key: string]: ProtoMetaMessageOptions };
+  enums?: { [key: string]: ProtoMetaEnumOptions };
 };
 
 export interface ProtoMetadata {
@@ -48,7 +53,7 @@ export interface ProtoMetadata {
       [key: string]: { options?: { [key: string]: any }; methods?: { [key: string]: { [key: string]: any } } };
     };
     messages?: { [key: string]: ProtoMetaMessageOptions };
-    enums?: { [key: string]: { options?: { [key: string]: any }; values?: { [key: string]: { [key: string]: any } } } };
+    enums?: { [key: string]: ProtoMetaEnumOptions };
   };
 }
 
@@ -59,6 +64,7 @@ export const protoMetadata: ProtoMetadata = {
     "dependency": ["google/protobuf/descriptor.proto", "something/something.proto"],
     "publicDependency": [],
     "weakDependency": [],
+    "optionDependency": [],
     "messageType": [{
       "name": "MyMessage",
       "field": [{
@@ -76,8 +82,15 @@ export const protoMetadata: ProtoMetadata = {
           "packed": false,
           "jstype": 0,
           "lazy": false,
+          "unverifiedLazy": false,
           "deprecated": false,
           "weak": false,
+          "debugRedact": false,
+          "retention": 0,
+          "targets": [],
+          "editionDefaults": [],
+          "features": undefined,
+          "featureSupport": undefined,
           "uninterpretedOption": [],
         },
         "proto3Optional": true,
@@ -96,8 +109,15 @@ export const protoMetadata: ProtoMetadata = {
           "packed": false,
           "jstype": 0,
           "lazy": false,
+          "unverifiedLazy": false,
           "deprecated": false,
           "weak": false,
+          "debugRedact": false,
+          "retention": 0,
+          "targets": [],
+          "editionDefaults": [],
+          "features": undefined,
+          "featureSupport": undefined,
           "uninterpretedOption": [],
         },
         "proto3Optional": true,
@@ -131,7 +151,7 @@ export const protoMetadata: ProtoMetadata = {
       "enumType": [],
       "extensionRange": [],
       "oneofDecl": [
-        { "name": "qux", "options": { "uninterpretedOption": [] } },
+        { "name": "qux", "options": { "features": undefined, "uninterpretedOption": [] } },
         { "name": "_foo", "options": undefined },
         { "name": "_foo_2", "options": undefined },
         { "name": "_bar", "options": undefined },
@@ -141,10 +161,13 @@ export const protoMetadata: ProtoMetadata = {
         "noStandardDescriptorAccessor": false,
         "deprecated": false,
         "mapEntry": false,
+        "deprecatedLegacyJsonFieldConflicts": false,
+        "features": undefined,
         "uninterpretedOption": [],
       },
       "reservedRange": [],
       "reservedName": [],
+      "visibility": 0,
     }, {
       "name": "RequestType",
       "field": [],
@@ -156,6 +179,7 @@ export const protoMetadata: ProtoMetadata = {
       "options": undefined,
       "reservedRange": [],
       "reservedName": [],
+      "visibility": 0,
     }, {
       "name": "ResponseType",
       "field": [],
@@ -167,17 +191,31 @@ export const protoMetadata: ProtoMetadata = {
       "options": undefined,
       "reservedRange": [],
       "reservedName": [],
+      "visibility": 0,
     }],
     "enumType": [{
       "name": "MyEnum",
-      "value": [{ "name": "FOO", "number": 0, "options": { "deprecated": false, "uninterpretedOption": [] } }, {
-        "name": "BAR",
-        "number": 1,
-        "options": undefined,
-      }],
-      "options": { "allowAlias": false, "deprecated": false, "uninterpretedOption": [] },
+      "value": [{
+        "name": "FOO",
+        "number": 0,
+        "options": {
+          "deprecated": false,
+          "features": undefined,
+          "debugRedact": false,
+          "featureSupport": undefined,
+          "uninterpretedOption": [],
+        },
+      }, { "name": "BAR", "number": 1, "options": undefined }],
+      "options": {
+        "allowAlias": false,
+        "deprecated": false,
+        "deprecatedLegacyJsonFieldConflicts": false,
+        "features": undefined,
+        "uninterpretedOption": [],
+      },
       "reservedRange": [],
       "reservedName": [],
+      "visibility": 0,
     }],
     "service": [{
       "name": "MyService",
@@ -185,11 +223,11 @@ export const protoMetadata: ProtoMetadata = {
         "name": "MyMethod",
         "inputType": ".RequestType",
         "outputType": ".ResponseType",
-        "options": { "deprecated": false, "idempotencyLevel": 0, "uninterpretedOption": [] },
+        "options": { "deprecated": false, "idempotencyLevel": 0, "features": undefined, "uninterpretedOption": [] },
         "clientStreaming": false,
         "serverStreaming": false,
       }],
-      "options": { "deprecated": false, "uninterpretedOption": [] },
+      "options": { "features": undefined, "deprecated": false, "uninterpretedOption": [] },
     }],
     "extension": [{
       "name": "my_file_option",
@@ -299,7 +337,6 @@ export const protoMetadata: ProtoMetadata = {
       "ccGenericServices": false,
       "javaGenericServices": false,
       "pyGenericServices": false,
-      "phpGenericServices": false,
       "deprecated": false,
       "ccEnableArenas": true,
       "objcClassPrefix": "",
@@ -309,10 +346,12 @@ export const protoMetadata: ProtoMetadata = {
       "phpNamespace": "",
       "phpMetadataNamespace": "",
       "rubyPackage": "",
+      "features": undefined,
       "uninterpretedOption": [],
     },
     "sourceCodeInfo": { "location": [] },
     "syntax": "proto3",
+    "edition": 0,
   },
   references: { ".MyEnum": MyEnum },
   dependencies: [protoMetadata1, protoMetadata2],

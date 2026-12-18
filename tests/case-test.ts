@@ -1,6 +1,6 @@
 import { maybeSnakeToCamel, camelCaseGrpc, camelToSnake } from "../src/case";
 import { Options, optionsFromParameter } from "../src/options";
-import { getFieldJsonName } from "../src/utils";
+import { getFieldJsonName, getFieldName } from "../src/utils";
 
 const keys = optionsFromParameter("snakeToCamel=keys");
 
@@ -47,6 +47,33 @@ describe("case", () => {
     expect(maybeSnakeToCamel("_uuid_foo", { snakeToCamel: ["keys"] })).toEqual("UuidFoo");
   });
 
+  it("strips underscores before numeric segments by default", () => {
+    expect(maybeSnakeToCamel("message_test_30_100", optionsFromParameter(undefined))).toEqual("messageTest30100");
+    expect(maybeSnakeToCamel("foo_1_bar", optionsFromParameter("nestJs=false"))).toEqual("foo1Bar");
+  });
+
+  it("preserves underscores before numeric segments when nestJs is enabled", () => {
+    const nestJs = optionsFromParameter("nestJs=true");
+    expect(maybeSnakeToCamel("message_test_30_100", nestJs)).toEqual("messageTest_30_100");
+    expect(maybeSnakeToCamel("message_test", nestJs)).toEqual("messageTest");
+    expect(maybeSnakeToCamel("foo_1_bar", nestJs)).toEqual("foo_1Bar");
+    expect(maybeSnakeToCamel("foo_3d_model", nestJs)).toEqual("foo_3dModel");
+    expect(maybeSnakeToCamel("v1_foo_2", nestJs)).toEqual("v1Foo_2");
+    expect(maybeSnakeToCamel("_1_foo", nestJs)).toEqual("_1Foo");
+    expect(maybeSnakeToCamel("message_test_30_100", optionsFromParameter("nestJs=client"))).toEqual(
+      "messageTest_30_100",
+    );
+    expect(maybeSnakeToCamel("message_test_30_100", optionsFromParameter("nestJs=server"))).toEqual(
+      "messageTest_30_100",
+    );
+  });
+
+  it("leaves snake_case as-is when nestJs=true and snakeToCamel=false", () => {
+    expect(maybeSnakeToCamel("message_test_30_100", optionsFromParameter("nestJs=true,snakeToCamel=false"))).toEqual(
+      "message_test_30_100",
+    );
+  });
+
   it("converts string to camel case respecting word separation, getAPIValue === getApiValue", () => {
     expect(camelCaseGrpc("GetAPIValue")).toEqual("getApiValue");
   });
@@ -80,6 +107,53 @@ describe("case", () => {
       expect(getFieldJsonName({ name: "foo_bar", jsonName: "foo" }, { snakeToCamel: [], useJsonName: true })).toBe(
         "foo",
       );
+    });
+  });
+
+  describe("getFieldName", () => {
+    it("keeps snake case when snakeToCamel and useJsonName are off", () => {
+      expect(
+        getFieldName(
+          { name: "null_value", jsonName: "nullValue" },
+          optionsFromParameter("snakeToCamel=false,sjzyMode=false"),
+        ),
+      ).toBe("null_value");
+    });
+
+    it("uses SJZY lower-camel naming by default and supports upstream naming", () => {
+      const field = { name: "ProjectID", jsonName: "ProjectID" };
+      expect(getFieldName(field, optionsFromParameter(undefined))).toBe("projectId");
+      expect(getFieldName(field, optionsFromParameter("sjzyMode=false"))).toBe("ProjectID");
+    });
+
+    it('camelCases keys when "snakeToCamel" includes keys', () => {
+      expect(
+        getFieldName({ name: "null_value", jsonName: "nullValue" }, { snakeToCamel: ["keys"], useJsonName: false }),
+      ).toBe("nullValue");
+    });
+
+    it('uses jsonName when "useJsonName" is set, even if snakeToCamel is off', () => {
+      expect(getFieldName({ name: "null_value", jsonName: "nullValue" }, { snakeToCamel: [], useJsonName: true })).toBe(
+        "nullValue",
+      );
+    });
+
+    it("preserves underscores before numeric segments when nestJs is enabled", () => {
+      expect(
+        getFieldName(
+          { name: "message_test_30_100", jsonName: "messageTest30100" },
+          optionsFromParameter("nestJs=true"),
+        ),
+      ).toBe("messageTest_30_100");
+    });
+
+    it('prefers jsonName when "useJsonName" is set even with nestJs=true', () => {
+      expect(
+        getFieldName(
+          { name: "message_test_30_100", jsonName: "messageTest30100" },
+          optionsFromParameter("nestJs=true,useJsonName=true"),
+        ),
+      ).toBe("messageTest30100");
     });
   });
 });

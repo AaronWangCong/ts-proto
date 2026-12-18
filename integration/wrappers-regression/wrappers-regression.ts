@@ -11,6 +11,8 @@ import { BoolValue, StringValue } from "./google/protobuf/wrappers";
 
 export const protobufPackage = "";
 
+export const protobufFileName = "wrappers-regression.proto";
+
 export interface Clock {
   Now(request: Empty): Promise<Timestamp>;
   NowString(request: StringValue): Promise<StringValue>;
@@ -62,33 +64,33 @@ export const ClockDefinition = {
   methods: {
     now: {
       name: "Now",
-      requestType: Empty,
+      requestType: Empty as typeof Empty,
       requestStream: false,
-      responseType: Timestamp,
+      responseType: Timestamp as typeof Timestamp,
       responseStream: false,
       options: {},
     },
     nowString: {
       name: "NowString",
-      requestType: StringValue,
+      requestType: StringValue as typeof StringValue,
       requestStream: false,
-      responseType: StringValue,
+      responseType: StringValue as typeof StringValue,
       responseStream: false,
       options: {},
     },
     nowStringStream: {
       name: "NowStringStream",
-      requestType: StringValue,
+      requestType: StringValue as typeof StringValue,
       requestStream: true,
-      responseType: StringValue,
+      responseType: StringValue as typeof StringValue,
       responseStream: true,
       options: {},
     },
     nowBool: {
       name: "NowBool",
-      requestType: Empty,
+      requestType: Empty as typeof Empty,
       requestStream: false,
-      responseType: BoolValue,
+      responseType: BoolValue as typeof BoolValue,
       responseStream: false,
       options: {},
     },

@@ -21,6 +21,8 @@ import {
 
 export const protobufPackage = "simple";
 
+export const protobufFileName = "simple.proto";
+
 export interface TestMessage {
   timestamp: Date | undefined;
 }
@@ -39,48 +41,53 @@ export const TestMessage: MessageFns<TestMessage> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): TestMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseTestMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.timestamp = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseTestMessage();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.timestamp = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): TestMessage {
     return { timestamp: isSet(object.timestamp) ? fromJsonTimestamp(object.timestamp) : undefined };
   },
 
-  toJSON(message: TestMessage, isProto?: boolean): unknown {
+  toJSON(message: TestMessage): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.timestamp !== undefined) {
       obj.timestamp = message.timestamp.toISOString();
     }
-    if (Object.hasOwn(message, "timestamp")) {
-      obj2.timestamp = message.timestamp !== undefined ? message.timestamp.toISOString() : message.timestamp;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create(base?: DeepPartial<TestMessage>): TestMessage {
     return TestMessage.fromPartial(base ?? {});
   },
-  fromPartial(object: DeepPartial<TestMessage>, options?: { defaultZeroFields?: string[] }): TestMessage {
+  fromPartial(object: DeepPartial<TestMessage>): TestMessage {
     const message = createBaseTestMessage();
     message.timestamp = object.timestamp ?? undefined;
     return message;
@@ -104,172 +111,172 @@ export const TestDefinition = {
      */
     unary: {
       name: "Unary",
-      requestType: Empty,
+      requestType: Empty as typeof Empty,
       requestStream: false,
-      responseType: Empty,
+      responseType: Empty as typeof Empty,
       responseStream: false,
       options: {},
     },
     unaryStringValue: {
       name: "UnaryStringValue",
-      requestType: StringValue,
+      requestType: StringValue as typeof StringValue,
       requestStream: false,
-      responseType: StringValue,
+      responseType: StringValue as typeof StringValue,
       responseStream: false,
       options: {},
     },
     unaryInt64Value: {
       name: "UnaryInt64Value",
-      requestType: Int64Value,
+      requestType: Int64Value as typeof Int64Value,
       requestStream: false,
-      responseType: Int64Value,
+      responseType: Int64Value as typeof Int64Value,
       responseStream: false,
       options: {},
     },
     unaryUint64Value: {
       name: "UnaryUint64Value",
-      requestType: UInt64Value,
+      requestType: UInt64Value as typeof UInt64Value,
       requestStream: false,
-      responseType: UInt64Value,
+      responseType: UInt64Value as typeof UInt64Value,
       responseStream: false,
       options: {},
     },
     unaryInt32Value: {
       name: "UnaryInt32Value",
-      requestType: Int32Value,
+      requestType: Int32Value as typeof Int32Value,
       requestStream: false,
-      responseType: Int32Value,
+      responseType: Int32Value as typeof Int32Value,
       responseStream: false,
       options: {},
     },
     unaryUInt32Value: {
       name: "UnaryUInt32Value",
-      requestType: UInt32Value,
+      requestType: UInt32Value as typeof UInt32Value,
       requestStream: false,
-      responseType: UInt32Value,
+      responseType: UInt32Value as typeof UInt32Value,
       responseStream: false,
       options: {},
     },
     unaryBytesValue: {
       name: "UnaryBytesValue",
-      requestType: BytesValue,
+      requestType: BytesValue as typeof BytesValue,
       requestStream: false,
-      responseType: BytesValue,
+      responseType: BytesValue as typeof BytesValue,
       responseStream: false,
       options: {},
     },
     unaryFloatValue: {
       name: "UnaryFloatValue",
-      requestType: FloatValue,
+      requestType: FloatValue as typeof FloatValue,
       requestStream: false,
-      responseType: FloatValue,
+      responseType: FloatValue as typeof FloatValue,
       responseStream: false,
       options: {},
     },
     unaryDoubleValue: {
       name: "UnaryDoubleValue",
-      requestType: DoubleValue,
+      requestType: DoubleValue as typeof DoubleValue,
       requestStream: false,
-      responseType: DoubleValue,
+      responseType: DoubleValue as typeof DoubleValue,
       responseStream: false,
       options: {},
     },
     unaryBoolValue: {
       name: "UnaryBoolValue",
-      requestType: BoolValue,
+      requestType: BoolValue as typeof BoolValue,
       requestStream: false,
-      responseType: BoolValue,
+      responseType: BoolValue as typeof BoolValue,
       responseStream: false,
       options: {},
     },
     unaryTimestamp: {
       name: "UnaryTimestamp",
-      requestType: Timestamp,
+      requestType: Timestamp as typeof Timestamp,
       requestStream: false,
-      responseType: Timestamp,
+      responseType: Timestamp as typeof Timestamp,
       responseStream: false,
       options: {},
     },
     struct: {
       name: "Struct",
-      requestType: Struct,
+      requestType: Struct as typeof Struct,
       requestStream: false,
-      responseType: Struct,
+      responseType: Struct as typeof Struct,
       responseStream: false,
       options: {},
     },
     value: {
       name: "Value",
-      requestType: Value,
+      requestType: Value as typeof Value,
       requestStream: false,
-      responseType: Value,
+      responseType: Value as typeof Value,
       responseStream: false,
       options: {},
     },
     listValue: {
       name: "ListValue",
-      requestType: ListValue,
+      requestType: ListValue as typeof ListValue,
       requestStream: false,
-      responseType: ListValue,
+      responseType: ListValue as typeof ListValue,
       responseStream: false,
       options: {},
     },
     /** Server Streaming */
     serverStreaming: {
       name: "ServerStreaming",
-      requestType: TestMessage,
+      requestType: TestMessage as typeof TestMessage,
       requestStream: false,
-      responseType: TestMessage,
+      responseType: TestMessage as typeof TestMessage,
       responseStream: true,
       options: {},
     },
     serverStreamingStringValue: {
       name: "ServerStreamingStringValue",
-      requestType: StringValue,
+      requestType: StringValue as typeof StringValue,
       requestStream: false,
-      responseType: StringValue,
+      responseType: StringValue as typeof StringValue,
       responseStream: true,
       options: {},
     },
     serverStreamingStruct: {
       name: "ServerStreamingStruct",
-      requestType: Struct,
+      requestType: Struct as typeof Struct,
       requestStream: false,
-      responseType: Struct,
+      responseType: Struct as typeof Struct,
       responseStream: true,
       options: {},
     },
     /** Client Streaming */
     clientStreaming: {
       name: "ClientStreaming",
-      requestType: TestMessage,
+      requestType: TestMessage as typeof TestMessage,
       requestStream: true,
-      responseType: TestMessage,
+      responseType: TestMessage as typeof TestMessage,
       responseStream: false,
       options: {},
     },
     clientStreamingStringValue: {
       name: "ClientStreamingStringValue",
-      requestType: StringValue,
+      requestType: StringValue as typeof StringValue,
       requestStream: true,
-      responseType: StringValue,
+      responseType: StringValue as typeof StringValue,
       responseStream: false,
       options: {},
     },
     /** Bidi Streaming */
     bidiStreaming: {
       name: "BidiStreaming",
-      requestType: TestMessage,
+      requestType: TestMessage as typeof TestMessage,
       requestStream: true,
-      responseType: TestMessage,
+      responseType: TestMessage as typeof TestMessage,
       responseStream: true,
       options: {},
     },
     bidiStreamingStringValue: {
       name: "BidiStreamingStringValue",
-      requestType: StringValue,
+      requestType: StringValue as typeof StringValue,
       requestStream: true,
-      responseType: StringValue,
+      responseType: StringValue as typeof StringValue,
       responseStream: true,
       options: {},
     },
@@ -384,12 +391,12 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 function toTimestamp(date: Date): Timestamp {
-  const seconds = Math.trunc(date.getTime() / 1_000);
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  const seconds = Math.floor(date.getTime() / 1_000);
+  const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
   return { seconds, nanos };
 }
 
@@ -419,7 +426,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create(base?: DeepPartial<T>): T;
-  fromPartial(object: DeepPartial<T>, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial(object: DeepPartial<T>): T;
 }

@@ -7,12 +7,20 @@ import { FieldMask } from "./google/protobuf/field_mask";
 
 export const protobufPackage = "";
 
+export const protobufFileName = "fieldmask.proto";
+
 export interface FieldMaskMessage {
   fieldMask: string[] | undefined;
+  masks: { [key: string]: string[] | undefined };
+}
+
+export interface FieldMaskMessage_MasksEntry {
+  key: string;
+  value: string[] | undefined;
 }
 
 function createBaseFieldMaskMessage(): FieldMaskMessage {
-  return { fieldMask: undefined };
+  return { fieldMask: undefined, masks: {} };
 }
 
 export const FieldMaskMessage: MessageFns<FieldMaskMessage> = {
@@ -20,60 +28,199 @@ export const FieldMaskMessage: MessageFns<FieldMaskMessage> = {
     if (message.fieldMask !== undefined) {
       FieldMask.encode(FieldMask.wrap(message.fieldMask), writer.uint32(10).fork()).join();
     }
+    globalThis.Object.entries(message.masks).forEach(([key, value]: [string, string[] | undefined]) => {
+      if (value !== undefined) {
+        FieldMaskMessage_MasksEntry.encode({ key: key as any, value }, writer.uint32(18).fork()).join();
+      }
+    });
     return writer;
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): FieldMaskMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseFieldMaskMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.fieldMask = FieldMask.unwrap(FieldMask.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFieldMaskMessage();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.fieldMask = FieldMask.unwrap(FieldMask.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            const entry2 = FieldMaskMessage_MasksEntry.decode(reader, reader.uint32());
+            if (entry2.value !== undefined) {
+              message.masks[entry2.key] = entry2.value;
+            }
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): FieldMaskMessage {
-    return { fieldMask: isSet(object.fieldMask) ? FieldMask.unwrap(FieldMask.fromJSON(object.fieldMask)) : undefined };
+    return {
+      fieldMask: isSet(object.fieldMask)
+        ? FieldMask.unwrap(FieldMask.fromJSON(object.fieldMask))
+        : isSet(object.field_mask)
+        ? FieldMask.unwrap(FieldMask.fromJSON(object.field_mask))
+        : undefined,
+      masks: isObject(object.masks)
+        ? (globalThis.Object.entries(object.masks) as [string, any][]).reduce(
+          (acc: { [key: string]: string[] | undefined }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: isSet(value) ? FieldMask.unwrap(FieldMask.fromJSON(value)) : undefined,
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
   },
 
-  toJSON(message: FieldMaskMessage, isProto?: boolean): unknown {
+  toJSON(message: FieldMaskMessage): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.fieldMask !== undefined) {
       obj.fieldMask = FieldMask.toJSON(FieldMask.wrap(message.fieldMask));
     }
-    if (Object.hasOwn(message, "fieldMask")) {
-      obj2.field_mask = message.fieldMask !== undefined
-        ? FieldMask.toJSON(FieldMask.wrap(message.fieldMask), true)
-        : message.fieldMask;
+    if (message.masks) {
+      const entries = globalThis.Object.entries(message.masks) as [string, string[] | undefined][];
+      if (entries.length > 0) {
+        obj.masks = {};
+        entries.forEach(([k, v]) => {
+          obj.masks[k] = v !== undefined && v !== null ? FieldMask.toJSON(FieldMask.wrap(v)) : undefined;
+        });
+      }
     }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<FieldMaskMessage>, I>>(base?: I): FieldMaskMessage {
     return FieldMaskMessage.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<FieldMaskMessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): FieldMaskMessage {
+  fromPartial<I extends Exact<DeepPartial<FieldMaskMessage>, I>>(object: I): FieldMaskMessage {
     const message = createBaseFieldMaskMessage();
     message.fieldMask = object.fieldMask ?? undefined;
+    message.masks = (globalThis.Object.entries(object.masks ?? {}) as [string, string[] | undefined][]).reduce(
+      (acc: { [key: string]: string[] | undefined }, [key, value]: [string, string[] | undefined]) => {
+        if (value !== undefined) {
+          acc[key] = value;
+        }
+        return acc;
+      },
+      {},
+    );
+    return message;
+  },
+};
+
+function createBaseFieldMaskMessage_MasksEntry(): FieldMaskMessage_MasksEntry {
+  return { key: "", value: undefined };
+}
+
+export const FieldMaskMessage_MasksEntry: MessageFns<FieldMaskMessage_MasksEntry> = {
+  encode(message: FieldMaskMessage_MasksEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.key !== "") {
+      writer.uint32(10).string(message.key);
+    }
+    if (message.value !== undefined) {
+      FieldMask.encode(FieldMask.wrap(message.value), writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): FieldMaskMessage_MasksEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFieldMaskMessage_MasksEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = FieldMask.unwrap(FieldMask.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): FieldMaskMessage_MasksEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? FieldMask.unwrap(FieldMask.fromJSON(object.value)) : undefined,
+    };
+  },
+
+  toJSON(message: FieldMaskMessage_MasksEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== undefined) {
+      obj.value = FieldMask.toJSON(FieldMask.wrap(message.value));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<FieldMaskMessage_MasksEntry>, I>>(base?: I): FieldMaskMessage_MasksEntry {
+    return FieldMaskMessage_MasksEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<FieldMaskMessage_MasksEntry>, I>>(object: I): FieldMaskMessage_MasksEntry {
+    const message = createBaseFieldMaskMessage_MasksEntry();
+    message.key = object.key ?? "";
+    message.value = object.value ?? undefined;
     return message;
   },
 };
@@ -83,12 +230,19 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
@@ -98,7 +252,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

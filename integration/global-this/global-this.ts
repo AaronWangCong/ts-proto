@@ -3,421 +3,680 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { BoolValue, Int32Value, StringValue } from "./google/protobuf/wrappers";
 
 export const protobufPackage = "simple";
 
-export interface ObjectMessage {
+export const protobufFileName = "global-this.proto";
+
+export interface Object {
   name: string;
+  metadata: { [key: string]: string };
 }
 
-export interface ErrorMessage {
-  name: string;
-}
-
-export interface StringMessage {
+export interface Object_MetadataEntry {
+  key: string;
   value: string;
 }
 
-export interface BooleanMessage {
+export interface Error {
+  name: string;
+}
+
+export interface String {
+  value: string;
+}
+
+export interface Boolean {
   value: boolean;
 }
 
-export interface NumberMessage {
+export interface Number {
   value: number;
 }
 
-export interface ArrayMessage {
-  values: StringMessage[];
+export interface Array {
+  values: String[];
 }
 
-function createBaseObjectMessage(): ObjectMessage {
+export interface WithWrappers {
+  name: string | undefined;
+  enabled: boolean | undefined;
+  age: number | undefined;
+}
+
+function createBaseObject(): Object {
+  return { name: "", metadata: {} };
+}
+
+export const Object: MessageFns<Object> = {
+  encode(message: Object, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.name !== "") {
+      writer.uint32(10).string(message.name);
+    }
+    gt.Object.entries(message.metadata).forEach(([key, value]: [string, string]) => {
+      Object_MetadataEntry.encode({ key: key as any, value }, writer.uint32(18).fork()).join();
+    });
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): Object {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new gt.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseObject();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            const entry2 = Object_MetadataEntry.decode(reader, reader.uint32());
+            if (entry2.value !== undefined) {
+              message.metadata[entry2.key] = entry2.value;
+            }
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): Object {
+    return {
+      name: isSet(object.name) ? gt.String(object.name) : "",
+      metadata: isObject(object.metadata)
+        ? (gt.Object.entries(object.metadata) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            gt.Object.defineProperty(acc, key, {
+              value: gt.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: Object): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.metadata) {
+      const entries = gt.Object.entries(message.metadata) as [string, string][];
+      if (entries.length > 0) {
+        obj.metadata = {};
+        entries.forEach(([k, v]) => {
+          obj.metadata[k] = v;
+        });
+      }
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Object>, I>>(base?: I): Object {
+    return Object.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Object>, I>>(object: I): Object {
+    const message = createBaseObject();
+    message.name = object.name ?? "";
+    message.metadata = (gt.Object.entries(object.metadata ?? {}) as [string, string][]).reduce(
+      (acc: { [key: string]: string }, [key, value]: [string, string]) => {
+        if (value !== undefined) {
+          acc[key] = gt.String(value);
+        }
+        return acc;
+      },
+      {},
+    );
+    return message;
+  },
+};
+
+function createBaseObject_MetadataEntry(): Object_MetadataEntry {
+  return { key: "", value: "" };
+}
+
+export const Object_MetadataEntry: MessageFns<Object_MetadataEntry> = {
+  encode(message: Object_MetadataEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.key !== "") {
+      writer.uint32(10).string(message.key);
+    }
+    if (message.value !== "") {
+      writer.uint32(18).string(message.value);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): Object_MetadataEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new gt.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseObject_MetadataEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): Object_MetadataEntry {
+    return {
+      key: isSet(object.key) ? gt.String(object.key) : "",
+      value: isSet(object.value) ? gt.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: Object_MetadataEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Object_MetadataEntry>, I>>(base?: I): Object_MetadataEntry {
+    return Object_MetadataEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Object_MetadataEntry>, I>>(object: I): Object_MetadataEntry {
+    const message = createBaseObject_MetadataEntry();
+    message.key = object.key ?? "";
+    message.value = object.value ?? "";
+    return message;
+  },
+};
+
+function createBaseError(): Error {
   return { name: "" };
 }
 
-export const ObjectMessage: MessageFns<ObjectMessage> = {
-  encode(message: ObjectMessage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+export const Error: MessageFns<Error> = {
+  encode(message: Error, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.name !== "") {
       writer.uint32(10).string(message.name);
     }
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ObjectMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number): Error {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseObjectMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new gt.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseError();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
-  fromJSON(object: any): ObjectMessage {
+  fromJSON(object: any): Error {
     return { name: isSet(object.name) ? gt.String(object.name) : "" };
   },
 
-  toJSON(message: ObjectMessage, isProto?: boolean): unknown {
+  toJSON(message: Error): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.name !== "") {
       obj.name = message.name;
     }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
-  create<I extends Exact<DeepPartial<ObjectMessage>, I>>(base?: I): ObjectMessage {
-    return ObjectMessage.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<Error>, I>>(base?: I): Error {
+    return Error.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ObjectMessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): ObjectMessage {
-    const message = createBaseObjectMessage();
+  fromPartial<I extends Exact<DeepPartial<Error>, I>>(object: I): Error {
+    const message = createBaseError();
     message.name = object.name ?? "";
     return message;
   },
 };
 
-function createBaseErrorMessage(): ErrorMessage {
-  return { name: "" };
-}
-
-export const ErrorMessage: MessageFns<ErrorMessage> = {
-  encode(message: ErrorMessage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.name !== "") {
-      writer.uint32(10).string(message.name);
-    }
-    return writer;
-  },
-
-  decode(input: BinaryReader | Uint8Array, length?: number): ErrorMessage {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseErrorMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
-    }
-    return message;
-  },
-
-  fromJSON(object: any): ErrorMessage {
-    return { name: isSet(object.name) ? gt.String(object.name) : "" };
-  },
-
-  toJSON(message: ErrorMessage, isProto?: boolean): unknown {
-    const obj: any = {};
-    const obj2: any = {};
-    if (message.name !== "") {
-      obj.name = message.name;
-    }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
-    }
-    return isProto ? obj2 : obj;
-  },
-
-  create<I extends Exact<DeepPartial<ErrorMessage>, I>>(base?: I): ErrorMessage {
-    return ErrorMessage.fromPartial(base ?? ({} as any));
-  },
-  fromPartial<I extends Exact<DeepPartial<ErrorMessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): ErrorMessage {
-    const message = createBaseErrorMessage();
-    message.name = object.name ?? "";
-    return message;
-  },
-};
-
-function createBaseStringMessage(): StringMessage {
+function createBaseString(): String {
   return { value: "" };
 }
 
-export const StringMessage: MessageFns<StringMessage> = {
-  encode(message: StringMessage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+export const String: MessageFns<String> = {
+  encode(message: String, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.value !== "") {
       writer.uint32(10).string(message.value);
     }
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): StringMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number): String {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseStringMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.value = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new gt.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseString();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.value = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
-  fromJSON(object: any): StringMessage {
+  fromJSON(object: any): String {
     return { value: isSet(object.value) ? gt.String(object.value) : "" };
   },
 
-  toJSON(message: StringMessage, isProto?: boolean): unknown {
+  toJSON(message: String): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== "") {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
-  create<I extends Exact<DeepPartial<StringMessage>, I>>(base?: I): StringMessage {
-    return StringMessage.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<String>, I>>(base?: I): String {
+    return String.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<StringMessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): StringMessage {
-    const message = createBaseStringMessage();
+  fromPartial<I extends Exact<DeepPartial<String>, I>>(object: I): String {
+    const message = createBaseString();
     message.value = object.value ?? "";
     return message;
   },
 };
 
-function createBaseBooleanMessage(): BooleanMessage {
+function createBaseBoolean(): Boolean {
   return { value: false };
 }
 
-export const BooleanMessage: MessageFns<BooleanMessage> = {
-  encode(message: BooleanMessage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+export const Boolean: MessageFns<Boolean> = {
+  encode(message: Boolean, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.value !== false) {
       writer.uint32(8).bool(message.value);
     }
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): BooleanMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number): Boolean {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseBooleanMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.value = reader.bool();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new gt.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseBoolean();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.value = reader.bool();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
-  fromJSON(object: any): BooleanMessage {
+  fromJSON(object: any): Boolean {
     return { value: isSet(object.value) ? gt.Boolean(object.value) : false };
   },
 
-  toJSON(message: BooleanMessage, isProto?: boolean): unknown {
+  toJSON(message: Boolean): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== false) {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
-  create<I extends Exact<DeepPartial<BooleanMessage>, I>>(base?: I): BooleanMessage {
-    return BooleanMessage.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<Boolean>, I>>(base?: I): Boolean {
+    return Boolean.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<BooleanMessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): BooleanMessage {
-    const message = createBaseBooleanMessage();
+  fromPartial<I extends Exact<DeepPartial<Boolean>, I>>(object: I): Boolean {
+    const message = createBaseBoolean();
     message.value = object.value ?? false;
     return message;
   },
 };
 
-function createBaseNumberMessage(): NumberMessage {
+function createBaseNumber(): Number {
   return { value: 0 };
 }
 
-export const NumberMessage: MessageFns<NumberMessage> = {
-  encode(message: NumberMessage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+export const Number: MessageFns<Number> = {
+  encode(message: Number, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     if (message.value !== 0) {
       writer.uint32(9).double(message.value);
     }
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): NumberMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number): Number {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseNumberMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 9) {
-            break;
-          }
-
-          message.value = reader.double();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new gt.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseNumber();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 9) {
+              break;
+            }
+
+            message.value = reader.double();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
-  fromJSON(object: any): NumberMessage {
+  fromJSON(object: any): Number {
     return { value: isSet(object.value) ? gt.Number(object.value) : 0 };
   },
 
-  toJSON(message: NumberMessage, isProto?: boolean): unknown {
+  toJSON(message: Number): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.value !== 0) {
-      obj.value = message.value;
+      obj.value = floatToJson(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
-  create<I extends Exact<DeepPartial<NumberMessage>, I>>(base?: I): NumberMessage {
-    return NumberMessage.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<Number>, I>>(base?: I): Number {
+    return Number.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<NumberMessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): NumberMessage {
-    const message = createBaseNumberMessage();
+  fromPartial<I extends Exact<DeepPartial<Number>, I>>(object: I): Number {
+    const message = createBaseNumber();
     message.value = object.value ?? 0;
     return message;
   },
 };
 
-function createBaseArrayMessage(): ArrayMessage {
+function createBaseArray(): Array {
   return { values: [] };
 }
 
-export const ArrayMessage: MessageFns<ArrayMessage> = {
-  encode(message: ArrayMessage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.values !== undefined && message.values.length !== 0) {
-      for (const v of message.values) {
-        StringMessage.encode(v!, writer.uint32(10).fork()).join();
-      }
+export const Array: MessageFns<Array> = {
+  encode(message: Array, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.values) {
+      String.encode(v!, writer.uint32(10).fork()).join();
     }
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ArrayMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number): Array {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseArrayMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.values?.push(StringMessage.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new gt.Error("protobuf decode recursion limit exceeded");
     }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseArray();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.values.push(String.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): Array {
+    return { values: gt.Array.isArray(object?.values) ? object.values.map((e: any) => String.fromJSON(e)) : [] };
+  },
+
+  toJSON(message: Array): unknown {
+    const obj: any = {};
+    if (message.values?.length) {
+      obj.values = message.values.map((e) => String.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Array>, I>>(base?: I): Array {
+    return Array.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Array>, I>>(object: I): Array {
+    const message = createBaseArray();
+    message.values = object.values?.map((e) => String.fromPartial(e)) || [];
     return message;
   },
+};
 
-  fromJSON(object: any): ArrayMessage {
-    return { values: gt.Array.isArray(object?.values) ? object.values.map((e: any) => StringMessage.fromJSON(e)) : [] };
+function createBaseWithWrappers(): WithWrappers {
+  return { name: undefined, enabled: undefined, age: undefined };
+}
+
+export const WithWrappers: MessageFns<WithWrappers> = {
+  encode(message: WithWrappers, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.name !== undefined) {
+      StringValue.encode({ value: message.name! }, writer.uint32(10).fork()).join();
+    }
+    if (message.enabled !== undefined) {
+      BoolValue.encode({ value: message.enabled! }, writer.uint32(18).fork()).join();
+    }
+    if (message.age !== undefined) {
+      Int32Value.encode({ value: message.age! }, writer.uint32(26).fork()).join();
+    }
+    return writer;
   },
 
-  toJSON(message: ArrayMessage, isProto?: boolean): unknown {
+  decode(input: BinaryReader | Uint8Array, length?: number): WithWrappers {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new gt.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseWithWrappers();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = StringValue.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.enabled = BoolValue.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.age = Int32Value.decode(reader, reader.uint32()).value;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): WithWrappers {
+    return {
+      name: isSet(object.name) ? gt.String(object.name) : undefined,
+      enabled: isSet(object.enabled) ? gt.Boolean(object.enabled) : undefined,
+      age: isSet(object.age) ? gt.Number(object.age) : undefined,
+    };
+  },
+
+  toJSON(message: WithWrappers): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.values?.length) {
-      obj.values = message.values?.map((e) => StringMessage.toJSON(e));
+    if (message.name !== undefined) {
+      obj.name = message.name;
     }
-    if (message.values) {
-      obj2.values = message.values?.map((e) => StringMessage.toJSON(e, true));
+    if (message.enabled !== undefined) {
+      obj.enabled = message.enabled;
     }
-    return isProto ? obj2 : obj;
+    if (message.age !== undefined) {
+      obj.age = message.age;
+    }
+    return obj;
   },
 
-  create<I extends Exact<DeepPartial<ArrayMessage>, I>>(base?: I): ArrayMessage {
-    return ArrayMessage.fromPartial(base ?? ({} as any));
+  create<I extends Exact<DeepPartial<WithWrappers>, I>>(base?: I): WithWrappers {
+    return WithWrappers.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<ArrayMessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): ArrayMessage {
-    const message = createBaseArrayMessage();
-    message.values = object.values?.map((e) => StringMessage.fromPartial(e, options)) as any;
+  fromPartial<I extends Exact<DeepPartial<WithWrappers>, I>>(object: I): WithWrappers {
+    const message = createBaseWithWrappers();
+    message.name = object.name ?? undefined;
+    message.enabled = object.enabled ?? undefined;
+    message.age = object.age ?? undefined;
     return message;
   },
 };
@@ -441,17 +700,28 @@ const gt: any = (() => {
   throw "Unable to locate global object";
 })();
 
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !gt.Number.isFinite(value) ? gt.String(value) : value;
+}
+
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
@@ -461,7 +731,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

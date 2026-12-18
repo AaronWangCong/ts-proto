@@ -1,2 +1,7 @@
 #!/usr/bin/env node
-require('./build/src/plugin')
+if (process.env.TS_PROTO_DEV === '1') {
+  require('tsx/cjs');
+  require('./src/plugin.ts');
+} else {
+  require('./build/src/plugin');
+}

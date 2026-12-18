@@ -8,19 +8,21 @@ import { Empty } from "./google/protobuf/empty";
 
 export const protobufPackage = "user";
 
+export const protobufFileName = "user.proto";
+
 export interface ProfileInfo {
-  id?: number | null;
+  id: number;
   bio: string;
   phone: string;
 }
 
 export interface Department {
-  id?: number | null;
+  id: number;
   name: string;
 }
 
 export interface User {
-  id?: number | null;
+  id: number;
   username: string;
   /**
    * ProfileInfo will be optional in typescript, the type will be ProfileInfo | null | undefined
@@ -35,7 +37,7 @@ export interface User {
 }
 
 export interface UserById {
-  id?: number | null;
+  id: number;
 }
 
 export const USER_PACKAGE_NAME = "user";
@@ -49,7 +51,7 @@ export interface UserServiceClient {
 }
 
 export interface UserServiceController {
-  addOneUser(request: User): void;
+  addOneUser(request: User): void | Promise<void>;
 
   findOneUser(request: UserById): Promise<User> | Observable<User> | User;
 
@@ -62,11 +64,13 @@ export function UserServiceControllerMethods() {
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("UserService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
     }
     const grpcStreamMethods: string[] = ["findManyUser"];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcStreamMethod("UserService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
     }
   };
 }

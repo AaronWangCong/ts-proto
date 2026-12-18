@@ -464,6 +464,8 @@ Generated code will be placed in the Gradle build directory.
 
 - With `--ts_proto_opt=annotateFilesWithProtocVersion=false`, the generated files will not contain the versions of `protoc` used to generate the file. This option is normally set to `true`, such that files list the versions used.
 
+- `--ts_proto_opt=sjzyMode=true` (the default for this fork) preserves lower-camel field names, PATCH semantics for omitted and explicitly empty repeated fields, custom integer defaults, `toRawObject`, and the extra raw request argument in generated grpc-web clients. Use `sjzyMode=false` for upstream-compatible code generation. With SJZY mode enabled, `fromPartial` and grpc-web client methods accept `options.defaultZeroFields` to supply zero defaults for selected integer fields.
+
 - With `--ts_proto_opt=outputSchema=true`, meta typings will be generated that can later be used in other code generators.
 
 - With `--ts_proto_opt=outputSchema=no-file-descriptor`, meta typings will be generated, but we do not include the file descriptor in the generated schema. This is useful if you are trying to minimize the size of the generated schema.

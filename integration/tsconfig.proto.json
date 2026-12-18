@@ -4,7 +4,8 @@
     "lib": ["es2022", "DOM"],
     "esModuleInterop": false,
     "noUnusedParameters": false,
-    "noUnusedLocals": false
+    "noUnusedLocals": false,
+    "types": ["temporal-spec/global.d.ts", "node"]
   },
   "include": [
     "**/*.ts"
@@ -17,6 +18,7 @@
     "import-mapping/mapping.ts",
     "extension-import",
     "simple-esmodule-interop",
+    "nestjs-esmodule-interop",
     "fieldoption-jstype*"
   ]
 }

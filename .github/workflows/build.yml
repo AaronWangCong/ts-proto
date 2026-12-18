@@ -6,13 +6,16 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
-        node-version: [18.x, 20.x, 22.x]
+        node-version: [22.x, 24.x, 26.x]
 
     steps:
       - uses: actions/checkout@v4
@@ -25,9 +28,9 @@ jobs:
       - name: install dependencies
         run: yarn install
       - name: Prepare Integration
-        run: ./integration/pbjs.sh
+        run: yarn proto2pbjs
       - name: Codegen
-        run: yarn proto2ts
+        run: docker compose run --rm protoc update-code.sh
       # This will fail if any git-tracked file have changed
       - name: Diff Output
         run: |
@@ -45,14 +48,21 @@ jobs:
           yarn jest
         env:
           CI: true
+      - name: test nestjs wrappers under native ESM
+        run: |
+          yarn tsc -p integration/nestjs-esmodule-interop
+          node integration/nestjs-esmodule-interop/build/esm-check.js
 
   release:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     needs: [build]
+    permissions:
+      id-token: write # Required for OIDC
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        # Keep this persist-credentials so that ADMIN_TOKEN below works & we can git push
         with:
           persist-credentials: false
       - name: Setup Node.js
@@ -66,6 +76,7 @@ jobs:
       - name: Release
         id: release
         run: yarn semantic-release
+        # Use ADMIN_TOKEN so we're allowed to git push the changelog
         env:
           GITHUB_TOKEN: ${{ secrets.ADMIN_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

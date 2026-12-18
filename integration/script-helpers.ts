@@ -1,5 +1,5 @@
-import fs from "fs";
-import path from "path";
+import * as fs from "fs";
+import * as path from "path";
 import { spawnSync, SpawnSyncOptions } from "child_process";
 
 export function listImmediateDirectories(dir: string): string[] {
@@ -110,5 +110,7 @@ export function runYarn(args: string[], options: SpawnSyncOptions = {}): void {
 
 function needsCmdWrapper(command: string): boolean {
   const normalized = command.toLowerCase();
-  return normalized === "yarn" || normalized === "yarn.cmd" || normalized.endsWith(".cmd") || normalized.endsWith(".bat");
+  return (
+    normalized === "yarn" || normalized === "yarn.cmd" || normalized.endsWith(".cmd") || normalized.endsWith(".bat")
+  );
 }

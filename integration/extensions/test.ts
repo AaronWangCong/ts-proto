@@ -7,6 +7,8 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 export const protobufPackage = "";
 
+export const protobufFileName = "test.proto";
+
 export enum Enum {
   ENUM_UNRECOGNIZED = 0,
   ENUM_ONE = 1,
@@ -68,11 +70,11 @@ function createBaseExtendable(): Extendable {
 
 export const Extendable: MessageFns<Extendable> & ExtensionFns<Extendable> = {
   encode(message: Extendable, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.field !== undefined && message.field !== "") {
+    if (message.field !== undefined) {
       writer.uint32(10).string(message.field);
     }
     if (message._unknownFields !== undefined) {
-      for (const [key, values] of Object.entries(message._unknownFields)) {
+      for (const [key, values] of globalThis.Object.entries(message._unknownFields)) {
         const tag = parseInt(key, 10);
         for (const value of values) {
           writer.uint32(tag).raw(value);
@@ -91,6 +93,9 @@ export const Extendable: MessageFns<Extendable> & ExtensionFns<Extendable> = {
       if (extension.singularTag !== undefined) {
         delete message._unknownFields[extension.singularTag];
       }
+      if (extension.packedTag !== undefined) {
+        delete message._unknownFields[extension.packedTag];
+      }
     }
 
     if (encoded.length !== 0) {
@@ -104,38 +109,47 @@ export const Extendable: MessageFns<Extendable> & ExtensionFns<Extendable> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Extendable {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseExtendable();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseExtendable();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
 
-          message.field = reader.string();
-          continue;
+            message.field = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        const buf = reader.skip(tag & 7);
+
+        if (message._unknownFields === undefined) {
+          message._unknownFields = {};
+        }
+
+        const list = message._unknownFields[tag];
+
+        if (list === undefined) {
+          message._unknownFields[tag] = [buf];
+        } else {
+          list.push(buf);
         }
       }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      const buf = reader.skip(tag & 7);
-
-      if (message._unknownFields === undefined) {
-        message._unknownFields = {};
-      }
-
-      const list = message._unknownFields[tag];
-
-      if (list === undefined) {
-        message._unknownFields[tag] = [buf];
-      } else {
-        list.push(buf);
-      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   getExtension<T>(message: Extendable, extension: Extension<T>): T | undefined {
@@ -151,14 +165,15 @@ export const Extendable: MessageFns<Extendable> & ExtensionFns<Extendable> = {
       results = extension.decode!(extension.tag, list);
     }
 
-    if (extension.singularTag === undefined) {
+    if (extension.singularTag === undefined || extension.packedTag === undefined) {
       return results;
     }
 
-    list = message._unknownFields[extension.singularTag];
+    const nonDefaultTag = (extension.singularTag === extension.tag) ? extension.packedTag : extension.singularTag;
+    list = message._unknownFields[nonDefaultTag];
 
     if (list !== undefined) {
-      const results2 = extension.decode!(extension.singularTag, list);
+      const results2 = extension.decode!(nonDefaultTag, list);
 
       if (results !== undefined && (results as any).length !== 0) {
         results = (results as any).concat(results2);
@@ -174,25 +189,18 @@ export const Extendable: MessageFns<Extendable> & ExtensionFns<Extendable> = {
     return { field: isSet(object.field) ? globalThis.String(object.field) : undefined };
   },
 
-  toJSON(message: Extendable, isProto?: boolean): unknown {
+  toJSON(message: Extendable): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.field !== undefined && message.field !== "") {
       obj.field = message.field;
     }
-    if (Object.hasOwn(message, "field")) {
-      obj2.field = message.field !== undefined ? message.field : message.field;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Extendable>, I>>(base?: I): Extendable {
     return Extendable.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Extendable>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): Extendable {
+  fromPartial<I extends Exact<DeepPartial<Extendable>, I>>(object: I): Extendable {
     const message = createBaseExtendable();
     message.field = object.field ?? undefined;
     return message;
@@ -230,11 +238,11 @@ export const Nested: MessageFns<Nested> & ExtensionHolder<"message", Nested[]> =
   },
 
   encode(message: Nested, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.field !== undefined && message.field !== "") {
+    if (message.field !== undefined) {
       writer.uint32(10).string(message.field);
     }
     if (message._unknownFields !== undefined) {
-      for (const [key, values] of Object.entries(message._unknownFields)) {
+      for (const [key, values] of globalThis.Object.entries(message._unknownFields)) {
         const tag = parseInt(key, 10);
         for (const value of values) {
           writer.uint32(tag).raw(value);
@@ -246,60 +254,65 @@ export const Nested: MessageFns<Nested> & ExtensionHolder<"message", Nested[]> =
 
   decode(input: BinaryReader | Uint8Array, length?: number): Nested {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseNested();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseNested();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
 
-          message.field = reader.string();
-          continue;
+            message.field = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        const buf = reader.skip(tag & 7);
+
+        if (message._unknownFields === undefined) {
+          message._unknownFields = {};
+        }
+
+        const list = message._unknownFields[tag];
+
+        if (list === undefined) {
+          message._unknownFields[tag] = [buf];
+        } else {
+          list.push(buf);
         }
       }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      const buf = reader.skip(tag & 7);
-
-      if (message._unknownFields === undefined) {
-        message._unknownFields = {};
-      }
-
-      const list = message._unknownFields[tag];
-
-      if (list === undefined) {
-        message._unknownFields[tag] = [buf];
-      } else {
-        list.push(buf);
-      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   fromJSON(object: any): Nested {
     return { field: isSet(object.field) ? globalThis.String(object.field) : undefined };
   },
 
-  toJSON(message: Nested, isProto?: boolean): unknown {
+  toJSON(message: Nested): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.field !== undefined && message.field !== "") {
       obj.field = message.field;
     }
-    if (Object.hasOwn(message, "field")) {
-      obj2.field = message.field !== undefined ? message.field : message.field;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Nested>, I>>(base?: I): Nested {
     return Nested.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Nested>, I>>(object: I, options?: { defaultZeroFields?: string[] }): Nested {
+  fromPartial<I extends Exact<DeepPartial<Nested>, I>>(object: I): Nested {
     const message = createBaseNested();
     message.field = object.field ?? undefined;
     return message;
@@ -319,7 +332,7 @@ export const Group: MessageFns<Group> = {
       writer.uint32(18).string(message.value);
     }
     if (message._unknownFields !== undefined) {
-      for (const [key, values] of Object.entries(message._unknownFields)) {
+      for (const [key, values] of globalThis.Object.entries(message._unknownFields)) {
         const tag = parseInt(key, 10);
         for (const value of values) {
           writer.uint32(tag).raw(value);
@@ -331,46 +344,55 @@ export const Group: MessageFns<Group> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Group {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseGroup();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.value = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      const buf = reader.skip(tag & 7);
-
-      if (message._unknownFields === undefined) {
-        message._unknownFields = {};
-      }
-
-      const list = message._unknownFields[tag];
-
-      if (list === undefined) {
-        message._unknownFields[tag] = [buf];
-      } else {
-        list.push(buf);
-      }
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGroup();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        const buf = reader.skip(tag & 7);
+
+        if (message._unknownFields === undefined) {
+          message._unknownFields = {};
+        }
+
+        const list = message._unknownFields[tag];
+
+        if (list === undefined) {
+          message._unknownFields[tag] = [buf];
+        } else {
+          list.push(buf);
+        }
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): Group {
@@ -380,28 +402,21 @@ export const Group: MessageFns<Group> = {
     };
   },
 
-  toJSON(message: Group, isProto?: boolean): unknown {
+  toJSON(message: Group): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.name !== undefined && message.name !== "") {
       obj.name = message.name;
-    }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
     }
     if (message.value !== undefined && message.value !== "") {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Group>, I>>(base?: I): Group {
     return Group.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Group>, I>>(object: I, options?: { defaultZeroFields?: string[] }): Group {
+  fromPartial<I extends Exact<DeepPartial<Group>, I>>(object: I): Group {
     const message = createBaseGroup();
     message.name = object.name ?? undefined;
     message.value = object.value ?? undefined;
@@ -411,19 +426,18 @@ export const Group: MessageFns<Group> = {
 
 export const packed: Extension<number[]> = {
   number: 5,
-  tag: 42,
+  tag: 40,
   singularTag: 40,
+  packedTag: 42,
   repeated: true,
   packed: true,
   encode: (value: number[]): Uint8Array[] => {
     const encoded: Uint8Array[] = [];
-    const writer = new BinaryWriter();
-    writer.fork();
     for (const v of value) {
+      const writer = new BinaryWriter();
       writer.int32(v);
+      encoded.push(writer.finish());
     }
-    writer.join();
-    encoded.push(writer.finish());
     return encoded;
   },
   decode: (tag: number, input: Uint8Array[]): number[] => {
@@ -446,19 +460,18 @@ export const packed: Extension<number[]> = {
 
 export const repeated: Extension<number[]> = {
   number: 6,
-  tag: 50,
+  tag: 48,
   singularTag: 48,
+  packedTag: 50,
   repeated: true,
   packed: false,
   encode: (value: number[]): Uint8Array[] => {
     const encoded: Uint8Array[] = [];
-    const writer = new BinaryWriter();
-    writer.fork();
     for (const v of value) {
+      const writer = new BinaryWriter();
       writer.int32(v);
+      encoded.push(writer.finish());
     }
-    writer.join();
-    encoded.push(writer.finish());
     return encoded;
   },
   decode: (tag: number, input: Uint8Array[]): number[] => {
@@ -602,12 +615,15 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends Long ? string | number | Long : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
@@ -617,6 +633,7 @@ export interface Extension<T> {
   number: number;
   tag: number;
   singularTag?: number;
+  packedTag?: number;
   encode?: (message: T) => Uint8Array[];
   decode?: (tag: number, input: Uint8Array[]) => T;
   repeated: boolean;
@@ -631,9 +648,9 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }
 
 export interface ExtensionFns<T> {

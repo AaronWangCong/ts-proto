@@ -7,13 +7,15 @@ import { Value } from "./google/protobuf/struct";
 
 export const protobufPackage = "oneof";
 
+export const protobufFileName = "oneof.proto";
+
 export interface PleaseChoose {
   name: string;
   /**
    * Please to be choosing one of the fields within this oneof clause.
    * This text exists to ensure we transpose comments correctly.
    */
-  choice?:
+  choice:
     | //
     /**
      * Use this if you want a number. Numbers are great. Who doesn't
@@ -37,7 +39,7 @@ export interface PleaseChoose {
     | { $case: "anEnum"; value: PleaseChoose_StateEnum }
     | undefined;
   age: number;
-  eitherOr?: { $case: "either"; value: string } | { $case: "or"; value: string } | {
+  eitherOr: { $case: "either"; value: string } | { $case: "or"; value: string } | {
     $case: "thirdOption";
     value: string;
   } | undefined;
@@ -148,122 +150,131 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PleaseChoose {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePleaseChoose();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 17) {
-            break;
-          }
-
-          message.choice = { $case: "aNumber", value: reader.double() };
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.choice = { $case: "aString", value: reader.string() };
-          continue;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message.choice = { $case: "aMessage", value: PleaseChoose_Submessage.decode(reader, reader.uint32()) };
-          continue;
-        }
-        case 6: {
-          if (tag !== 48) {
-            break;
-          }
-
-          message.choice = { $case: "aBool", value: reader.bool() };
-          continue;
-        }
-        case 10: {
-          if (tag !== 82) {
-            break;
-          }
-
-          message.choice = { $case: "bunchaBytes", value: reader.bytes() };
-          continue;
-        }
-        case 11: {
-          if (tag !== 88) {
-            break;
-          }
-
-          message.choice = { $case: "anEnum", value: reader.int32() as any };
-          continue;
-        }
-        case 5: {
-          if (tag !== 40) {
-            break;
-          }
-
-          message.age = reader.uint32();
-          continue;
-        }
-        case 7: {
-          if (tag !== 58) {
-            break;
-          }
-
-          message.eitherOr = { $case: "either", value: reader.string() };
-          continue;
-        }
-        case 8: {
-          if (tag !== 66) {
-            break;
-          }
-
-          message.eitherOr = { $case: "or", value: reader.string() };
-          continue;
-        }
-        case 9: {
-          if (tag !== 74) {
-            break;
-          }
-
-          message.eitherOr = { $case: "thirdOption", value: reader.string() };
-          continue;
-        }
-        case 12: {
-          if (tag !== 98) {
-            break;
-          }
-
-          message.signature = reader.bytes();
-          continue;
-        }
-        case 13: {
-          if (tag !== 106) {
-            break;
-          }
-
-          message.value = Value.unwrap(Value.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePleaseChoose();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 17) {
+              break;
+            }
+
+            message.choice = { $case: "aNumber", value: reader.double() };
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.choice = { $case: "aString", value: reader.string() };
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.choice = { $case: "aMessage", value: PleaseChoose_Submessage.decode(reader, reader.uint32()) };
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.choice = { $case: "aBool", value: reader.bool() };
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.choice = { $case: "bunchaBytes", value: reader.bytes() };
+            continue;
+          }
+          case 11: {
+            if (tag !== 88) {
+              break;
+            }
+
+            message.choice = { $case: "anEnum", value: reader.int32() as any };
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.age = reader.uint32();
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.eitherOr = { $case: "either", value: reader.string() };
+            continue;
+          }
+          case 8: {
+            if (tag !== 66) {
+              break;
+            }
+
+            message.eitherOr = { $case: "or", value: reader.string() };
+            continue;
+          }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.eitherOr = { $case: "thirdOption", value: reader.string() };
+            continue;
+          }
+          case 12: {
+            if (tag !== 98) {
+              break;
+            }
+
+            message.signature = reader.bytes();
+            continue;
+          }
+          case 13: {
+            if (tag !== 106) {
+              break;
+            }
+
+            message.value = Value.unwrap(Value.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PleaseChoose {
@@ -271,14 +282,24 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
       name: isSet(object.name) ? globalThis.String(object.name) : "",
       choice: isSet(object.aNumber)
         ? { $case: "aNumber", value: globalThis.Number(object.aNumber) }
+        : isSet(object.a_number)
+        ? { $case: "aNumber", value: globalThis.Number(object.a_number) }
         : isSet(object.aString)
         ? { $case: "aString", value: globalThis.String(object.aString) }
+        : isSet(object.a_string)
+        ? { $case: "aString", value: globalThis.String(object.a_string) }
         : isSet(object.aMessage)
         ? { $case: "aMessage", value: PleaseChoose_Submessage.fromJSON(object.aMessage) }
+        : isSet(object.a_message)
+        ? { $case: "aMessage", value: PleaseChoose_Submessage.fromJSON(object.a_message) }
         : isSet(object.aBool)
         ? { $case: "aBool", value: globalThis.Boolean(object.aBool) }
+        : isSet(object.a_bool)
+        ? { $case: "aBool", value: globalThis.Boolean(object.a_bool) }
         : isSet(object.bunchaBytes)
         ? { $case: "bunchaBytes", value: bytesFromBase64(object.bunchaBytes) }
+        : isSet(object.buncha_bytes)
+        ? { $case: "bunchaBytes", value: bytesFromBase64(object.buncha_bytes) }
         : isSet(object.anEnum)
         ? { $case: "anEnum", value: pleaseChoose_StateEnumFromJSON(object.anEnum) }
         : undefined,
@@ -289,78 +310,55 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
         ? { $case: "or", value: globalThis.String(object.or) }
         : isSet(object.thirdOption)
         ? { $case: "thirdOption", value: globalThis.String(object.thirdOption) }
+        : isSet(object.third_option)
+        ? { $case: "thirdOption", value: globalThis.String(object.third_option) }
         : undefined,
       signature: isSet(object.signature) ? bytesFromBase64(object.signature) : new Uint8Array(0),
       value: isSet(object?.value) ? object.value : undefined,
     };
   },
 
-  toJSON(message: PleaseChoose, isProto?: boolean): unknown {
+  toJSON(message: PleaseChoose): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.name !== "") {
       obj.name = message.name;
     }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
-    }
     if (message.choice?.$case === "aNumber") {
-      obj.aNumber = message.choice.value;
-      obj2.a_number = message.choice.value;
+      obj.aNumber = floatToJson(message.choice.value);
     } else if (message.choice?.$case === "aString") {
       obj.aString = message.choice.value;
-      obj2.a_string = message.choice.value;
     } else if (message.choice?.$case === "aMessage") {
       obj.aMessage = PleaseChoose_Submessage.toJSON(message.choice.value);
-      obj2.a_message = PleaseChoose_Submessage.toJSON(message.choice.value);
     } else if (message.choice?.$case === "aBool") {
       obj.aBool = message.choice.value;
-      obj2.a_bool = message.choice.value;
     } else if (message.choice?.$case === "bunchaBytes") {
       obj.bunchaBytes = base64FromBytes(message.choice.value);
-      obj2.buncha_bytes = base64FromBytes(message.choice.value);
     } else if (message.choice?.$case === "anEnum") {
       obj.anEnum = pleaseChoose_StateEnumToJSON(message.choice.value);
-      obj2.anEnum = pleaseChoose_StateEnumToJSON(message.choice.value);
     }
     if (message.age !== 0) {
       obj.age = Math.round(message.age);
     }
-    if (Object.hasOwn(message, "age")) {
-      obj2.age = message.age !== undefined ? Math.round(message.age) : message.age;
-    }
     if (message.eitherOr?.$case === "either") {
       obj.either = message.eitherOr.value;
-      obj2.either = message.eitherOr.value;
     } else if (message.eitherOr?.$case === "or") {
       obj.or = message.eitherOr.value;
-      obj2.or = message.eitherOr.value;
     } else if (message.eitherOr?.$case === "thirdOption") {
       obj.thirdOption = message.eitherOr.value;
-      obj2.third_option = message.eitherOr.value;
     }
     if (message.signature.length !== 0) {
       obj.signature = base64FromBytes(message.signature);
     }
-    if (Object.hasOwn(message, "signature")) {
-      obj2.signature = message.signature !== undefined ? base64FromBytes(message.signature) : message.signature;
-    }
     if (message.value !== undefined) {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PleaseChoose>, I>>(base?: I): PleaseChoose {
     return PleaseChoose.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PleaseChoose>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PleaseChoose {
+  fromPartial<I extends Exact<DeepPartial<PleaseChoose>, I>>(object: I): PleaseChoose {
     const message = createBasePleaseChoose();
     message.name = object.name ?? "";
     switch (object.choice?.$case) {
@@ -378,10 +376,7 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
       }
       case "aMessage": {
         if (object.choice?.value !== undefined && object.choice?.value !== null) {
-          message.choice = {
-            $case: "aMessage",
-            value: PleaseChoose_Submessage.fromPartial(object.choice.value, options),
-          };
+          message.choice = { $case: "aMessage", value: PleaseChoose_Submessage.fromPartial(object.choice.value) };
         }
         break;
       }
@@ -426,7 +421,7 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
       }
     }
     message.signature = object.signature ?? new Uint8Array(0);
-    message.value = object.value ?? undefined;
+    message.value = object.value === undefined ? undefined : object.value;
     return message;
   },
 };
@@ -445,51 +440,53 @@ export const PleaseChoose_Submessage: MessageFns<PleaseChoose_Submessage> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): PleaseChoose_Submessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBasePleaseChoose_Submessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePleaseChoose_Submessage();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): PleaseChoose_Submessage {
     return { name: isSet(object.name) ? globalThis.String(object.name) : "" };
   },
 
-  toJSON(message: PleaseChoose_Submessage, isProto?: boolean): unknown {
+  toJSON(message: PleaseChoose_Submessage): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.name !== "") {
       obj.name = message.name;
     }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<PleaseChoose_Submessage>, I>>(base?: I): PleaseChoose_Submessage {
     return PleaseChoose_Submessage.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<PleaseChoose_Submessage>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): PleaseChoose_Submessage {
+  fromPartial<I extends Exact<DeepPartial<PleaseChoose_Submessage>, I>>(object: I): PleaseChoose_Submessage {
     const message = createBasePleaseChoose_Submessage();
     message.name = object.name ?? "";
     return message;
@@ -513,34 +510,43 @@ export const SimpleButOptional: MessageFns<SimpleButOptional> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleButOptional {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseSimpleButOptional();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.name = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.age = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSimpleButOptional();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.age = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): SimpleButOptional {
@@ -550,41 +556,31 @@ export const SimpleButOptional: MessageFns<SimpleButOptional> = {
     };
   },
 
-  toJSON(message: SimpleButOptional, isProto?: boolean): unknown {
+  toJSON(message: SimpleButOptional): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.name !== undefined) {
       obj.name = message.name;
-    }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
     }
     if (message.age !== undefined) {
       obj.age = Math.round(message.age);
     }
-    if (Object.hasOwn(message, "age")) {
-      obj2.age = message.age !== undefined ? Math.round(message.age) : message.age;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<SimpleButOptional>, I>>(base?: I): SimpleButOptional {
     return SimpleButOptional.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<SimpleButOptional>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): SimpleButOptional {
+  fromPartial<I extends Exact<DeepPartial<SimpleButOptional>, I>>(object: I): SimpleButOptional {
     const message = createBaseSimpleButOptional();
     message.name = object.name ?? undefined;
-    message.age = object.age ?? (options?.defaultZeroFields?.includes("age") ? 0 : undefined);
+    message.age = object.age ?? undefined;
     return message;
   },
 };
 
 function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
-    return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));
+    return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
   } else {
     const bin = globalThis.atob(b64);
     const arr = new Uint8Array(bin.length);
@@ -597,7 +593,7 @@ function bytesFromBase64(b64: string): Uint8Array {
 
 function base64FromBytes(arr: Uint8Array): string {
   if ((globalThis as any).Buffer) {
-    return globalThis.Buffer.from(arr).toString("base64");
+    return (globalThis as any).Buffer.from(arr).toString("base64");
   } else {
     const bin: string[] = [];
     arr.forEach((byte) => {
@@ -607,18 +603,25 @@ function base64FromBytes(arr: Uint8Array): string {
   }
 }
 
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
   : T extends { $case: string; value: unknown } ? { $case: T["$case"]; value?: DeepPartial<T["value"]> }
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
@@ -628,7 +631,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

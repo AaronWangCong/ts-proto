@@ -8,6 +8,8 @@ import { BoolValue, Int32Value, Int64Value, StringValue } from "./google/protobu
 
 export const protobufPackage = "simple";
 
+export const protobufFileName = "simple.proto";
+
 export interface SimpleWithWrappers {
   name: string | undefined;
   age: number | undefined;
@@ -41,7 +43,7 @@ export interface SimpleWithMap_LongLookupEntry {
 export interface Numbers {
   double: number;
   float: number;
-  int32?: number | undefined;
+  int32: number;
   int64: Long;
   uint32: number;
   uint64: Long;
@@ -73,81 +75,86 @@ export const SimpleWithWrappers: MessageFns<SimpleWithWrappers> = {
     if (message.bananas !== undefined) {
       Int64Value.encode({ value: message.bananas! }, writer.uint32(34).fork()).join();
     }
-    if (message.coins !== undefined && message.coins.length !== 0) {
-      for (const v of message.coins) {
-        Int32Value.encode({ value: v!! }, writer.uint32(50).fork()).join();
-      }
+    for (const v of message.coins) {
+      Int32Value.encode({ value: v!! }, writer.uint32(50).fork()).join();
     }
-    if (message.snacks !== undefined && message.snacks.length !== 0) {
-      for (const v of message.snacks) {
-        StringValue.encode({ value: v!! }, writer.uint32(58).fork()).join();
-      }
+    for (const v of message.snacks) {
+      StringValue.encode({ value: v!! }, writer.uint32(58).fork()).join();
     }
     return writer;
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithWrappers {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseSimpleWithWrappers();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.name = StringValue.decode(reader, reader.uint32()).value;
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.age = Int32Value.decode(reader, reader.uint32()).value;
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.enabled = BoolValue.decode(reader, reader.uint32()).value;
-          continue;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message.bananas = Int64Value.decode(reader, reader.uint32()).value;
-          continue;
-        }
-        case 6: {
-          if (tag !== 50) {
-            break;
-          }
-
-          message.coins?.push(Int32Value.decode(reader, reader.uint32()).value);
-          continue;
-        }
-        case 7: {
-          if (tag !== 58) {
-            break;
-          }
-
-          message.snacks?.push(StringValue.decode(reader, reader.uint32()).value);
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSimpleWithWrappers();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = StringValue.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.age = Int32Value.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.enabled = BoolValue.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.bananas = Int64Value.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.coins.push(Int32Value.decode(reader, reader.uint32()).value);
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.snacks.push(StringValue.decode(reader, reader.uint32()).value);
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): SimpleWithWrappers {
@@ -161,55 +168,33 @@ export const SimpleWithWrappers: MessageFns<SimpleWithWrappers> = {
     };
   },
 
-  toJSON(message: SimpleWithWrappers, isProto?: boolean): unknown {
+  toJSON(message: SimpleWithWrappers): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.name !== undefined) {
       obj.name = message.name;
-    }
-    if (Object.hasOwn(message, "name")) {
-      obj2.name = message.name !== undefined ? message.name : message.name;
     }
     if (message.age !== undefined) {
       obj.age = message.age;
     }
-    if (Object.hasOwn(message, "age")) {
-      obj2.age = message.age !== undefined ? message.age : message.age;
-    }
     if (message.enabled !== undefined) {
       obj.enabled = message.enabled;
     }
-    if (Object.hasOwn(message, "enabled")) {
-      obj2.enabled = message.enabled !== undefined ? message.enabled : message.enabled;
-    }
     if (message.bananas !== undefined) {
-      obj.bananas = message.bananas;
-    }
-    if (Object.hasOwn(message, "bananas")) {
-      obj2.bananas = message.bananas !== undefined ? message.bananas : message.bananas;
+      obj.bananas = message.bananas.toString();
     }
     if (message.coins?.length) {
       obj.coins = message.coins;
     }
-    if (message.coins) {
-      obj2.coins = message.coins;
-    }
     if (message.snacks?.length) {
       obj.snacks = message.snacks;
     }
-    if (message.snacks) {
-      obj2.snacks = message.snacks;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<SimpleWithWrappers>, I>>(base?: I): SimpleWithWrappers {
     return SimpleWithWrappers.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<SimpleWithWrappers>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): SimpleWithWrappers {
+  fromPartial<I extends Exact<DeepPartial<SimpleWithWrappers>, I>>(object: I): SimpleWithWrappers {
     const message = createBaseSimpleWithWrappers();
     message.name = object.name ?? undefined;
     message.age = object.age ?? undefined;
@@ -217,8 +202,8 @@ export const SimpleWithWrappers: MessageFns<SimpleWithWrappers> = {
     message.bananas = (object.bananas !== undefined && object.bananas !== null)
       ? Long.fromValue(object.bananas)
       : undefined;
-    message.coins = object.coins?.map((e) => e) as any;
-    message.snacks = object.snacks?.map((e) => e) as any;
+    message.coins = object.coins?.map((e) => e) || [];
+    message.snacks = object.snacks?.map((e) => e) || [];
     return message;
   },
 };
@@ -229,10 +214,10 @@ function createBaseSimpleWithMap(): SimpleWithMap {
 
 export const SimpleWithMap: MessageFns<SimpleWithMap> = {
   encode(message: SimpleWithMap, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    Object.entries(message.nameLookup).forEach(([key, value]) => {
+    globalThis.Object.entries(message.nameLookup).forEach(([key, value]: [string, string]) => {
       SimpleWithMap_NameLookupEntry.encode({ key: key as any, value }, writer.uint32(18).fork()).join();
     });
-    Object.entries(message.intLookup).forEach(([key, value]) => {
+    globalThis.Object.entries(message.intLookup).forEach(([key, value]: [string, number]) => {
       SimpleWithMap_IntLookupEntry.encode({ key: key as any, value }, writer.uint32(26).fork()).join();
     });
     message.longLookup.forEach((value, key) => {
@@ -243,126 +228,140 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseSimpleWithMap();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          const entry2 = SimpleWithMap_NameLookupEntry.decode(reader, reader.uint32());
-          if (entry2.value !== undefined) {
-            message.nameLookup[entry2.key] = entry2.value;
-          }
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          const entry3 = SimpleWithMap_IntLookupEntry.decode(reader, reader.uint32());
-          if (entry3.value !== undefined) {
-            message.intLookup[entry3.key] = entry3.value;
-          }
-          continue;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          const entry4 = SimpleWithMap_LongLookupEntry.decode(reader, reader.uint32());
-          if (entry4.value !== undefined) {
-            message.longLookup.set(entry4.key, entry4.value);
-          }
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSimpleWithMap();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            const entry2 = SimpleWithMap_NameLookupEntry.decode(reader, reader.uint32());
+            if (entry2.value !== undefined) {
+              message.nameLookup[entry2.key] = entry2.value;
+            }
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            const entry3 = SimpleWithMap_IntLookupEntry.decode(reader, reader.uint32());
+            if (entry3.value !== undefined) {
+              message.intLookup[entry3.key] = entry3.value;
+            }
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            const entry4 = SimpleWithMap_LongLookupEntry.decode(reader, reader.uint32());
+            if (entry4.value !== undefined) {
+              message.longLookup.set(entry4.key, entry4.value);
+            }
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): SimpleWithMap {
     return {
       nameLookup: isObject(object.nameLookup)
-        ? Object.entries(object.nameLookup).reduce<{ [key: string]: string }>((acc, [key, value]) => {
-          acc[key] = globalThis.String(value);
-          return acc;
-        }, {})
+        ? (globalThis.Object.entries(object.nameLookup) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
         : {},
       intLookup: isObject(object.intLookup)
-        ? Object.entries(object.intLookup).reduce<{ [key: number]: number }>((acc, [key, value]) => {
-          acc[globalThis.Number(key)] = globalThis.Number(value);
-          return acc;
-        }, {})
+        ? (globalThis.Object.entries(object.intLookup) as [string, any][]).reduce(
+          (acc: { [key: number]: number }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, globalThis.Number(key), {
+              value: globalThis.Number(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
         : {},
       longLookup: isObject(object.longLookup)
-        ? Object.entries(object.longLookup).reduce<Map<Long, Long>>((acc, [key, value]) => {
-          acc.set(Long.fromValue(key), Long.fromValue(value as Long | string));
-          return acc;
-        }, new Map())
+        ? (globalThis.Object.entries(object.longLookup) as [string, any][]).reduce(
+          (acc: Map<Long, Long>, [key, value]: [string, any]) => {
+            acc.set(Long.fromValue(key), Long.fromValue(value as Long | string));
+            return acc;
+          },
+          new Map(),
+        )
         : new Map(),
     };
   },
 
-  toJSON(message: SimpleWithMap, isProto?: boolean): unknown {
+  toJSON(message: SimpleWithMap): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.nameLookup) {
-      const entries = Object.entries(message.nameLookup);
+      const entries = globalThis.Object.entries(message.nameLookup) as [string, string][];
       if (entries.length > 0) {
         obj.nameLookup = {};
-        obj2.nameLookup = {};
         entries.forEach(([k, v]) => {
           obj.nameLookup[k] = v;
-          obj2.nameLookup[k] = v;
         });
       }
     }
     if (message.intLookup) {
-      const entries = Object.entries(message.intLookup);
+      const entries = globalThis.Object.entries(message.intLookup) as [string, number][];
       if (entries.length > 0) {
         obj.intLookup = {};
-        obj2.intLookup = {};
         entries.forEach(([k, v]) => {
           obj.intLookup[k] = Math.round(v);
-          obj2.intLookup[k] = Math.round(v);
         });
       }
     }
     if (message.longLookup?.size) {
       obj.longLookup = {};
       message.longLookup.forEach((v, k) => {
-        obj.longLookup[longToNumber(k)] = v.toString();
+        obj.longLookup[k.toString()] = v.toString();
       });
     }
-    if (message.longLookup) {
-      obj2.longLookup = {};
-      message.longLookup.forEach((v, k) => {
-        obj2.longLookup[longToNumber(k)] = v.toString();
-      });
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<SimpleWithMap>, I>>(base?: I): SimpleWithMap {
     return SimpleWithMap.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<SimpleWithMap>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): SimpleWithMap {
+  fromPartial<I extends Exact<DeepPartial<SimpleWithMap>, I>>(object: I): SimpleWithMap {
     const message = createBaseSimpleWithMap();
-    message.nameLookup = Object.entries(object.nameLookup ?? {}).reduce<{ [key: string]: string }>(
-      (acc, [key, value]) => {
+    message.nameLookup = (globalThis.Object.entries(object.nameLookup ?? {}) as [string, string][]).reduce(
+      (acc: { [key: string]: string }, [key, value]: [string, string]) => {
         if (value !== undefined) {
           acc[key] = globalThis.String(value);
         }
@@ -370,8 +369,8 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
       },
       {},
     );
-    message.intLookup = Object.entries(object.intLookup ?? {}).reduce<{ [key: number]: number }>(
-      (acc, [key, value]) => {
+    message.intLookup = (globalThis.Object.entries(object.intLookup ?? {}) as [string, number][]).reduce(
+      (acc: { [key: number]: number }, [key, value]: [string, number]) => {
         if (value !== undefined) {
           acc[globalThis.Number(key)] = globalThis.Number(value);
         }
@@ -409,34 +408,43 @@ export const SimpleWithMap_NameLookupEntry: MessageFns<SimpleWithMap_NameLookupE
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_NameLookupEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseSimpleWithMap_NameLookupEntry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.value = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSimpleWithMap_NameLookupEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): SimpleWithMap_NameLookupEntry {
@@ -446,22 +454,15 @@ export const SimpleWithMap_NameLookupEntry: MessageFns<SimpleWithMap_NameLookupE
     };
   },
 
-  toJSON(message: SimpleWithMap_NameLookupEntry, isProto?: boolean): unknown {
+  toJSON(message: SimpleWithMap_NameLookupEntry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== "") {
       obj.key = message.key;
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? message.key : message.key;
     }
     if (message.value !== "") {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<SimpleWithMap_NameLookupEntry>, I>>(base?: I): SimpleWithMap_NameLookupEntry {
@@ -469,7 +470,6 @@ export const SimpleWithMap_NameLookupEntry: MessageFns<SimpleWithMap_NameLookupE
   },
   fromPartial<I extends Exact<DeepPartial<SimpleWithMap_NameLookupEntry>, I>>(
     object: I,
-    options?: { defaultZeroFields?: string[] },
   ): SimpleWithMap_NameLookupEntry {
     const message = createBaseSimpleWithMap_NameLookupEntry();
     message.key = object.key ?? "";
@@ -495,34 +495,43 @@ export const SimpleWithMap_IntLookupEntry: MessageFns<SimpleWithMap_IntLookupEnt
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_IntLookupEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseSimpleWithMap_IntLookupEntry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.key = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.value = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSimpleWithMap_IntLookupEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.key = reader.int32();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.value = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): SimpleWithMap_IntLookupEntry {
@@ -532,31 +541,21 @@ export const SimpleWithMap_IntLookupEntry: MessageFns<SimpleWithMap_IntLookupEnt
     };
   },
 
-  toJSON(message: SimpleWithMap_IntLookupEntry, isProto?: boolean): unknown {
+  toJSON(message: SimpleWithMap_IntLookupEntry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== 0) {
       obj.key = Math.round(message.key);
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? Math.round(message.key) : message.key;
     }
     if (message.value !== 0) {
       obj.value = Math.round(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? Math.round(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<SimpleWithMap_IntLookupEntry>, I>>(base?: I): SimpleWithMap_IntLookupEntry {
     return SimpleWithMap_IntLookupEntry.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<SimpleWithMap_IntLookupEntry>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): SimpleWithMap_IntLookupEntry {
+  fromPartial<I extends Exact<DeepPartial<SimpleWithMap_IntLookupEntry>, I>>(object: I): SimpleWithMap_IntLookupEntry {
     const message = createBaseSimpleWithMap_IntLookupEntry();
     message.key = object.key ?? 0;
     message.value = object.value ?? 0;
@@ -581,34 +580,43 @@ export const SimpleWithMap_LongLookupEntry: MessageFns<SimpleWithMap_LongLookupE
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_LongLookupEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseSimpleWithMap_LongLookupEntry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.key = Long.fromString(reader.int64().toString());
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.value = Long.fromString(reader.int64().toString());
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSimpleWithMap_LongLookupEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.key = Long.fromString(reader.int64().toString());
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.value = Long.fromString(reader.int64().toString());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): SimpleWithMap_LongLookupEntry {
@@ -618,22 +626,15 @@ export const SimpleWithMap_LongLookupEntry: MessageFns<SimpleWithMap_LongLookupE
     };
   },
 
-  toJSON(message: SimpleWithMap_LongLookupEntry, isProto?: boolean): unknown {
+  toJSON(message: SimpleWithMap_LongLookupEntry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (!message.key.equals(Long.ZERO)) {
       obj.key = (message.key || Long.ZERO).toString();
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? (message.key || Long.ZERO).toString() : message.key;
     }
     if (!message.value.equals(Long.ZERO)) {
       obj.value = (message.value || Long.ZERO).toString();
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? (message.value || Long.ZERO).toString() : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<SimpleWithMap_LongLookupEntry>, I>>(base?: I): SimpleWithMap_LongLookupEntry {
@@ -641,11 +642,10 @@ export const SimpleWithMap_LongLookupEntry: MessageFns<SimpleWithMap_LongLookupE
   },
   fromPartial<I extends Exact<DeepPartial<SimpleWithMap_LongLookupEntry>, I>>(
     object: I,
-    options?: { defaultZeroFields?: string[] },
   ): SimpleWithMap_LongLookupEntry {
     const message = createBaseSimpleWithMap_LongLookupEntry();
-    message.key = (object.key !== undefined && object.key !== null) ? Long.fromValue(object.key) : "0";
-    message.value = (object.value !== undefined && object.value !== null) ? Long.fromValue(object.value) : "0";
+    message.key = (object.key !== undefined && object.key !== null) ? Long.fromValue(object.key) : Long.ZERO;
+    message.value = (object.value !== undefined && object.value !== null) ? Long.fromValue(object.value) : Long.ZERO;
     return message;
   },
 };
@@ -676,7 +676,7 @@ export const Numbers: MessageFns<Numbers> = {
     if (message.float !== 0) {
       writer.uint32(21).float(message.float);
     }
-    if (message.int32 !== undefined && message.int32 !== 0) {
+    if (message.int32 !== 0) {
       writer.uint32(24).int32(message.int32);
     }
     if (!message.int64.equals(Long.ZERO)) {
@@ -706,7 +706,7 @@ export const Numbers: MessageFns<Numbers> = {
     if (!message.sfixed64.equals(Long.ZERO)) {
       writer.uint32(97).sfixed64(message.sfixed64.toString());
     }
-    if (message.manyUint64 !== undefined && message.manyUint64.length !== 0) {
+    if (message.manyUint64.length !== 0) {
       writer.uint32(106).fork();
       for (const v of message.manyUint64) {
         writer.uint64(v.toString());
@@ -718,253 +718,219 @@ export const Numbers: MessageFns<Numbers> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Numbers {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseNumbers();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 9) {
-            break;
-          }
-
-          message.double = reader.double();
-          continue;
-        }
-        case 2: {
-          if (tag !== 21) {
-            break;
-          }
-
-          message.float = reader.float();
-          continue;
-        }
-        case 3: {
-          if (tag !== 24) {
-            break;
-          }
-
-          message.int32 = reader.int32();
-          continue;
-        }
-        case 4: {
-          if (tag !== 32) {
-            break;
-          }
-
-          message.int64 = Long.fromString(reader.int64().toString());
-          continue;
-        }
-        case 5: {
-          if (tag !== 40) {
-            break;
-          }
-
-          message.uint32 = reader.uint32();
-          continue;
-        }
-        case 6: {
-          if (tag !== 48) {
-            break;
-          }
-
-          message.uint64 = Long.fromString(reader.uint64().toString(), true);
-          continue;
-        }
-        case 7: {
-          if (tag !== 56) {
-            break;
-          }
-
-          message.sint32 = reader.sint32();
-          continue;
-        }
-        case 8: {
-          if (tag !== 64) {
-            break;
-          }
-
-          message.sint64 = Long.fromString(reader.sint64().toString());
-          continue;
-        }
-        case 9: {
-          if (tag !== 77) {
-            break;
-          }
-
-          message.fixed32 = reader.fixed32();
-          continue;
-        }
-        case 10: {
-          if (tag !== 81) {
-            break;
-          }
-
-          message.fixed64 = Long.fromString(reader.fixed64().toString(), true);
-          continue;
-        }
-        case 11: {
-          if (tag !== 93) {
-            break;
-          }
-
-          message.sfixed32 = reader.sfixed32();
-          continue;
-        }
-        case 12: {
-          if (tag !== 97) {
-            break;
-          }
-
-          message.sfixed64 = Long.fromString(reader.sfixed64().toString());
-          continue;
-        }
-        case 13: {
-          if (tag === 104) {
-            message.manyUint64?.push(Long.fromString(reader.uint64().toString(), true));
-
-            continue;
-          }
-
-          if (tag === 106) {
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.manyUint64?.push(Long.fromString(reader.uint64().toString(), true));
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseNumbers();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 9) {
+              break;
             }
 
+            message.double = reader.double();
             continue;
           }
+          case 2: {
+            if (tag !== 21) {
+              break;
+            }
 
+            message.float = reader.float();
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.int32 = reader.int32();
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.int64 = Long.fromString(reader.int64().toString());
+            continue;
+          }
+          case 5: {
+            if (tag !== 40) {
+              break;
+            }
+
+            message.uint32 = reader.uint32();
+            continue;
+          }
+          case 6: {
+            if (tag !== 48) {
+              break;
+            }
+
+            message.uint64 = Long.fromString(reader.uint64().toString(), true);
+            continue;
+          }
+          case 7: {
+            if (tag !== 56) {
+              break;
+            }
+
+            message.sint32 = reader.sint32();
+            continue;
+          }
+          case 8: {
+            if (tag !== 64) {
+              break;
+            }
+
+            message.sint64 = Long.fromString(reader.sint64().toString());
+            continue;
+          }
+          case 9: {
+            if (tag !== 77) {
+              break;
+            }
+
+            message.fixed32 = reader.fixed32();
+            continue;
+          }
+          case 10: {
+            if (tag !== 81) {
+              break;
+            }
+
+            message.fixed64 = Long.fromString(reader.fixed64().toString(), true);
+            continue;
+          }
+          case 11: {
+            if (tag !== 93) {
+              break;
+            }
+
+            message.sfixed32 = reader.sfixed32();
+            continue;
+          }
+          case 12: {
+            if (tag !== 97) {
+              break;
+            }
+
+            message.sfixed64 = Long.fromString(reader.sfixed64().toString());
+            continue;
+          }
+          case 13: {
+            if (tag === 104) {
+              message.manyUint64.push(Long.fromString(reader.uint64().toString(), true));
+
+              continue;
+            }
+
+            if (tag === 106) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.manyUint64.push(Long.fromString(reader.uint64().toString(), true));
+              }
+
+              continue;
+            }
+
+            break;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
           break;
         }
+        reader.skip(tag & 7);
       }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   fromJSON(object: any): Numbers {
     return {
       double: isSet(object.double) ? globalThis.Number(object.double) : 0,
       float: isSet(object.float) ? globalThis.Number(object.float) : 0,
-      int32: isSet(object.int32) ? globalThis.Number(object.int32) : undefined,
+      int32: isSet(object.int32) ? globalThis.Number(object.int32) : 0,
       int64: isSet(object.int64) ? Long.fromValue(object.int64) : Long.ZERO,
       uint32: isSet(object.uint32) ? globalThis.Number(object.uint32) : 0,
-      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64) : Long.UZERO,
+      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64, true) : Long.UZERO,
       sint32: isSet(object.sint32) ? globalThis.Number(object.sint32) : 0,
       sint64: isSet(object.sint64) ? Long.fromValue(object.sint64) : Long.ZERO,
       fixed32: isSet(object.fixed32) ? globalThis.Number(object.fixed32) : 0,
-      fixed64: isSet(object.fixed64) ? Long.fromValue(object.fixed64) : Long.UZERO,
+      fixed64: isSet(object.fixed64) ? Long.fromValue(object.fixed64, true) : Long.UZERO,
       sfixed32: isSet(object.sfixed32) ? globalThis.Number(object.sfixed32) : 0,
       sfixed64: isSet(object.sfixed64) ? Long.fromValue(object.sfixed64) : Long.ZERO,
       manyUint64: globalThis.Array.isArray(object?.manyUint64)
-        ? object.manyUint64.map((e: any) => Long.fromValue(e))
+        ? object.manyUint64.map((e: any) => Long.fromValue(e, true))
         : [],
     };
   },
 
-  toJSON(message: Numbers, isProto?: boolean): unknown {
+  toJSON(message: Numbers): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.double !== 0) {
-      obj.double = message.double;
-    }
-    if (Object.hasOwn(message, "double")) {
-      obj2.double = message.double !== undefined ? message.double : message.double;
+      obj.double = floatToJson(message.double);
     }
     if (message.float !== 0) {
-      obj.float = message.float;
+      obj.float = floatToJson(message.float);
     }
-    if (Object.hasOwn(message, "float")) {
-      obj2.float = message.float !== undefined ? message.float : message.float;
-    }
-    if (message.int32 !== undefined && message.int32 !== 0) {
+    if (message.int32 !== 0) {
       obj.int32 = Math.round(message.int32);
-    }
-    if (Object.hasOwn(message, "int32")) {
-      obj2.int32 = message.int32 !== undefined ? Math.round(message.int32) : message.int32;
     }
     if (!message.int64.equals(Long.ZERO)) {
       obj.int64 = (message.int64 || Long.ZERO).toString();
     }
-    if (Object.hasOwn(message, "int64")) {
-      obj2.int64 = message.int64 !== undefined ? (message.int64 || Long.ZERO).toString() : message.int64;
-    }
     if (message.uint32 !== 0) {
       obj.uint32 = Math.round(message.uint32);
-    }
-    if (Object.hasOwn(message, "uint32")) {
-      obj2.uint32 = message.uint32 !== undefined ? Math.round(message.uint32) : message.uint32;
     }
     if (!message.uint64.equals(Long.UZERO)) {
       obj.uint64 = (message.uint64 || Long.UZERO).toString();
     }
-    if (Object.hasOwn(message, "uint64")) {
-      obj2.uint64 = message.uint64 !== undefined ? (message.uint64 || Long.UZERO).toString() : message.uint64;
-    }
     if (message.sint32 !== 0) {
       obj.sint32 = Math.round(message.sint32);
-    }
-    if (Object.hasOwn(message, "sint32")) {
-      obj2.sint32 = message.sint32 !== undefined ? Math.round(message.sint32) : message.sint32;
     }
     if (!message.sint64.equals(Long.ZERO)) {
       obj.sint64 = (message.sint64 || Long.ZERO).toString();
     }
-    if (Object.hasOwn(message, "sint64")) {
-      obj2.sint64 = message.sint64 !== undefined ? (message.sint64 || Long.ZERO).toString() : message.sint64;
-    }
     if (message.fixed32 !== 0) {
       obj.fixed32 = Math.round(message.fixed32);
-    }
-    if (Object.hasOwn(message, "fixed32")) {
-      obj2.fixed32 = message.fixed32 !== undefined ? Math.round(message.fixed32) : message.fixed32;
     }
     if (!message.fixed64.equals(Long.UZERO)) {
       obj.fixed64 = (message.fixed64 || Long.UZERO).toString();
     }
-    if (Object.hasOwn(message, "fixed64")) {
-      obj2.fixed64 = message.fixed64 !== undefined ? (message.fixed64 || Long.UZERO).toString() : message.fixed64;
-    }
     if (message.sfixed32 !== 0) {
       obj.sfixed32 = Math.round(message.sfixed32);
-    }
-    if (Object.hasOwn(message, "sfixed32")) {
-      obj2.sfixed32 = message.sfixed32 !== undefined ? Math.round(message.sfixed32) : message.sfixed32;
     }
     if (!message.sfixed64.equals(Long.ZERO)) {
       obj.sfixed64 = (message.sfixed64 || Long.ZERO).toString();
     }
-    if (Object.hasOwn(message, "sfixed64")) {
-      obj2.sfixed64 = message.sfixed64 !== undefined ? (message.sfixed64 || Long.ZERO).toString() : message.sfixed64;
-    }
     if (message.manyUint64?.length) {
-      obj.manyUint64 = message.manyUint64?.map((e) => (e || Long.UZERO).toString());
+      obj.manyUint64 = message.manyUint64.map((e) => (e || Long.UZERO).toString());
     }
-    if (message.manyUint64) {
-      obj2.manyUint64 = message.manyUint64?.map((e) => (e || Long.UZERO).toString());
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Numbers>, I>>(base?: I): Numbers {
     return Numbers.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Numbers>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): Numbers {
+  fromPartial<I extends Exact<DeepPartial<Numbers>, I>>(object: I): Numbers {
     const message = createBaseNumbers();
     message.double = object.double ?? 0;
     message.float = object.float ?? 0;
-    message.int32 = object.int32 ?? (options?.defaultZeroFields?.includes("int32") ? 0 : undefined);
-    message.int64 = (object.int64 !== undefined && object.int64 !== null) ? Long.fromValue(object.int64) : "0";
+    message.int32 = object.int32 ?? 0;
+    message.int64 = (object.int64 !== undefined && object.int64 !== null) ? Long.fromValue(object.int64) : Long.ZERO;
     message.uint32 = object.uint32 ?? 0;
     message.uint64 = (object.uint64 !== undefined && object.uint64 !== null)
-      ? Long.fromValue(object.uint64)
+      ? Long.fromValue(object.uint64, true)
       : Long.UZERO;
     message.sint32 = object.sint32 ?? 0;
     message.sint64 = (object.sint64 !== undefined && object.sint64 !== null)
@@ -972,39 +938,35 @@ export const Numbers: MessageFns<Numbers> = {
       : Long.ZERO;
     message.fixed32 = object.fixed32 ?? 0;
     message.fixed64 = (object.fixed64 !== undefined && object.fixed64 !== null)
-      ? Long.fromValue(object.fixed64)
+      ? Long.fromValue(object.fixed64, true)
       : Long.UZERO;
     message.sfixed32 = object.sfixed32 ?? 0;
     message.sfixed64 = (object.sfixed64 !== undefined && object.sfixed64 !== null)
       ? Long.fromValue(object.sfixed64)
       : Long.ZERO;
-    message.manyUint64 = object.manyUint64?.map((e) => Long.fromValue(e)) as any;
+    message.manyUint64 = object.manyUint64?.map((e) => Long.fromValue(e, true)) || [];
     return message;
   },
 };
+
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends Long ? string | number | Long : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
-
-function longToNumber(int64: { toString(): string }): number {
-  const num = globalThis.Number(int64.toString());
-  if (num > globalThis.Number.MAX_SAFE_INTEGER) {
-    throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
-  }
-  if (num < globalThis.Number.MIN_SAFE_INTEGER) {
-    throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
-  }
-  return num;
-}
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
@@ -1018,7 +980,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

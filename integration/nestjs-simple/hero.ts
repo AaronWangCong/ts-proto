@@ -11,23 +11,25 @@ import { Timestamp } from "./google/protobuf/timestamp";
 
 export const protobufPackage = "hero";
 
+export const protobufFileName = "hero.proto";
+
 export interface HeroById {
-  id?: number | undefined;
+  id: number;
 }
 
 export interface VillainById {
-  id?: number | undefined;
+  id: number;
 }
 
 export interface Hero {
-  id?: number | undefined;
+  id: number;
   name: string;
   birthDate: Timestamp | undefined;
   externalData: { [key: string]: any } | undefined;
 }
 
 export interface Villain {
-  id?: number | undefined;
+  id: number;
   name: string;
 }
 
@@ -50,7 +52,7 @@ export interface HeroServiceClient {
 }
 
 export interface HeroServiceController {
-  addOneHero(request: Hero): void;
+  addOneHero(request: Hero): void | Promise<void>;
 
   findOneHero(request: HeroById): Promise<Hero> | Observable<Hero> | Hero;
 
@@ -69,11 +71,13 @@ export function HeroServiceControllerMethods() {
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("HeroService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
     }
     const grpcStreamMethods: string[] = ["findManyVillain", "findManyVillainStreamIn"];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcStreamMethod("HeroService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
     }
   };
 }

@@ -7,6 +7,8 @@ import { NoUseDatePTimestampNoUseDateS } from "./google/protobuf/timestamp";
 
 export const protobufPackage = "";
 
+export const protobufFileName = "suffix-no-usedate-type.proto";
+
 export interface NoUseDatePSuffixTypeNoUseDateS {
   createdAt: NoUseDatePTimestampNoUseDateS | undefined;
 }
@@ -25,44 +27,53 @@ export const NoUseDatePSuffixTypeNoUseDateS: MessageFns<NoUseDatePSuffixTypeNoUs
 
   decode(input: BinaryReader | Uint8Array, length?: number): NoUseDatePSuffixTypeNoUseDateS {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseNoUseDatePSuffixTypeNoUseDateS();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 9: {
-          if (tag !== 74) {
-            break;
-          }
-
-          message.createdAt = NoUseDatePTimestampNoUseDateS.decode(reader, reader.uint32());
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseNoUseDatePSuffixTypeNoUseDateS();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.createdAt = NoUseDatePTimestampNoUseDateS.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): NoUseDatePSuffixTypeNoUseDateS {
-    return { createdAt: isSet(object.createdAt) ? fromJsonTimestamp(object.createdAt) : undefined };
+    return {
+      createdAt: isSet(object.createdAt)
+        ? fromJsonTimestamp(object.createdAt)
+        : isSet(object.created_at)
+        ? fromJsonTimestamp(object.created_at)
+        : undefined,
+    };
   },
 
-  toJSON(message: NoUseDatePSuffixTypeNoUseDateS, isProto?: boolean): unknown {
+  toJSON(message: NoUseDatePSuffixTypeNoUseDateS): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.createdAt !== undefined) {
-      obj.createdAt = fromTimestamp(message.createdAt).toISOString();
+      obj.createdAt = NoUseDatePTimestampNoUseDateS.toJSON(message.createdAt);
     }
-    if (Object.hasOwn(message, "createdAt")) {
-      obj2.created_at = message.createdAt !== undefined
-        ? fromTimestamp(message.createdAt).toISOString()
-        : message.createdAt;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<NoUseDatePSuffixTypeNoUseDateS>, I>>(base?: I): NoUseDatePSuffixTypeNoUseDateS {
@@ -70,11 +81,10 @@ export const NoUseDatePSuffixTypeNoUseDateS: MessageFns<NoUseDatePSuffixTypeNoUs
   },
   fromPartial<I extends Exact<DeepPartial<NoUseDatePSuffixTypeNoUseDateS>, I>>(
     object: I,
-    options?: { defaultZeroFields?: string[] },
   ): NoUseDatePSuffixTypeNoUseDateS {
     const message = createBaseNoUseDatePSuffixTypeNoUseDateS();
     message.createdAt = (object.createdAt !== undefined && object.createdAt !== null)
-      ? NoUseDatePTimestampNoUseDateS.fromPartial(object.createdAt, options)
+      ? NoUseDatePTimestampNoUseDateS.fromPartial(object.createdAt)
       : undefined;
     return message;
   },
@@ -85,30 +95,38 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function toTimestamp(date: Date): NoUseDatePTimestampNoUseDateS {
-  const seconds = Math.trunc(date.getTime() / 1_000);
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  const seconds = Math.floor(date.getTime() / 1_000);
+  const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
   return { seconds, nanos };
 }
 
-function fromTimestamp(t: NoUseDatePTimestampNoUseDateS): Date {
-  let millis = (t.seconds || 0) * 1_000;
-  millis += (t.nanos || 0) / 1_000_000;
-  return new globalThis.Date(millis);
-}
+const timestampFractionRegex = /:\d{2}\.\d+/;
 
 function fromJsonTimestamp(o: any): NoUseDatePTimestampNoUseDateS {
   if (o instanceof globalThis.Date) {
     return toTimestamp(o);
   } else if (typeof o === "string") {
-    return toTimestamp(new globalThis.Date(o));
+    // Date only keeps milliseconds, and parses longer fractions in an engine-specific way,
+    // so parse the fractional seconds ourselves and give Date only the whole seconds
+    const fraction = timestampFractionRegex.exec(o);
+    if (fraction === null) {
+      return toTimestamp(new globalThis.Date(o));
+    }
+    const fractionNanos = globalThis.Number(fraction[0].slice(4, 13).padEnd(9, "0"));
+    const wholeSeconds = new globalThis.Date(o.replace(fraction[0], fraction[0].slice(0, 3)));
+    const timestamp = toTimestamp(new globalThis.Date(wholeSeconds.getTime() + Math.trunc(fractionNanos / 1_000_000)));
+    return { ...timestamp, nanos: (timestamp.nanos ?? 0) + (fractionNanos % 1_000_000) };
   } else {
     return NoUseDatePTimestampNoUseDateS.fromJSON(o);
   }
@@ -122,7 +140,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

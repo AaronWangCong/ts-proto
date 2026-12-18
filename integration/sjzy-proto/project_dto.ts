@@ -7,6 +7,8 @@ import { Timestamp } from "./google/protobuf/timestamp";
 
 export const protobufPackage = "";
 
+export const protobufFileName = "project_dto.proto";
+
 export interface CreateMeetingRequest {
   /** 迭代Id */
   iterationId: string;
@@ -110,7 +112,7 @@ export const CreateMeetingRequest: MessageFns<CreateMeetingRequest> = {
       }
     }
     if (message.meetingRoomId !== undefined && message.meetingRoomId.length === 0) {
-      emptyRepeatedFields?.push(58);
+      emptyRepeatedFields.push(58);
     }
     if (message.employeeId !== undefined && message.employeeId.length !== 0) {
       writer.uint32(66).fork();
@@ -120,131 +122,175 @@ export const CreateMeetingRequest: MessageFns<CreateMeetingRequest> = {
       writer.join();
     }
     if (message.employeeId !== undefined && message.employeeId.length === 0) {
-      emptyRepeatedFields?.push(66);
+      emptyRepeatedFields.push(66);
     }
     if (message.workItemId !== "") {
       writer.uint32(72).int64(message.workItemId);
     }
-    if (emptyRepeatedFields?.length !== 0) {
-      const emptyUnknown = buildEmptyRepeatedToUnknown(emptyRepeatedFields);
-      writer.raw(emptyUnknown);
+    if (emptyRepeatedFields.length !== 0) {
+      writer.uint32(160002).fork();
+      for (const fieldTag of emptyRepeatedFields) {
+        writer.uint32(fieldTag);
+      }
+      writer.join();
     }
     return writer;
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): CreateMeetingRequest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseCreateMeetingRequest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.iterationId = reader.int64().toString();
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.nodeId = reader.int64().toString();
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.meetingName = reader.string();
-          continue;
-        }
-        case 4: {
-          if (tag !== 32) {
-            break;
-          }
-
-          message.meetingTypeId = reader.int64().toString();
-          continue;
-        }
-        case 5: {
-          if (tag !== 42) {
-            break;
-          }
-
-          message.startTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 6: {
-          if (tag !== 50) {
-            break;
-          }
-
-          message.endTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 7: {
-          if (tag !== 58) {
-            break;
-          }
-
-          message.meetingRoomId?.push(reader.string());
-          continue;
-        }
-        case 8: {
-          if (tag === 64) {
-            message.employeeId?.push(reader.int64().toString());
-
-            continue;
-          }
-
-          if (tag === 66) {
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.employeeId?.push(reader.int64().toString());
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCreateMeetingRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
             }
 
+            message.iterationId = reader.int64().toString();
             continue;
           }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
 
-          break;
-        }
-        case 9: {
-          if (tag !== 72) {
+            message.nodeId = reader.int64().toString();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.meetingName = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.meetingTypeId = reader.int64().toString();
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.startTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.endTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.meetingRoomId?.push(reader.string());
+            continue;
+          }
+          case 8: {
+            if (tag === 64) {
+              message.employeeId?.push(reader.int64().toString());
+
+              continue;
+            }
+
+            if (tag === 66) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.employeeId?.push(reader.int64().toString());
+              }
+
+              continue;
+            }
+
             break;
           }
+          case 9: {
+            if (tag !== 72) {
+              break;
+            }
 
-          message.workItemId = reader.int64().toString();
-          continue;
+            message.workItemId = reader.int64().toString();
+            continue;
+          }
         }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
       }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   fromJSON(object: any): CreateMeetingRequest {
     return {
-      iterationId: isSet(object.iterationId) ? globalThis.String(object.iterationId) : "",
-      nodeId: isSet(object.nodeId) ? globalThis.String(object.nodeId) : "",
-      meetingName: isSet(object.meetingName) ? globalThis.String(object.meetingName) : "",
-      meetingTypeId: isSet(object.meetingTypeId) ? globalThis.String(object.meetingTypeId) : "",
-      startTime: isSet(object.startTime) ? fromJsonTimestamp(object.startTime) : undefined,
-      endTime: isSet(object.endTime) ? fromJsonTimestamp(object.endTime) : undefined,
+      iterationId: isSet(object.iterationId)
+        ? globalThis.String(object.iterationId)
+        : isSet(object.iteration_id)
+        ? globalThis.String(object.iteration_id)
+        : "",
+      nodeId: isSet(object.nodeId)
+        ? globalThis.String(object.nodeId)
+        : isSet(object.node_id)
+        ? globalThis.String(object.node_id)
+        : "",
+      meetingName: isSet(object.meetingName)
+        ? globalThis.String(object.meetingName)
+        : isSet(object.meeting_name)
+        ? globalThis.String(object.meeting_name)
+        : "",
+      meetingTypeId: isSet(object.meetingTypeId)
+        ? globalThis.String(object.meetingTypeId)
+        : isSet(object.meeting_type_id)
+        ? globalThis.String(object.meeting_type_id)
+        : "",
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      endTime: isSet(object.endTime)
+        ? fromJsonTimestamp(object.endTime)
+        : isSet(object.end_time)
+        ? fromJsonTimestamp(object.end_time)
+        : undefined,
       meetingRoomId: globalThis.Array.isArray(object?.meetingRoomId)
         ? object.meetingRoomId.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.meeting_room_id)
+        ? object.meeting_room_id.map((e: any) => globalThis.String(e))
         : [],
       employeeId: globalThis.Array.isArray(object?.employeeId)
         ? object.employeeId.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.employee_id)
+        ? object.employee_id.map((e: any) => globalThis.String(e))
         : [],
-      workItemId: isSet(object.workItemId) ? globalThis.String(object.workItemId) : "",
+      workItemId: isSet(object.workItemId)
+        ? globalThis.String(object.workItemId)
+        : isSet(object.work_item_id)
+        ? globalThis.String(object.work_item_id)
+        : "",
     };
   },
 
@@ -282,32 +328,26 @@ export const CreateMeetingRequest: MessageFns<CreateMeetingRequest> = {
 
   toRawObject(message: CreateMeetingRequest): any {
     const obj: any = {};
-    if (Object.hasOwn(message, "iterationId")) {
-      obj.iteration_id = message.iterationId !== undefined ? message.iterationId : message.iterationId;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "iterationId")) {
+      obj.iteration_id = message.iterationId;
     }
-    if (Object.hasOwn(message, "nodeId")) {
-      obj.node_id = message.nodeId !== undefined ? message.nodeId : message.nodeId;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "nodeId")) {
+      obj.node_id = message.nodeId;
     }
-    if (Object.hasOwn(message, "meetingName")) {
-      obj.meeting_name = message.meetingName !== undefined ? message.meetingName : message.meetingName;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "meetingName")) {
+      obj.meeting_name = message.meetingName;
     }
-    if (Object.hasOwn(message, "meetingTypeId")) {
-      obj.meeting_type_id = message.meetingTypeId !== undefined ? message.meetingTypeId : message.meetingTypeId;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "meetingTypeId")) {
+      obj.meeting_type_id = message.meetingTypeId;
     }
-    if (Object.hasOwn(message, "startTime")) {
-      obj.start_time = message.startTime !== undefined
-        ? {
-          seconds: Math.trunc(message.startTime.getTime() / 1_000),
-          nanos: (message.startTime.getTime() % 1_000) * 1_000_000,
-        }
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "startTime")) {
+      obj.start_time = message.startTime !== undefined && message.startTime !== null
+        ? toTimestamp(message.startTime)
         : message.startTime;
     }
-    if (Object.hasOwn(message, "endTime")) {
-      obj.end_time = message.endTime !== undefined
-        ? {
-          seconds: Math.trunc(message.endTime.getTime() / 1_000),
-          nanos: (message.endTime.getTime() % 1_000) * 1_000_000,
-        }
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "endTime")) {
+      obj.end_time = message.endTime !== undefined && message.endTime !== null
+        ? toTimestamp(message.endTime)
         : message.endTime;
     }
     if (message.meetingRoomId) {
@@ -316,8 +356,8 @@ export const CreateMeetingRequest: MessageFns<CreateMeetingRequest> = {
     if (message.employeeId) {
       obj.employee_id = message.employeeId;
     }
-    if (Object.hasOwn(message, "workItemId")) {
-      obj.work_item_id = message.workItemId !== undefined ? message.workItemId : message.workItemId;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "workItemId")) {
+      obj.work_item_id = message.workItemId;
     }
     return obj;
   },
@@ -356,37 +396,49 @@ export const FindMeetingResponse: MessageFns<FindMeetingResponse> = {
       }
     }
     if (message.items !== undefined && message.items.length === 0) {
-      emptyRepeatedFields?.push(10);
+      emptyRepeatedFields.push(10);
     }
-    if (emptyRepeatedFields?.length !== 0) {
-      const emptyUnknown = buildEmptyRepeatedToUnknown(emptyRepeatedFields);
-      writer.raw(emptyUnknown);
+    if (emptyRepeatedFields.length !== 0) {
+      writer.uint32(160002).fork();
+      for (const fieldTag of emptyRepeatedFields) {
+        writer.uint32(fieldTag);
+      }
+      writer.join();
     }
     return writer;
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): FindMeetingResponse {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseFindMeetingResponse();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.items?.push(FindMeetingItem.decode(reader, reader.uint32()));
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFindMeetingResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.items?.push(FindMeetingItem.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): FindMeetingResponse {
@@ -406,7 +458,7 @@ export const FindMeetingResponse: MessageFns<FindMeetingResponse> = {
   toRawObject(message: FindMeetingResponse): any {
     const obj: any = {};
     if (message.items) {
-      obj.items = message.items?.map((e: any) => FindMeetingItem.toRawObject(e));
+      obj.items = message.items.map((e) => FindMeetingItem.toRawObject(e));
     }
     return obj;
   },
@@ -467,7 +519,7 @@ export const FindMeetingItem: MessageFns<FindMeetingItem> = {
       }
     }
     if (message.meetingRoomId !== undefined && message.meetingRoomId.length === 0) {
-      emptyRepeatedFields?.push(58);
+      emptyRepeatedFields.push(58);
     }
     if (message.employeeId !== undefined && message.employeeId.length !== 0) {
       writer.uint32(66).fork();
@@ -477,7 +529,7 @@ export const FindMeetingItem: MessageFns<FindMeetingItem> = {
       writer.join();
     }
     if (message.employeeId !== undefined && message.employeeId.length === 0) {
-      emptyRepeatedFields?.push(66);
+      emptyRepeatedFields.push(66);
     }
     if (message.workItemId !== "") {
       writer.uint32(72).int64(message.workItemId);
@@ -488,144 +540,196 @@ export const FindMeetingItem: MessageFns<FindMeetingItem> = {
     if (message.meetingRecord !== "") {
       writer.uint32(98).string(message.meetingRecord);
     }
-    if (emptyRepeatedFields?.length !== 0) {
-      const emptyUnknown = buildEmptyRepeatedToUnknown(emptyRepeatedFields);
-      writer.raw(emptyUnknown);
+    if (emptyRepeatedFields.length !== 0) {
+      writer.uint32(160002).fork();
+      for (const fieldTag of emptyRepeatedFields) {
+        writer.uint32(fieldTag);
+      }
+      writer.join();
     }
     return writer;
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): FindMeetingItem {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseFindMeetingItem();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.iterationId = reader.int64().toString();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.nodeName = reader.string();
-          continue;
-        }
-        case 3: {
-          if (tag !== 26) {
-            break;
-          }
-
-          message.meetingName = reader.string();
-          continue;
-        }
-        case 4: {
-          if (tag !== 32) {
-            break;
-          }
-
-          message.meetingTypeId = reader.int64().toString();
-          continue;
-        }
-        case 5: {
-          if (tag !== 42) {
-            break;
-          }
-
-          message.startTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 6: {
-          if (tag !== 50) {
-            break;
-          }
-
-          message.endTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 7: {
-          if (tag !== 58) {
-            break;
-          }
-
-          message.meetingRoomId?.push(reader.string());
-          continue;
-        }
-        case 8: {
-          if (tag === 64) {
-            message.employeeId?.push(reader.int64().toString());
-
-            continue;
-          }
-
-          if (tag === 66) {
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.employeeId?.push(reader.int64().toString());
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFindMeetingItem();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
             }
 
+            message.iterationId = reader.int64().toString();
             continue;
           }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
 
+            message.nodeName = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.meetingName = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.meetingTypeId = reader.int64().toString();
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.startTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.endTime = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.meetingRoomId?.push(reader.string());
+            continue;
+          }
+          case 8: {
+            if (tag === 64) {
+              message.employeeId?.push(reader.int64().toString());
+
+              continue;
+            }
+
+            if (tag === 66) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.employeeId?.push(reader.int64().toString());
+              }
+
+              continue;
+            }
+
+            break;
+          }
+          case 9: {
+            if (tag !== 72) {
+              break;
+            }
+
+            message.workItemId = reader.int64().toString();
+            continue;
+          }
+          case 11: {
+            if (tag !== 90) {
+              break;
+            }
+
+            message.meetingUrl = reader.string();
+            continue;
+          }
+          case 12: {
+            if (tag !== 98) {
+              break;
+            }
+
+            message.meetingRecord = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
           break;
         }
-        case 9: {
-          if (tag !== 72) {
-            break;
-          }
-
-          message.workItemId = reader.int64().toString();
-          continue;
-        }
-        case 11: {
-          if (tag !== 90) {
-            break;
-          }
-
-          message.meetingUrl = reader.string();
-          continue;
-        }
-        case 12: {
-          if (tag !== 98) {
-            break;
-          }
-
-          message.meetingRecord = reader.string();
-          continue;
-        }
+        reader.skip(tag & 7);
       }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   fromJSON(object: any): FindMeetingItem {
     return {
-      iterationId: isSet(object.iterationId) ? globalThis.String(object.iterationId) : "",
-      nodeName: isSet(object.nodeName) ? globalThis.String(object.nodeName) : "",
-      meetingName: isSet(object.meetingName) ? globalThis.String(object.meetingName) : "",
-      meetingTypeId: isSet(object.meetingTypeId) ? globalThis.String(object.meetingTypeId) : "",
-      startTime: isSet(object.startTime) ? fromJsonTimestamp(object.startTime) : undefined,
-      endTime: isSet(object.endTime) ? fromJsonTimestamp(object.endTime) : undefined,
+      iterationId: isSet(object.iterationId)
+        ? globalThis.String(object.iterationId)
+        : isSet(object.iteration_id)
+        ? globalThis.String(object.iteration_id)
+        : "",
+      nodeName: isSet(object.nodeName)
+        ? globalThis.String(object.nodeName)
+        : isSet(object.node_name)
+        ? globalThis.String(object.node_name)
+        : "",
+      meetingName: isSet(object.meetingName)
+        ? globalThis.String(object.meetingName)
+        : isSet(object.meeting_name)
+        ? globalThis.String(object.meeting_name)
+        : "",
+      meetingTypeId: isSet(object.meetingTypeId)
+        ? globalThis.String(object.meetingTypeId)
+        : isSet(object.meeting_type_id)
+        ? globalThis.String(object.meeting_type_id)
+        : "",
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      endTime: isSet(object.endTime)
+        ? fromJsonTimestamp(object.endTime)
+        : isSet(object.end_time)
+        ? fromJsonTimestamp(object.end_time)
+        : undefined,
       meetingRoomId: globalThis.Array.isArray(object?.meetingRoomId)
         ? object.meetingRoomId.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.meeting_room_id)
+        ? object.meeting_room_id.map((e: any) => globalThis.String(e))
         : [],
       employeeId: globalThis.Array.isArray(object?.employeeId)
         ? object.employeeId.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.employee_id)
+        ? object.employee_id.map((e: any) => globalThis.String(e))
         : [],
-      workItemId: isSet(object.workItemId) ? globalThis.String(object.workItemId) : "",
-      meetingUrl: isSet(object.meetingUrl) ? globalThis.String(object.meetingUrl) : "",
-      meetingRecord: isSet(object.meetingRecord) ? globalThis.String(object.meetingRecord) : "",
+      workItemId: isSet(object.workItemId)
+        ? globalThis.String(object.workItemId)
+        : isSet(object.work_item_id)
+        ? globalThis.String(object.work_item_id)
+        : "",
+      meetingUrl: isSet(object.meetingUrl)
+        ? globalThis.String(object.meetingUrl)
+        : isSet(object.meeting_url)
+        ? globalThis.String(object.meeting_url)
+        : "",
+      meetingRecord: isSet(object.meetingRecord)
+        ? globalThis.String(object.meetingRecord)
+        : isSet(object.meeting_record)
+        ? globalThis.String(object.meeting_record)
+        : "",
     };
   },
 
@@ -669,32 +773,26 @@ export const FindMeetingItem: MessageFns<FindMeetingItem> = {
 
   toRawObject(message: FindMeetingItem): any {
     const obj: any = {};
-    if (Object.hasOwn(message, "iterationId")) {
-      obj.iteration_id = message.iterationId !== undefined ? message.iterationId : message.iterationId;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "iterationId")) {
+      obj.iteration_id = message.iterationId;
     }
-    if (Object.hasOwn(message, "nodeName")) {
-      obj.node_name = message.nodeName !== undefined ? message.nodeName : message.nodeName;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "nodeName")) {
+      obj.node_name = message.nodeName;
     }
-    if (Object.hasOwn(message, "meetingName")) {
-      obj.meeting_name = message.meetingName !== undefined ? message.meetingName : message.meetingName;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "meetingName")) {
+      obj.meeting_name = message.meetingName;
     }
-    if (Object.hasOwn(message, "meetingTypeId")) {
-      obj.meeting_type_id = message.meetingTypeId !== undefined ? message.meetingTypeId : message.meetingTypeId;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "meetingTypeId")) {
+      obj.meeting_type_id = message.meetingTypeId;
     }
-    if (Object.hasOwn(message, "startTime")) {
-      obj.start_time = message.startTime !== undefined
-        ? {
-          seconds: Math.trunc(message.startTime.getTime() / 1_000),
-          nanos: (message.startTime.getTime() % 1_000) * 1_000_000,
-        }
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "startTime")) {
+      obj.start_time = message.startTime !== undefined && message.startTime !== null
+        ? toTimestamp(message.startTime)
         : message.startTime;
     }
-    if (Object.hasOwn(message, "endTime")) {
-      obj.end_time = message.endTime !== undefined
-        ? {
-          seconds: Math.trunc(message.endTime.getTime() / 1_000),
-          nanos: (message.endTime.getTime() % 1_000) * 1_000_000,
-        }
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "endTime")) {
+      obj.end_time = message.endTime !== undefined && message.endTime !== null
+        ? toTimestamp(message.endTime)
         : message.endTime;
     }
     if (message.meetingRoomId) {
@@ -703,14 +801,14 @@ export const FindMeetingItem: MessageFns<FindMeetingItem> = {
     if (message.employeeId) {
       obj.employee_id = message.employeeId;
     }
-    if (Object.hasOwn(message, "workItemId")) {
-      obj.work_item_id = message.workItemId !== undefined ? message.workItemId : message.workItemId;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "workItemId")) {
+      obj.work_item_id = message.workItemId;
     }
-    if (Object.hasOwn(message, "meetingUrl")) {
-      obj.meeting_url = message.meetingUrl !== undefined ? message.meetingUrl : message.meetingUrl;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "meetingUrl")) {
+      obj.meeting_url = message.meetingUrl;
     }
-    if (Object.hasOwn(message, "meetingRecord")) {
-      obj.meeting_record = message.meetingRecord !== undefined ? message.meetingRecord : message.meetingRecord;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "meetingRecord")) {
+      obj.meeting_record = message.meetingRecord;
     }
     return obj;
   },
@@ -752,26 +850,35 @@ export const IdRequest: MessageFns<IdRequest> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): IdRequest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseIdRequest();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.id = reader.int64().toString();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseIdRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.id = reader.int64().toString();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): IdRequest {
@@ -788,8 +895,8 @@ export const IdRequest: MessageFns<IdRequest> = {
 
   toRawObject(message: IdRequest): any {
     const obj: any = {};
-    if (Object.hasOwn(message, "id")) {
-      obj.id = message.id !== undefined ? message.id : message.id;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "id")) {
+      obj.id = message.id;
     }
     return obj;
   },
@@ -807,29 +914,6 @@ export const IdRequest: MessageFns<IdRequest> = {
   },
 };
 
-function buildEmptyRepeatedToUnknown(emptyRepeatedFields: (number | bigint)[]): Uint8Array {
-  const data: number[] = [];
-  for (const fieldNum of emptyRepeatedFields) {
-    appendVarint(data, fieldNum);
-  }
-  const result: number[] = [];
-  const tag = (20000n << 3n) | 2n;
-  appendVarint(result, tag);
-  appendVarint(result, data.length);
-  result.push(...data);
-  return new Uint8Array(result);
-}
-
-function appendVarint(data: number[], value: bigint | number): number[] {
-  let v = BigInt.asUintN(64, BigInt(value));
-  while (v >= 0x80n) {
-    data.push(Number(v & 0x7Fn) | 0x80);
-    v >>= 7n;
-  }
-  data.push(Number(v));
-  return data;
-}
-
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
@@ -839,12 +923,15 @@ export type DeepPartial<T> = T extends Builtin ? T
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function toTimestamp(date: Date): Timestamp {
-  const seconds = Math.trunc(date.getTime() / 1_000).toString();
-  const nanos = (date.getTime() % 1_000) * 1_000_000;
+  const seconds = Math.floor(date.getTime() / 1_000).toString();
+  const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
   return { seconds, nanos };
 }
 

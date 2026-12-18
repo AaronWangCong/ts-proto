@@ -1,5 +1,6 @@
 import {
   DescriptorProto,
+  EnumDescriptorProto,
   FileDescriptorProto,
   FieldDescriptorProto,
   FieldDescriptorProto_Type,
@@ -9,11 +10,11 @@ import { visit, visitServices } from "./visit";
 import { Context } from "./context";
 import SourceInfo from "./sourceInfo";
 import { impFile, maybePrefixPackage } from "./utils";
-import { basicTypeName, toReaderCall } from "./types";
+import { getMessageMethod, toReaderCall } from "./types";
 import { BinaryReader } from "@bufbuild/protobuf/wire";
-import { EnvOption, OutputSchemaOption } from "./options";
+import { EnvOption, OutputSchemaOption, ServiceOption } from "./options";
 
-const fileDescriptorProto = imp("FileDescriptorProto@ts-proto-descriptors");
+const fileDescriptorProto = imp("t:FileDescriptorProto@ts-proto-descriptors");
 
 const extensionCache: { [key: string]: { [key: string]: FieldDescriptorProto } } = {};
 
@@ -33,11 +34,17 @@ export function generateSchema(ctx: Context, fileDesc: FileDescriptorProto, sour
   const outputAsConst = outputSchemaOptions.includes(OutputSchemaOption.CONST);
 
   chunks.push(code`
+    type ProtoMetaEnumOptions = {
+      options?: { [key: string]: any };
+      values?: { [key: string]: { [key: string]: any } };
+    };
+
     type ProtoMetaMessageOptions = {
       options?: { [key: string]: any };
       fields?: { [key: string]: { [key: string]: any } };
       oneof?: { [key: string]: { [key: string]: any } };
       nested?: { [key: string]: ProtoMetaMessageOptions };
+      enums?: { [key: string]: ProtoMetaEnumOptions };
     };
 
     export interface ProtoMetadata {
@@ -55,10 +62,7 @@ export function generateSchema(ctx: Context, fileDesc: FileDescriptorProto, sour
           [key: string]: ProtoMetaMessageOptions;
         };
         enums?: {
-          [key: string]: {
-            options?: { [key: string]: any };
-            values?: { [key: string]: { [key: string]: any } };
-          };
+          [key: string]: ProtoMetaEnumOptions;
         };
       };
     }
@@ -74,7 +78,7 @@ export function generateSchema(ctx: Context, fileDesc: FileDescriptorProto, sour
     fileDesc,
     sourceInfo,
     (fullName) => {
-      if (options.outputEncodeMethods) {
+      if (options.outputEncodeMethods && !options.outputStandaloneFunctions) {
         addReference(fullName, fullName);
       }
     },
@@ -86,12 +90,13 @@ export function generateSchema(ctx: Context, fileDesc: FileDescriptorProto, sour
 
   visitServices(fileDesc, sourceInfo, (serviceDesc) => {
     if (options.outputClientImpl) {
-      addReference(serviceDesc.name, `${serviceDesc.name}ClientImpl`);
+      const suffix = options.outputServices.includes(ServiceOption.GRPC) ? "Client" : "ClientImpl";
+      addReference(serviceDesc.name, `${serviceDesc.name}${suffix}`);
     }
   });
 
   const dependencies = fileDesc.dependency.map((dep) => {
-    return code`${impFile(options, `protoMetadata@./${dep.replace(".proto", "")}`)}`;
+    return code`${impFile(options, `protoMetadata@./${dep.replace(".proto", "")}${options.fileSuffix}`)}`;
   });
 
   // Use toObject so that we get enums as numbers (instead of the default toJSON behavior)
@@ -152,42 +157,17 @@ export function generateSchema(ctx: Context, fileDesc: FileDescriptorProto, sour
 
   const enumsOptions: Code[] = [];
   (fileDesc.enumType || []).forEach((Enum) => {
-    const valuesOptions: Code[] = [];
-    Enum.value.forEach((value) => {
-      if (value.options) {
-        const valueOptions = encodedOptionsToOptions(
-          ctx,
-          ".google.protobuf.EnumValueOptions",
-          value.options._unknownFields,
-        );
-        delete value.options._unknownFields;
-        if (valueOptions) {
-          valuesOptions.push(code`'${value.name}': ${valueOptions}`);
-        }
-      }
-    });
-
-    let enumOptions: Code | undefined;
-    if (Enum.options) {
-      enumOptions = encodedOptionsToOptions(ctx, ".google.protobuf.EnumOptions", Enum.options._unknownFields);
-      delete Enum.options._unknownFields;
-    }
-
-    if (valuesOptions.length > 0 || enumOptions) {
-      enumsOptions.push(code`
-        '${Enum.name}': {
-          ${enumOptions ? code`options: ${enumOptions},` : ""}
-          values: {${joinCode(valuesOptions, { on: "," })}}
-        }
-      `);
+    const resolvedEnum = resolveEnumOptions(ctx, Enum);
+    if (resolvedEnum) {
+      enumsOptions.push(resolvedEnum);
     }
   });
 
   chunks.push(code`
     export const ${def("protoMetadata")}${outputAsConst ? "" : ": ProtoMetadata"} = {
       ${outputFileDescriptor ? code`fileDescriptor: ${descriptor},\n` : ""}references: { ${joinCode(references, {
-    on: ",",
-  })} },
+        on: ",",
+      })} },
       dependencies: [${joinCode(dependencies, { on: "," })}],
       ${
         fileOptions || messagesOptions.length > 0 || servicesOptions.length > 0 || enumsOptions.length > 0
@@ -207,7 +187,7 @@ export function generateSchema(ctx: Context, fileDesc: FileDescriptorProto, sour
 
 function getExtensionValue(ctx: Context, extension: FieldDescriptorProto, data: Uint8Array[]): Code {
   if (extension.type == FieldDescriptorProto_Type.TYPE_MESSAGE) {
-    const typeName = basicTypeName(ctx, extension);
+    const decode = getMessageMethod(ctx, extension.typeName, "decode");
     const resultBuffer = Buffer.concat(
       data.map((d) => {
         // Skip length byte
@@ -220,12 +200,12 @@ function getExtensionValue(ctx: Context, extension: FieldDescriptorProto, data: 
       ctx.options.env === EnvOption.NODE
         ? code`Buffer.from('${result}', 'base64')`
         : code`${ctx.utils.bytesFromBase64}("${result}")`;
-    return code`'${extension.name}': ${typeName}.decode(${encoded})`;
+    return code`'${extension.name}': ${decode}(${encoded})`;
   } else {
     const reader = new BinaryReader(data[0]);
     let value = (reader as any)[toReaderCall(extension)]();
     if (typeof value === "string") {
-      value = code`"${value}"`;
+      value = JSON.stringify(value);
     }
     return code`'${extension.name}': ${value}`;
   }
@@ -305,19 +285,66 @@ function resolveMessageOptions(ctx: Context, message: DescriptorProto): Code | u
     });
   }
 
+  const enumsOptions: Code[] = [];
+  (message.enumType || []).forEach((Enum) => {
+    const resolvedEnum = resolveEnumOptions(ctx, Enum);
+    if (resolvedEnum) {
+      enumsOptions.push(resolvedEnum);
+    }
+  });
+
   let messageOptions: Code | undefined;
   if (message.options) {
     messageOptions = encodedOptionsToOptions(ctx, ".google.protobuf.MessageOptions", message.options._unknownFields);
     delete message.options._unknownFields;
   }
 
-  if (fieldsOptions.length > 0 || oneOfsOptions.length > 0 || nestedOptions.length > 0 || messageOptions) {
+  if (
+    fieldsOptions.length > 0 ||
+    oneOfsOptions.length > 0 ||
+    nestedOptions.length > 0 ||
+    enumsOptions.length > 0 ||
+    messageOptions
+  ) {
     return code`
       '${message.name}': {
         ${messageOptions ? code`options: ${messageOptions},` : ""}
         ${fieldsOptions.length > 0 ? code`fields: {${joinCode(fieldsOptions, { on: "," })}},` : ""}
         ${oneOfsOptions.length > 0 ? code`oneof: {${joinCode(oneOfsOptions, { on: "," })}},` : ""}
         ${nestedOptions.length > 0 ? code`nested: {${joinCode(nestedOptions, { on: "," })}},` : ""}
+        ${enumsOptions.length > 0 ? code`enums: {${joinCode(enumsOptions, { on: "," })}},` : ""}
+      }
+    `;
+  }
+}
+
+function resolveEnumOptions(ctx: Context, Enum: EnumDescriptorProto): Code | undefined {
+  const valuesOptions: Code[] = [];
+  Enum.value.forEach((value) => {
+    if (value.options) {
+      const valueOptions = encodedOptionsToOptions(
+        ctx,
+        ".google.protobuf.EnumValueOptions",
+        value.options._unknownFields,
+      );
+      delete value.options._unknownFields;
+      if (valueOptions) {
+        valuesOptions.push(code`'${value.name}': ${valueOptions}`);
+      }
+    }
+  });
+
+  let enumOptions: Code | undefined;
+  if (Enum.options) {
+    enumOptions = encodedOptionsToOptions(ctx, ".google.protobuf.EnumOptions", Enum.options._unknownFields);
+    delete Enum.options._unknownFields;
+  }
+
+  if (valuesOptions.length > 0 || enumOptions) {
+    return code`
+      '${Enum.name}': {
+        ${enumOptions ? code`options: ${enumOptions},` : ""}
+        values: {${joinCode(valuesOptions, { on: "," })}}
       }
     `;
   }

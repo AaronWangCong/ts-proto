@@ -2,38 +2,40 @@
 // source: hero.proto
 
 /* eslint-disable */
-import { Metadata } from "@grpc/grpc-js";
+import type { Metadata } from "@grpc/grpc-js";
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
 
 export const protobufPackage = "hero";
 
+export const protobufFileName = "hero.proto";
+
 export interface HeroById {
-  id?: number | undefined;
+  id: number;
 }
 
 export interface VillainById {
-  id?: number | undefined;
+  id: number;
 }
 
 export interface Hero {
-  id?: number | undefined;
+  id: number;
   name: string;
 }
 
 export interface Villain {
-  id?: number | undefined;
+  id: number;
   name: string;
 }
 
 export const HERO_PACKAGE_NAME = "hero";
 
 export interface HeroServiceClient {
-  findOneHero(request: HeroById, metadata: Metadata, ...rest: any): Observable<Hero>;
+  findOneHero(request: HeroById, metadata?: Metadata, ...rest: any): Observable<Hero>;
 
-  findOneVillain(request: VillainById, metadata: Metadata, ...rest: any): Observable<Villain>;
+  findOneVillain(request: VillainById, metadata?: Metadata, ...rest: any): Observable<Villain>;
 
-  findManyVillain(request: Observable<VillainById>, metadata: Metadata, ...rest: any): Observable<Villain>;
+  findManyVillain(request: Observable<VillainById>, metadata?: Metadata, ...rest: any): Observable<Villain>;
 }
 
 export interface HeroServiceController {
@@ -54,11 +56,13 @@ export function HeroServiceControllerMethods() {
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("HeroService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
     }
     const grpcStreamMethods: string[] = ["findManyVillain"];
     for (const method of grpcStreamMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcStreamMethod("HeroService", method)(constructor.prototype[method], method, descriptor);
+      Object.defineProperty(constructor.prototype, method, descriptor);
     }
   };
 }

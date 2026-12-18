@@ -6,6 +6,8 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 export const protobufPackage = "";
 
+export const protobufFileName = "const-enum.proto";
+
 export interface DividerData {
   type: DividerData_DividerType;
   typeMap: { [key: string]: DividerData_DividerType };
@@ -70,7 +72,7 @@ export const DividerData: MessageFns<DividerData> = {
     if (message.type !== 0) {
       writer.uint32(8).int32(message.type);
     }
-    Object.entries(message.typeMap).forEach(([key, value]) => {
+    globalThis.Object.entries(message.typeMap).forEach(([key, value]: [string, DividerData_DividerType]) => {
       DividerData_TypeMapEntry.encode({ key: key as any, value }, writer.uint32(18).fork()).join();
     });
     return writer;
@@ -78,85 +80,93 @@ export const DividerData: MessageFns<DividerData> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): DividerData {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDividerData();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.type = reader.int32() as any;
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          const entry2 = DividerData_TypeMapEntry.decode(reader, reader.uint32());
-          if (entry2.value !== undefined) {
-            message.typeMap[entry2.key] = entry2.value;
-          }
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDividerData();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.type = reader.int32() as any;
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            const entry2 = DividerData_TypeMapEntry.decode(reader, reader.uint32());
+            if (entry2.value !== undefined) {
+              message.typeMap[entry2.key] = entry2.value;
+            }
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): DividerData {
     return {
       type: isSet(object.type) ? dividerData_DividerTypeFromJSON(object.type) : 0,
       typeMap: isObject(object.typeMap)
-        ? Object.entries(object.typeMap).reduce<{ [key: string]: DividerData_DividerType }>((acc, [key, value]) => {
-          acc[key] = dividerData_DividerTypeFromJSON(value);
-          return acc;
-        }, {})
+        ? (globalThis.Object.entries(object.typeMap) as [string, any][]).reduce(
+          (acc: { [key: string]: DividerData_DividerType }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: dividerData_DividerTypeFromJSON(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
         : {},
     };
   },
 
-  toJSON(message: DividerData, isProto?: boolean): unknown {
+  toJSON(message: DividerData): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.type !== 0) {
       obj.type = dividerData_DividerTypeToJSON(message.type);
     }
-    if (Object.hasOwn(message, "type")) {
-      obj2.type = message.type !== undefined ? dividerData_DividerTypeToJSON(message.type) : message.type;
-    }
     if (message.typeMap) {
-      const entries = Object.entries(message.typeMap);
+      const entries = globalThis.Object.entries(message.typeMap) as [string, DividerData_DividerType][];
       if (entries.length > 0) {
         obj.typeMap = {};
-        obj2.typeMap = {};
         entries.forEach(([k, v]) => {
           obj.typeMap[k] = dividerData_DividerTypeToJSON(v);
-          obj2.typeMap[k] = dividerData_DividerTypeToJSON(v);
         });
       }
     }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<DividerData>, I>>(base?: I): DividerData {
     return DividerData.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<DividerData>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): DividerData {
+  fromPartial<I extends Exact<DeepPartial<DividerData>, I>>(object: I): DividerData {
     const message = createBaseDividerData();
     message.type = object.type ?? 0;
-    message.typeMap = Object.entries(object.typeMap ?? {}).reduce<{ [key: string]: DividerData_DividerType }>(
-      (acc, [key, value]) => {
+    message.typeMap = (globalThis.Object.entries(object.typeMap ?? {}) as [string, DividerData_DividerType][]).reduce(
+      (acc: { [key: string]: DividerData_DividerType }, [key, value]: [string, DividerData_DividerType]) => {
         if (value !== undefined) {
           acc[key] = value as DividerData_DividerType;
         }
@@ -185,34 +195,43 @@ export const DividerData_TypeMapEntry: MessageFns<DividerData_TypeMapEntry> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): DividerData_TypeMapEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseDividerData_TypeMapEntry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 16) {
-            break;
-          }
-
-          message.value = reader.int32() as any;
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDividerData_TypeMapEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.value = reader.int32() as any;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): DividerData_TypeMapEntry {
@@ -222,31 +241,21 @@ export const DividerData_TypeMapEntry: MessageFns<DividerData_TypeMapEntry> = {
     };
   },
 
-  toJSON(message: DividerData_TypeMapEntry, isProto?: boolean): unknown {
+  toJSON(message: DividerData_TypeMapEntry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== "") {
       obj.key = message.key;
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? message.key : message.key;
     }
     if (message.value !== 0) {
       obj.value = dividerData_DividerTypeToJSON(message.value);
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? dividerData_DividerTypeToJSON(message.value) : message.value;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<DividerData_TypeMapEntry>, I>>(base?: I): DividerData_TypeMapEntry {
     return DividerData_TypeMapEntry.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<DividerData_TypeMapEntry>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): DividerData_TypeMapEntry {
+  fromPartial<I extends Exact<DeepPartial<DividerData_TypeMapEntry>, I>>(object: I): DividerData_TypeMapEntry {
     const message = createBaseDividerData_TypeMapEntry();
     message.key = object.key ?? "";
     message.value = object.value ?? 0;
@@ -254,11 +263,14 @@ export const DividerData_TypeMapEntry: MessageFns<DividerData_TypeMapEntry> = {
   },
 };
 
+type ProtoMetaEnumOptions = { options?: { [key: string]: any }; values?: { [key: string]: { [key: string]: any } } };
+
 type ProtoMetaMessageOptions = {
   options?: { [key: string]: any };
   fields?: { [key: string]: { [key: string]: any } };
   oneof?: { [key: string]: { [key: string]: any } };
   nested?: { [key: string]: ProtoMetaMessageOptions };
+  enums?: { [key: string]: ProtoMetaEnumOptions };
 };
 
 export interface ProtoMetadata {
@@ -270,7 +282,7 @@ export interface ProtoMetadata {
       [key: string]: { options?: { [key: string]: any }; methods?: { [key: string]: { [key: string]: any } } };
     };
     messages?: { [key: string]: ProtoMetaMessageOptions };
-    enums?: { [key: string]: { options?: { [key: string]: any }; values?: { [key: string]: { [key: string]: any } } } };
+    enums?: { [key: string]: ProtoMetaEnumOptions };
   };
 }
 
@@ -288,12 +300,15 @@ type Builtin = Date | Function | Uint8Array | string | number | boolean | undefi
 export type DeepPartial<T> = T extends Builtin ? T
   : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
@@ -307,7 +322,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

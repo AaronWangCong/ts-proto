@@ -5,6 +5,8 @@
 
 export const protobufPackage = "simple2";
 
+export const protobufFileName = "simple2.proto";
+
 export enum SimpleEnum {
   IMPORT_DEFAULT = 0,
   IMPORT_FOO = 10,
@@ -14,5 +16,5 @@ export enum SimpleEnum {
 
 export interface Simple {
   simple2Name: string;
-  simple2Age?: number | undefined;
+  simple2Age: number;
 }

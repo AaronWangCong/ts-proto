@@ -8,10 +8,12 @@ import { ListValue, Struct } from "./google/protobuf/struct";
 
 export const protobufPackage = "";
 
+export const protobufFileName = "use-readonly-types.proto";
+
 export interface Entity {
-  readonly intVal?: number | undefined;
+  readonly intVal: number;
   readonly stringVal: string;
-  readonly intArray?: readonly number[] | undefined;
+  readonly intArray: readonly number[];
   readonly stringArray: readonly string[];
   readonly subEntity: SubEntity | undefined;
   readonly subEntityArray: readonly SubEntity[];
@@ -19,14 +21,14 @@ export interface Entity {
   readonly fieldMask: readonly string[] | undefined;
   readonly listValue: ReadonlyArray<any> | undefined;
   readonly structValue: { readonly [key: string]: any } | undefined;
-  readonly oneOfValue?: { readonly $case: "theStringValue"; readonly theStringValue: string } | {
+  readonly oneOfValue: { readonly $case: "theStringValue"; readonly theStringValue: string } | {
     readonly $case: "theIntValue";
     readonly theIntValue: number;
   } | undefined;
 }
 
 export interface SubEntity {
-  readonly subVal?: number | undefined;
+  readonly subVal: number;
 }
 
 function createBaseEntity(): Entity {
@@ -47,31 +49,27 @@ function createBaseEntity(): Entity {
 
 export const Entity: MessageFns<Entity> = {
   encode(message: Entity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.intVal !== undefined && message.intVal !== 0) {
+    if (message.intVal !== 0) {
       writer.uint32(8).int32(message.intVal);
     }
     if (message.stringVal !== "") {
       writer.uint32(18).string(message.stringVal);
     }
-    if (message.intArray !== undefined && message.intArray.length !== 0) {
+    if (message.intArray.length !== 0) {
       writer.uint32(26).fork();
       for (const v of message.intArray) {
         writer.int32(v);
       }
       writer.join();
     }
-    if (message.stringArray !== undefined && message.stringArray.length !== 0) {
-      for (const v of message.stringArray) {
-        writer.uint32(34).string(v!);
-      }
+    for (const v of message.stringArray) {
+      writer.uint32(34).string(v!);
     }
     if (message.subEntity !== undefined) {
       SubEntity.encode(message.subEntity, writer.uint32(42).fork()).join();
     }
-    if (message.subEntityArray !== undefined && message.subEntityArray.length !== 0) {
-      for (const v of message.subEntityArray) {
-        SubEntity.encode(v!, writer.uint32(50).fork()).join();
-      }
+    for (const v of message.subEntityArray) {
+      SubEntity.encode(v!, writer.uint32(50).fork()).join();
     }
     if (message.optionalIntVal !== undefined) {
       writer.uint32(56).int32(message.optionalIntVal);
@@ -98,133 +96,140 @@ export const Entity: MessageFns<Entity> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): Entity {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseEntity() as any;
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.intVal = reader.int32();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.stringVal = reader.string();
-          continue;
-        }
-        case 3: {
-          if (tag === 24) {
-            message.intArray?.push(reader.int32());
-
-            continue;
-          }
-
-          if (tag === 26) {
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.intArray?.push(reader.int32());
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseEntity() as any;
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
             }
 
+            message.intVal = reader.int32();
             continue;
           }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
 
+            message.stringVal = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag === 24) {
+              message.intArray.push(reader.int32());
+
+              continue;
+            }
+
+            if (tag === 26) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.intArray.push(reader.int32());
+              }
+
+              continue;
+            }
+
+            break;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.stringArray.push(reader.string());
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.subEntity = SubEntity.decode(reader, reader.uint32());
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.subEntityArray.push(SubEntity.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 7: {
+            if (tag !== 56) {
+              break;
+            }
+
+            message.optionalIntVal = reader.int32();
+            continue;
+          }
+          case 8: {
+            if (tag !== 66) {
+              break;
+            }
+
+            message.fieldMask = FieldMask.unwrap(FieldMask.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.listValue = ListValue.unwrap(ListValue.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.structValue = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 11: {
+            if (tag !== 90) {
+              break;
+            }
+
+            message.oneOfValue = { $case: "theStringValue", theStringValue: reader.string() };
+            continue;
+          }
+          case 12: {
+            if (tag !== 96) {
+              break;
+            }
+
+            message.oneOfValue = { $case: "theIntValue", theIntValue: reader.int32() };
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
           break;
         }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message.stringArray?.push(reader.string());
-          continue;
-        }
-        case 5: {
-          if (tag !== 42) {
-            break;
-          }
-
-          message.subEntity = SubEntity.decode(reader, reader.uint32());
-          continue;
-        }
-        case 6: {
-          if (tag !== 50) {
-            break;
-          }
-
-          message.subEntityArray?.push(SubEntity.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 7: {
-          if (tag !== 56) {
-            break;
-          }
-
-          message.optionalIntVal = reader.int32();
-          continue;
-        }
-        case 8: {
-          if (tag !== 66) {
-            break;
-          }
-
-          message.fieldMask = FieldMask.unwrap(FieldMask.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 9: {
-          if (tag !== 74) {
-            break;
-          }
-
-          message.listValue = ListValue.unwrap(ListValue.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 10: {
-          if (tag !== 82) {
-            break;
-          }
-
-          message.structValue = Struct.unwrap(Struct.decode(reader, reader.uint32()));
-          continue;
-        }
-        case 11: {
-          if (tag !== 90) {
-            break;
-          }
-
-          message.oneOfValue = { $case: "theStringValue", theStringValue: reader.string() };
-          continue;
-        }
-        case 12: {
-          if (tag !== 96) {
-            break;
-          }
-
-          message.oneOfValue = { $case: "theIntValue", theIntValue: reader.int32() };
-          continue;
-        }
+        reader.skip(tag & 7);
       }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
     }
-    return message;
   },
 
   fromJSON(object: any): Entity {
     return {
-      intVal: isSet(object.intVal) ? globalThis.Number(object.intVal) : undefined,
+      intVal: isSet(object.intVal) ? globalThis.Number(object.intVal) : 0,
       stringVal: isSet(object.stringVal) ? globalThis.String(object.stringVal) : "",
-      intArray: globalThis.Array.isArray(object?.intArray)
-        ? object.intArray.map((e: any) => globalThis.Number(e))
-        : undefined,
+      intArray: globalThis.Array.isArray(object?.intArray) ? object.intArray.map((e: any) => globalThis.Number(e)) : [],
       stringArray: globalThis.Array.isArray(object?.stringArray)
         ? object.stringArray.map((e: any) => globalThis.String(e))
         : [],
@@ -244,98 +249,60 @@ export const Entity: MessageFns<Entity> = {
     };
   },
 
-  toJSON(message: Entity, isProto?: boolean): unknown {
+  toJSON(message: Entity): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.intVal !== undefined && message.intVal !== 0) {
+    if (message.intVal !== 0) {
       obj.intVal = Math.round(message.intVal);
-    }
-    if (Object.hasOwn(message, "intVal")) {
-      obj2.intVal = message.intVal !== undefined ? Math.round(message.intVal) : message.intVal;
     }
     if (message.stringVal !== "") {
       obj.stringVal = message.stringVal;
     }
-    if (Object.hasOwn(message, "stringVal")) {
-      obj2.stringVal = message.stringVal !== undefined ? message.stringVal : message.stringVal;
-    }
     if (message.intArray?.length) {
-      obj.intArray = message.intArray?.map((e) => Math.round(e));
-    }
-    if (message.intArray) {
-      obj2.intArray = message.intArray?.map((e) => Math.round(e));
+      obj.intArray = message.intArray.map((e) => Math.round(e));
     }
     if (message.stringArray?.length) {
       obj.stringArray = message.stringArray;
     }
-    if (message.stringArray) {
-      obj2.stringArray = message.stringArray;
-    }
     if (message.subEntity !== undefined) {
       obj.subEntity = SubEntity.toJSON(message.subEntity);
     }
-    if (Object.hasOwn(message, "subEntity")) {
-      obj2.subEntity = message.subEntity !== undefined ? SubEntity.toJSON(message.subEntity, true) : message.subEntity;
-    }
     if (message.subEntityArray?.length) {
-      obj.subEntityArray = message.subEntityArray?.map((e) => SubEntity.toJSON(e));
-    }
-    if (message.subEntityArray) {
-      obj2.subEntityArray = message.subEntityArray?.map((e) => SubEntity.toJSON(e, true));
+      obj.subEntityArray = message.subEntityArray.map((e) => SubEntity.toJSON(e));
     }
     if (message.optionalIntVal !== undefined) {
       obj.optionalIntVal = Math.round(message.optionalIntVal);
     }
-    if (Object.hasOwn(message, "optionalIntVal")) {
-      obj2.optionalIntVal = message.optionalIntVal !== undefined
-        ? Math.round(message.optionalIntVal)
-        : message.optionalIntVal;
-    }
     if (message.fieldMask !== undefined) {
       obj.fieldMask = FieldMask.toJSON(FieldMask.wrap(message.fieldMask));
-    }
-    if (Object.hasOwn(message, "fieldMask")) {
-      obj2.fieldMask = message.fieldMask !== undefined
-        ? FieldMask.toJSON(FieldMask.wrap(message.fieldMask), true)
-        : message.fieldMask;
     }
     if (message.listValue !== undefined) {
       obj.listValue = message.listValue;
     }
-    if (Object.hasOwn(message, "listValue")) {
-      obj2.listValue = message.listValue !== undefined ? message.listValue : message.listValue;
-    }
     if (message.structValue !== undefined) {
       obj.structValue = message.structValue;
     }
-    if (Object.hasOwn(message, "structValue")) {
-      obj2.structValue = message.structValue !== undefined ? message.structValue : message.structValue;
-    }
     if (message.oneOfValue?.$case === "theStringValue") {
       obj.theStringValue = message.oneOfValue.theStringValue;
-      obj2.theStringValue = message.oneOfValue.theStringValue;
     } else if (message.oneOfValue?.$case === "theIntValue") {
       obj.theIntValue = Math.round(message.oneOfValue.theIntValue);
-      obj2.theIntValue = Math.round(message.oneOfValue.theIntValue);
     }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<Entity>, I>>(base?: I): Entity {
     return Entity.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<Entity>, I>>(object: I, options?: { defaultZeroFields?: string[] }): Entity {
+  fromPartial<I extends Exact<DeepPartial<Entity>, I>>(object: I): Entity {
     const message = createBaseEntity() as any;
-    message.intVal = object.intVal ?? (options?.defaultZeroFields?.includes("intVal") ? 0 : undefined);
+    message.intVal = object.intVal ?? 0;
     message.stringVal = object.stringVal ?? "";
-    message.intArray = object.intArray?.map((e) => e) as any;
-    message.stringArray = object.stringArray?.map((e) => e) as any;
+    message.intArray = object.intArray?.map((e) => e) || [];
+    message.stringArray = object.stringArray?.map((e) => e) || [];
     message.subEntity = (object.subEntity !== undefined && object.subEntity !== null)
-      ? SubEntity.fromPartial(object.subEntity, options)
+      ? SubEntity.fromPartial(object.subEntity)
       : undefined;
-    message.subEntityArray = object.subEntityArray?.map((e) => SubEntity.fromPartial(e, options)) as any;
-    message.optionalIntVal = object.optionalIntVal ??
-      (options?.defaultZeroFields?.includes("optionalIntVal") ? 0 : undefined);
+    message.subEntityArray = object.subEntityArray?.map((e) => SubEntity.fromPartial(e)) || [];
+    message.optionalIntVal = object.optionalIntVal ?? undefined;
     message.fieldMask = object.fieldMask ?? undefined;
     message.listValue = object.listValue ?? undefined;
     message.structValue = object.structValue ?? undefined;
@@ -363,7 +330,7 @@ function createBaseSubEntity(): SubEntity {
 
 export const SubEntity: MessageFns<SubEntity> = {
   encode(message: SubEntity, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.subVal !== undefined && message.subVal !== 0) {
+    if (message.subVal !== 0) {
       writer.uint32(8).int32(message.subVal);
     }
     return writer;
@@ -371,53 +338,55 @@ export const SubEntity: MessageFns<SubEntity> = {
 
   decode(input: BinaryReader | Uint8Array, length?: number): SubEntity {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseSubEntity() as any;
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 8) {
-            break;
-          }
-
-          message.subVal = reader.int32();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSubEntity() as any;
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.subVal = reader.int32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): SubEntity {
-    return { subVal: isSet(object.subVal) ? globalThis.Number(object.subVal) : undefined };
+    return { subVal: isSet(object.subVal) ? globalThis.Number(object.subVal) : 0 };
   },
 
-  toJSON(message: SubEntity, isProto?: boolean): unknown {
+  toJSON(message: SubEntity): unknown {
     const obj: any = {};
-    const obj2: any = {};
-    if (message.subVal !== undefined && message.subVal !== 0) {
+    if (message.subVal !== 0) {
       obj.subVal = Math.round(message.subVal);
     }
-    if (Object.hasOwn(message, "subVal")) {
-      obj2.subVal = message.subVal !== undefined ? Math.round(message.subVal) : message.subVal;
-    }
-    return isProto ? obj2 : obj;
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<SubEntity>, I>>(base?: I): SubEntity {
     return SubEntity.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<SubEntity>, I>>(
-    object: I,
-    options?: { defaultZeroFields?: string[] },
-  ): SubEntity {
+  fromPartial<I extends Exact<DeepPartial<SubEntity>, I>>(object: I): SubEntity {
     const message = createBaseSubEntity() as any;
-    message.subVal = object.subVal ?? (options?.defaultZeroFields?.includes("subVal") ? 0 : undefined);
+    message.subVal = object.subVal ?? 0;
     return message;
   },
 };
@@ -429,12 +398,15 @@ export type DeepPartial<T> = T extends Builtin ? T
   : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
   : T extends { readonly $case: string }
     ? { [K in keyof Omit<T, "$case">]?: DeepPartial<T[K]> } & { readonly $case: T["$case"] }
-  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
@@ -448,7 +420,7 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
+  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

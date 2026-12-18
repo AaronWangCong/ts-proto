@@ -6,6 +6,8 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 
 export const protobufPackage = "empty_repeated";
 
+export const protobufFileName = "empty-repeated.proto";
+
 export enum TestEnum {
   ZERO = 0,
   ONE = 1,
@@ -66,9 +68,9 @@ export const TestMessage: MessageFns<TestMessage> = {
       writer.join();
     }
     if (message.numbers !== undefined && message.numbers.length === 0) {
-      emptyRepeatedFields?.push(10);
+      emptyRepeatedFields.push(10);
     }
-    Object.entries(message.metadata).forEach(([key, value]) => {
+    globalThis.Object.entries(message.metadata).forEach(([key, value]: [string, string]) => {
       TestMessage_MetadataEntry.encode({ key: key as any, value }, writer.uint32(18).fork()).join();
     });
     if (message.enums !== undefined && message.enums.length !== 0) {
@@ -79,7 +81,7 @@ export const TestMessage: MessageFns<TestMessage> = {
       writer.join();
     }
     if (message.enums !== undefined && message.enums.length === 0) {
-      emptyRepeatedFields?.push(26);
+      emptyRepeatedFields.push(26);
     }
     if (message.projectManager !== undefined && message.projectManager.length !== 0) {
       for (const v of message.projectManager) {
@@ -87,84 +89,96 @@ export const TestMessage: MessageFns<TestMessage> = {
       }
     }
     if (message.projectManager !== undefined && message.projectManager.length === 0) {
-      emptyRepeatedFields?.push(34);
+      emptyRepeatedFields.push(34);
     }
-    if (emptyRepeatedFields?.length !== 0) {
-      const emptyUnknown = buildEmptyRepeatedToUnknown(emptyRepeatedFields);
-      writer.raw(emptyUnknown);
+    if (emptyRepeatedFields.length !== 0) {
+      writer.uint32(160002).fork();
+      for (const fieldTag of emptyRepeatedFields) {
+        writer.uint32(fieldTag);
+      }
+      writer.join();
     }
     return writer;
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): TestMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseTestMessage();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag === 8) {
-            message.numbers?.push(reader.int32());
-
-            continue;
-          }
-
-          if (tag === 10) {
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.numbers?.push(reader.int32());
-            }
-
-            continue;
-          }
-
-          break;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          const entry2 = TestMessage_MetadataEntry.decode(reader, reader.uint32());
-          if (entry2.value !== undefined) {
-            message.metadata[entry2.key] = entry2.value;
-          }
-          continue;
-        }
-        case 3: {
-          if (tag === 24) {
-            message.enums?.push(reader.int32() as any);
-
-            continue;
-          }
-
-          if (tag === 26) {
-            const end2 = reader.uint32() + reader.pos;
-            while (reader.pos < end2) {
-              message.enums?.push(reader.int32() as any);
-            }
-
-            continue;
-          }
-
-          break;
-        }
-        case 4: {
-          if (tag !== 34) {
-            break;
-          }
-
-          message.projectManager?.push(reader.string());
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseTestMessage();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag === 8) {
+              message.numbers?.push(reader.int32());
+
+              continue;
+            }
+
+            if (tag === 10) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.numbers?.push(reader.int32());
+              }
+
+              continue;
+            }
+
+            break;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            const entry2 = TestMessage_MetadataEntry.decode(reader, reader.uint32());
+            if (entry2.value !== undefined) {
+              message.metadata[entry2.key] = entry2.value;
+            }
+            continue;
+          }
+          case 3: {
+            if (tag === 24) {
+              message.enums?.push(reader.int32() as any);
+
+              continue;
+            }
+
+            if (tag === 26) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.enums?.push(reader.int32() as any);
+              }
+
+              continue;
+            }
+
+            break;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.projectManager?.push(reader.string());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): TestMessage {
@@ -173,51 +187,74 @@ export const TestMessage: MessageFns<TestMessage> = {
         ? object.numbers.map((e: any) => globalThis.Number(e))
         : undefined,
       metadata: isObject(object.metadata)
-        ? Object.entries(object.metadata).reduce<{ [key: string]: string }>((acc, [key, value]) => {
-          acc[key] = globalThis.String(value);
-          return acc;
-        }, {})
+        ? (globalThis.Object.entries(object.metadata) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
         : {},
       enums: globalThis.Array.isArray(object?.enums) ? object.enums.map((e: any) => testEnumFromJSON(e)) : [],
       projectManager: globalThis.Array.isArray(object?.projectManager)
         ? object.projectManager.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.project_manager)
+        ? object.project_manager.map((e: any) => globalThis.String(e))
         : [],
     };
   },
 
-  toJSON(message: TestMessage, isProto?: boolean): unknown {
+  toJSON(message: TestMessage): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.numbers?.length) {
       obj.numbers = message.numbers?.map((e) => Math.round(e));
     }
-    if (message.numbers) {
-      obj2.numbers = message.numbers?.map((e) => Math.round(e));
-    }
     if (message.metadata) {
-      const entries = Object.entries(message.metadata);
+      const entries = globalThis.Object.entries(message.metadata) as [string, string][];
       if (entries.length > 0) {
         obj.metadata = {};
-        obj2.metadata = {};
         entries.forEach(([k, v]) => {
           obj.metadata[k] = v;
-          obj2.metadata[k] = v;
         });
       }
     }
     if (message.enums?.length) {
       obj.enums = message.enums?.map((e) => testEnumToJSON(e));
     }
-    if (message.enums) {
-      obj2.enums = message.enums?.map((e) => testEnumToJSON(e));
-    }
     if (message.projectManager?.length) {
       obj.projectManager = message.projectManager;
     }
-    if (message.projectManager) {
-      obj2.project_manager = message.projectManager;
+    return obj;
+  },
+
+  toRawObject(message: TestMessage): any {
+    const obj: any = {};
+    if (message.numbers) {
+      obj.numbers = message.numbers;
     }
-    return isProto ? obj2 : obj;
+    if (message.metadata) {
+      obj.metadata = {};
+      (globalThis.Object.entries(message.metadata) as [string, string][]).forEach(([k, v]) => {
+        globalThis.Object.defineProperty(obj.metadata, k, {
+          value: v,
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        });
+      });
+    }
+    if (message.enums) {
+      obj.enums = message.enums;
+    }
+    if (message.projectManager) {
+      obj.project_manager = message.projectManager;
+    }
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<TestMessage>, I>>(base?: I): TestMessage {
@@ -229,12 +266,15 @@ export const TestMessage: MessageFns<TestMessage> = {
   ): TestMessage {
     const message = createBaseTestMessage();
     message.numbers = object.numbers?.map((e) => e) as any;
-    message.metadata = Object.entries(object.metadata ?? {}).reduce<{ [key: string]: string }>((acc, [key, value]) => {
-      if (value !== undefined) {
-        acc[key] = globalThis.String(value);
-      }
-      return acc;
-    }, {});
+    message.metadata = (globalThis.Object.entries(object.metadata ?? {}) as [string, string][]).reduce(
+      (acc: { [key: string]: string }, [key, value]: [string, string]) => {
+        if (value !== undefined) {
+          acc[key] = globalThis.String(value);
+        }
+        return acc;
+      },
+      {},
+    );
     message.enums = object.enums?.map((e) => e) as any;
     message.projectManager = object.projectManager?.map((e) => e) as any;
     return message;
@@ -258,34 +298,43 @@ export const TestMessage_MetadataEntry: MessageFns<TestMessage_MetadataEntry> = 
 
   decode(input: BinaryReader | Uint8Array, length?: number): TestMessage_MetadataEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
-    let end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseTestMessage_MetadataEntry();
-    while (reader.pos < end) {
-      const tag = reader.uint32();
-      switch (tag >>> 3) {
-        case 1: {
-          if (tag !== 10) {
-            break;
-          }
-
-          message.key = reader.string();
-          continue;
-        }
-        case 2: {
-          if (tag !== 18) {
-            break;
-          }
-
-          message.value = reader.string();
-          continue;
-        }
-      }
-      if ((tag & 7) === 4 || tag === 0) {
-        break;
-      }
-      reader.skip(tag & 7);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
     }
-    return message;
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseTestMessage_MetadataEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
   },
 
   fromJSON(object: any): TestMessage_MetadataEntry {
@@ -295,22 +344,26 @@ export const TestMessage_MetadataEntry: MessageFns<TestMessage_MetadataEntry> = 
     };
   },
 
-  toJSON(message: TestMessage_MetadataEntry, isProto?: boolean): unknown {
+  toJSON(message: TestMessage_MetadataEntry): unknown {
     const obj: any = {};
-    const obj2: any = {};
     if (message.key !== "") {
       obj.key = message.key;
-    }
-    if (Object.hasOwn(message, "key")) {
-      obj2.key = message.key !== undefined ? message.key : message.key;
     }
     if (message.value !== "") {
       obj.value = message.value;
     }
-    if (Object.hasOwn(message, "value")) {
-      obj2.value = message.value !== undefined ? message.value : message.value;
+    return obj;
+  },
+
+  toRawObject(message: TestMessage_MetadataEntry): any {
+    const obj: any = {};
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "key")) {
+      obj.key = message.key;
     }
-    return isProto ? obj2 : obj;
+    if (globalThis.Object.prototype.hasOwnProperty.call(message, "value")) {
+      obj.value = message.value;
+    }
+    return obj;
   },
 
   create<I extends Exact<DeepPartial<TestMessage_MetadataEntry>, I>>(base?: I): TestMessage_MetadataEntry {
@@ -327,29 +380,6 @@ export const TestMessage_MetadataEntry: MessageFns<TestMessage_MetadataEntry> = 
   },
 };
 
-function buildEmptyRepeatedToUnknown(emptyRepeatedFields: (number | bigint)[]): Uint8Array {
-  const data: number[] = [];
-  for (const fieldNum of emptyRepeatedFields) {
-    appendVarint(data, fieldNum);
-  }
-  const result: number[] = [];
-  const tag = (20000n << 3n) | 2n;
-  appendVarint(result, tag);
-  appendVarint(result, data.length);
-  result.push(...data);
-  return new Uint8Array(result);
-}
-
-function appendVarint(data: number[], value: bigint | number): number[] {
-  let v = BigInt.asUintN(64, BigInt(value));
-  while (v >= 0x80n) {
-    data.push(Number(v & 0x7Fn) | 0x80);
-    v >>= 7n;
-  }
-  data.push(Number(v));
-  return data;
-}
-
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
@@ -359,8 +389,11 @@ export type DeepPartial<T> = T extends Builtin ? T
   : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
-  : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+export type Exact<P, I> = P extends Builtin ? P
+  :
+    & P
+    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
+    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
@@ -374,7 +407,8 @@ export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;
   fromJSON(object: any): T;
-  toJSON(message: T, isProto?: boolean): unknown;
+  toJSON(message: T): unknown;
+  toRawObject(message: T): any;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
   fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I, options?: { defaultZeroFields?: string[] }): T;
 }

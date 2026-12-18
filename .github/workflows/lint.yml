@@ -6,26 +6,29 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
-        node-version: [20.x]
+        node-version: [22.x]
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
       - name: install dependencies
         run: yarn install
       - name: Prepare Integration
-        run: ./integration/pbjs.sh
+        run: yarn proto2pbjs
       - name: Codegen
-        run: yarn proto2ts
+        run: docker compose run --rm protoc update-code.sh
       # This will fail if any git-tracked file has changed
       - name: Diff Output
         run: git status && git diff --exit-code
