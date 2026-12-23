@@ -14,6 +14,7 @@
   "scripts": {
     "dev": "tsx integration/watch.ts",
     "build": "yarn tsc",
+    "publish:sjzy": "node publish-sjzy.mjs",
     "build:test": "yarn proto2ts && yarn proto2pbjs",
     "prepare": "yarn build",
     "proto2ts": "tsx integration/update-code.ts",
